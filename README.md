@@ -10,6 +10,7 @@ The landing page has two groups, the teacher's slides and the students' slides. 
 - `decks/<topic>/index.html`: PowerLab version, the full lecture. The explanation column of a slide is its `<aside class="notes">`; formulas are in its `<div class="fx">`.
 - `decks/<topic>/short.html`: short review version. It uses the same simulations.
 - `decks/<topic>/sims.js`: circuits, waveforms and labs of that topic.
+- `originals/teacher/`, `originals/students/`: the source PowerPoint, PDF, Word and HTML files, as submitted.
 - `shared/`: slide engine, styles, plotting (`kit.js`) and the circuit library (`circ.js`, documented in its header).
 
 Multilevel, gate drive, magnetics and Kalman are web decks by their authors: the landing page links to them online, and the PowerLab version here is the short one. The Vienna original was already HTML and is kept as it is.
