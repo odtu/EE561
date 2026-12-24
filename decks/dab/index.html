@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual Active Bridge — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Dual Active Bridge" data-author="İlker Şahin" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Dual Active Bridge (DAB) Converters</div>
+    <div class="sub">Two bridges, one inductor, one angle</div>
+    <div class="src">Interactive version of the course slides by İlker Şahin</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Interactive version of the instructor's DAB module. Every plot is computed in the browser.</p>
+    <p>After this module you should be able to derive P(φ) for single phase shift, compute the switching currents and the RMS current of an operating point, predict which bridge loses ZVS for a given voltage ratio d, and size the link inductance.</p>
+    <p>The DAB was proposed by De Doncker, Divan and Kheraluwala (IEEE Trans. Ind. Appl., 1991). It is now a standard isolated bidirectional stage in EV chargers, solid-state transformers and battery storage.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack">
+      <h3>Read</h3>
+      <ul>
+        <li>B. Zhao et al., overview of the DAB, <i>IEEE TPEL</i>, 2014, <a href="https://doi.org/10.1109/TPEL.2013.2289913">10.1109/TPEL.2013.2289913</a></li>
+        <li>A. R. Rodríguez Alonso et al., overall study of the DAB, <i>ECCE</i>, 2010, <a href="https://doi.org/10.1109/ECCE.2010.5617847">10.1109/ECCE.2010.5617847</a></li>
+        <li>H. Bai, C. Mi, dual phase shift, <i>IEEE TPEL</i>, 2008, <a href="https://doi.org/10.1109/TPEL.2008.2005103">10.1109/TPEL.2008.2005103</a></li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>Go deeper</h3>
+      <ul>
+        <li>F. Krismer, <i>Modeling and Optimization of Bidirectional DAB DC–DC Converter Topologies</i>, PhD thesis, ETH Zurich, 2010</li>
+        <li>R. W. De Doncker et al., the original DAB paper, <i>IEEE Trans. Ind. Appl.</i>, 1991</li>
+        <li>Lecture videos: Sam Ben-Yaakov, Tim McRae</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p><b>30 s.</b> Suggested reading order: Zhao (2014) for the overall picture and the SPS/EPS/DPS/TPS names used here; Rodríguez Alonso (2010) for a compact SPS analysis; Bai and Mi (2008) for DPS; Krismer's thesis for loss models, ZVS with nonlinear C<sub>oss</sub> and optimal modulation.</p>
+  <p>Notation: the transformer is n:1 and everything is referred to the primary, so the secondary voltage appears as nV<sub>2</sub> and the voltage ratio is d = nV<sub>2</sub>/V<sub>1</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2.5" data-title="Two sources and an inductance">
+  <div class="sh"><div><div class="kicker"><b>Basics</b> · from power systems</div><h2>Two sources, one inductance: the angle moves the power</h2></div></div>
+  <div class="body" style="grid-template-columns: 430px 1fr; gap:34px">
+    <div class="stack" style="gap:20px; justify-content:center">
+      <div data-sim="circ" data-config='{"c":"twosrc","state":"p"}' style="height:250px"></div>
+      <div class="eqs">
+        <span class="eq"><span class="m">P</span> = <span class="fr"><i><span class="m">V</span><sub>1</sub><span class="m">V</span><sub>2</sub></i><i><span class="m">X</span></i></span> sin <span class="m">δ</span></span>
+        <span class="eq"><span class="m">Q</span> = <span class="fr"><i><span class="m">V</span><sub>1</sub>² − <span class="m">V</span><sub>1</sub><span class="m">V</span><sub>2</sub> cos <span class="m">δ</span></i><i><span class="m">X</span></i></span></span>
+      </div>
+      <div class="callout" data-step="2">Unequal voltages: <b>extra current, no extra power</b></div>
+    </div>
+    <div data-sim="dabpq"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Phasor current</small><span class="eq">I = <span class="fr"><i>V₁∠0 − V₂∠−δ</i><i>jX</i></span></span></div><div class="fxc"><small>Receiving end</small><span class="eq">Q<sub>2</sub> = <span class="fr"><i>V<sub>1</sub>V<sub>2</sub> cos δ − V<sub>2</sub>²</i><i>X</i></span></span></div><div class="fxc"><small>Absorbed by the inductance</small><span class="eq">Q<sub>1</sub> − Q<sub>2</sub> = I²X</span></div></div></div>
+  <aside class="notes">
+    <p><b>2.5 min.</b> The power-systems result that explains the whole converter.</p>
+    <ul>
+      <li>P = V<sub>1</sub>V<sub>2</sub> sin δ / X flows from the leading to the lagging source, with its maximum at δ = 90°.</li>
+      <li>Sending end: Q<sub>1</sub> = (V<sub>1</sub>² − V<sub>1</sub>V<sub>2</sub> cos δ)/X. Receiving end: Q<sub>2</sub> = (V<sub>1</sub>V<sub>2</sub> cos δ − V<sub>2</sub>²)/X. The difference, I²X, is what the inductor absorbs.</li>
+      <li>Click 1: a larger angle gives more power. Click 2: at the original 20° with V<sub>2</sub> = 0.7 V<sub>1</sub>, the power falls and the current grows.</li>
+    </ul>
+    <p>In the DAB, δ becomes the phase shift φ and the magnitudes become V<sub>1</sub> and nV<sub>2</sub>. A voltage mismatch (d ≠ 1) will cost circulating current for the same reason.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="Topology">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>The DAB: two active bridges around a transformer</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circ" data-config='{"c":"dab"}'></div>
+    <div class="strip">
+      <div class="callout">Each bridge makes a <b>50 % square wave</b>, ±V<sub>1</sub> and ±V<sub>2</sub></div>
+      <div class="callout" data-step="1"><b>L</b> carries the energy; it can be the transformer leakage</div>
+      <div class="callout" data-step="2">The <b>phase shift φ</b> sets the power, at a fixed frequency</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c":"dab","head":"Half period (i > 0)","rows":[{"st":"Ib","t":"v1 = +V1, v2 = −V2","eq":"v<sub>L</sub> = V<sub>1</sub> + nV<sub>2</sub>"},{"st":"II","t":"v1 = +V1, v2 = +V2","eq":"v<sub>L</sub> = V<sub>1</sub> − nV<sub>2</sub>"}]}'></div><div class="fxr"><div class="fxc"><small>Sine approximation</small><span class="eq">P = <span class="fr"><i>V<sub>rms1</sub>V<sub>rms2</sub></i><i>2πf<sub>s</sub>L</i></span> sin φ</span></div><div class="fxc key"><small>Exact, square waves</small><span class="eq">P = <span class="fr"><i>nV<sub>1</sub>V<sub>2</sub></i><i>2π²f<sub>s</sub>L</i></span> φ(π − φ)</span></div><div class="fxc"><small>Voltage ratio</small><span class="eq">d = nV<sub>2</sub>/V<sub>1</sub></span></div></div></div>
+  <aside class="notes">
+    <p><b>2 min.</b> Two full bridges with a high-frequency transformer between them. The series inductance L is often partly or fully the transformer leakage (integrated magnetics).</p>
+    <p>For sinusoidal voltages P = V<sub>rms1</sub>V<sub>rms2</sub> sin φ/(2πf<sub>s</sub>L), with both values on the same side of the transformer. For the real square waves the exact result is P = nV<sub>1</sub>V<sub>2</sub>·φ(π − φ)/(2π²f<sub>s</sub>L), derived two slides ahead.</p>
+    <p>With an n:1 transformer the secondary voltage referred to the primary is n·v<sub>2</sub>, not v<sub>2</sub>/n. Check the ratio convention in every paper you read.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="1.5" data-title="The family">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>What changes between PSFB, LLC and DAB?</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; gap:26px; align-content:center">
+    <table class="tb md">
+      <tr><th></th><th>In the ac link</th><th>Secondary</th><th>DC-side inductor</th><th>Regulated by</th><th>Power flow</th></tr>
+      <tr><td><b>PSFB</b></td><td>L<sub>r</sub> (for ZVS)</td><td>diodes</td><td>yes</td><td>phase shift in one bridge</td><td>one way</td></tr>
+      <tr data-step="1"><td><b>PSFB, bidirectional</b></td><td>L<sub>r</sub></td><td>switches, current-fed in reverse</td><td>yes</td><td>phase shift, or boost in reverse</td><td>both ways, asymmetric</td></tr>
+      <tr data-step="2"><td><b>Full-bridge LLC</b></td><td>resonant tank L<sub>r</sub>, C<sub>r</sub>, L<sub>m</sub></td><td>diodes</td><td>no</td><td>frequency</td><td>one way (CLLC: both)</td></tr>
+      <tr class="hl" data-step="3"><td><b>DAB</b></td><td>L only</td><td>active bridge</td><td><b>no</b></td><td><b>phase shift between bridges</b></td><td><b>both ways, symmetric</b></td></tr>
+    </table>
+    <div class="callout" data-step="3">One transformer and one inductor, which can be the <b>same component</b></div>
+  </div>
+  <aside class="notes">
+    <p><b>1.5 min.</b> The four circuits look alike. These are the differences:</p>
+    <ul>
+      <li><b>PSFB:</b> active bridge, diode rectifier, filter inductor on the DC side. The output is current-fed (buck-derived).</li>
+      <li><b>Bidirectional PSFB:</b> diodes become switches. In reverse the low-voltage side is a current-fed boost bridge, which usually needs start-up provisions and voltage clamping.</li>
+      <li><b>LLC:</b> a resonant tank and frequency control. Excellent near resonance; bidirectional operation (CLLC) needs a symmetric tank.</li>
+      <li><b>DAB:</b> both sides voltage-fed, with capacitive filters only. The same hardware covers V<sub>1</sub> &gt; nV<sub>2</sub> and V<sub>1</sub> &lt; nV<sub>2</sub>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="single phase shift" data-min="3" data-title="Half a period, step by step">
+  <div class="sh"><div><div class="kicker"><b>Single phase shift</b></div><h2>Half a period: where does the current go?</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"dab","schW":860,"wh":430}'></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> Orange: primary current. Blue: secondary current. Drawn for d = 0.8 and φ = 60°; the second half of the period is the mirror image.</p>
+    <ul>
+      <li><b>Backflow:</b> v<sub>AC1</sub>·i<sub>L</sub> &lt; 0, so this energy returns to the source and has to be sent again. It only adds conduction loss.</li>
+      <li><b>Interval I, 0 &lt; θ &lt; φ:</b> slope V<sub>1</sub> + nV<sub>2</sub>.</li>
+      <li><b>Interval II, φ &lt; θ &lt; π:</b> slope V<sub>1</sub> − nV<sub>2</sub>. With matched voltages it is zero and the current is flat, which gives the lowest RMS current.</li>
+    </ul>
+    <p>The magnetizing current is not drawn. It is a triangle, 90° behind the winding voltage. It carries no power, but at the switching instant it adds current with the sign that helps ZVS, so a finite L<sub>m</sub> is sometimes used on purpose.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="single phase shift" data-min="3.5" data-title="Deriving the power equation">
+  <div class="sh"><div><div class="kicker"><b>Single phase shift</b></div><h2>From two slopes to the power equation</h2></div></div>
+  <div class="body" style="grid-template-columns: 760px 1fr; gap:40px">
+    <div data-sim="dabderiv"></div>
+    <div class="eqs" style="gap:20px; justify-content:center">
+      <span class="eq sm" data-step="1">I: &nbsp;<span class="m">ωL</span> <span class="fr"><i>d<span class="m">i</span></i><i>d<span class="m">θ</span></i></span> = <span class="m">V</span><sub>1</sub> + <span class="m">nV</span><sub>2</sub></span>
+      <span class="eq sm" data-step="2">II: &nbsp;<span class="m">ωL</span> <span class="fr"><i>d<span class="m">i</span></i><i>d<span class="m">θ</span></i></span> = <span class="m">V</span><sub>1</sub> − <span class="m">nV</span><sub>2</sub></span>
+      <span class="eq sm" data-step="3">Symmetry: <span class="m">i</span>(π) = −<span class="m">i</span>(0)</span>
+      <span class="eq sm" data-step="3"><span class="m">i</span>(0) = −<span class="fr"><i><span class="m">V</span><sub>1</sub></i><i>2<span class="m">ωL</span></i></span> [π(1 − <span class="m">d</span>) + 2<span class="m">dφ</span>]</span>
+      <span class="eq sm" data-step="3"><span class="m">i</span>(<span class="m">φ</span>) = <span class="fr"><i><span class="m">V</span><sub>1</sub></i><i>2<span class="m">ωL</span></i></span> [2<span class="m">φ</span> − π(1 − <span class="m">d</span>)]</span>
+      <span class="eq box" data-step="4"><span class="m">P</span> = <span class="fr"><i><span class="m">nV</span><sub>1</sub><span class="m">V</span><sub>2</sub></i><i>2π²<span class="m">f</span><sub>s</sub><span class="m">L</span></i></span> <span class="m">φ</span>(π − <span class="m">φ</span>)</span>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" data-step="4"><small>Average over half a period</small><span class="eq">P = V<sub>1</sub>·<span class="fr"><i>1</i><i>π</i></span>∫<sub>0</sub><sup>π</sup> i dθ</span></div><div class="fxc" data-step="4"><small>With D = φ/π</small><span class="eq">P = <span class="fr"><i>nV<sub>1</sub>V<sub>2</sub></i><i>2f<sub>s</sub>L</i></span> D(1 − D)</span></div><div class="fxc" data-step="4"><small>Matched, d = 1</small><span class="eq">i(φ) = −i(0) = <span class="fr"><i>V<sub>1</sub>φ</i><i>ωL</i></span></span></div></div></div>
+  <aside class="notes">
+    <p><b>3.5 min.</b> All quantities referred to the primary, θ = ωt, d = nV<sub>2</sub>/V<sub>1</sub>.</p>
+    <ul>
+      <li>Clicks 1 and 2: the inductor voltage in each interval gives the slope.</li>
+      <li>Click 3: half-wave symmetry closes the system: two equations, two unknowns. Check with d = 1: i(0) = −V<sub>1</sub>φ/(ωL) and i(φ) = +V<sub>1</sub>φ/(ωL).</li>
+      <li>Click 4: the bridge rectifies i<sub>L</sub>, so P = V<sub>1</sub> × the average of i<sub>L</sub> over the half period, the area of the two trapezoids. With D = φ/π this is P = nV<sub>1</sub>V<sub>2</sub>·D(1 − D)/(2f<sub>s</sub>L), the usual form in papers.</li>
+    </ul>
+    <p>i(0) and i(φ) are the currents at the switching instants and decide ZVS.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="single phase shift" data-min="2.5" data-title="Power versus phase shift">
+  <div class="sh"><div><div class="kicker"><b>Single phase shift</b></div><h2>The sign of φ sets the direction, its size sets the power</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="dabp"></div>
+    <div class="strip">
+      <div class="callout">Rated point: usually <b>φ = 30° to 60°</b></div>
+      <div class="callout" data-step="1">Negative φ: power <b>reverses</b>, same hardware</div>
+      <div class="callout" data-step="2">P<sub>max</sub> = nV<sub>1</sub>V<sub>2</sub>/(8f<sub>s</sub>L): <b>L sets the limit</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Maximum, at φ = π/2</small><span class="eq">P<sub>max</sub> = <span class="fr"><i>nV<sub>1</sub>V<sub>2</sub></i><i>8f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>Plant gain</small><span class="eq"><span class="fr"><i>dP</i><i>dφ</i></span> = <span class="fr"><i>nV<sub>1</sub>V<sub>2</sub></i><i>2π²f<sub>s</sub>L</i></span> (π − 2φ)</span></div><div class="fxc"><small>Fundamental only</small><span class="eq">P ≈ <span class="fr"><i>8</i><i>π²</i></span>·<span class="fr"><i>nV<sub>1</sub>V<sub>2</sub></i><i>ωL</i></span> sin φ</span></div><div class="fxc"><small>Phase shift for a power</small><span class="eq">φ = <span class="fr"><i>π</i><i>2</i></span>(1 − √(1 − P/P<sub>max</sub>))</span></div></div></div>
+  <aside class="notes">
+    <p><b>2.5 min.</b></p>
+    <ul>
+      <li>The curve is odd-symmetric: a negative φ reverses the power with no change of hardware or control structure.</li>
+      <li>The maximum is at 90°. Read it as a design equation: L ≤ nV<sub>1</sub>V<sub>2</sub>/(8f<sub>s</sub>P<sub>max</sub>), with margin for the lowest voltages. Beyond 90° the same power needs more current, so that region is not used.</li>
+      <li>The plant gain dP/dφ is proportional to (π − 2φ). It falls with φ and vanishes at 90°, so the loop gain varies with load. Feed-forward with the inverse of P(φ), or gain scheduling, is common.</li>
+      <li>Dashed: the fundamental approximation, P = (8/π²)·nV<sub>1</sub>V<sub>2</sub> sin φ/(ωL). It overestimates P<sub>max</sub> by about 3 %. Good for power, not for switching currents, ZVS or RMS current.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="mismatch" data-min="3" data-title="Try it: φ and d">
+  <div class="sh"><div><div class="kicker"><b>Voltage mismatch</b></div><h2>Circulating current: current that moves no power</h2></div></div>
+  <div class="body"><div data-sim="dabsps" data-config='{"h":640}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Primary switching current</small><span class="eq">i(0) = −<span class="fr"><i>V<sub>1</sub></i><i>2ωL</i></span> [π(1 − d) + 2dφ]</span></div><div class="fxc"><small>Secondary switching current</small><span class="eq">i(φ) = <span class="fr"><i>V<sub>1</sub></i><i>2ωL</i></span> [2φ − π(1 − d)]</span></div><div class="fxc"><small>Backflow power</small><span class="eq">P<sub>bf</sub> = <span class="fr"><i>1</i><i>T<sub>s</sub></i></span>∫ |v<sub>AC1</sub>i<sub>L</sub>| dt, &nbsp;v<sub>AC1</sub>i<sub>L</sub> &lt; 0</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The shaded areas are backflow: v<sub>AC1</sub> and i<sub>L</sub> have opposite signs. </p>
+    <ul>
+      <li>Click 0: matched voltages at 45°. Flat current, ZVS in both bridges.</li>
+      <li>Click 1: d = 0.7 at the same angle. The current keeps rising in interval II.</li>
+      <li>Click 2: d = 0.7 at light load. The current at the secondary switching instant has the wrong sign: the secondary bridge switches hard.</li>
+      <li>Click 3: d = 1.3 at light load. Now it is the primary bridge.</li>
+    </ul>
+    <p><b>Circulating current</b> is an umbrella term: backflow, the extra peak caused by mismatch, and the magnetizing current all add RMS current without net power. The phasor formula for Q describes only the fundamental, so papers use measurable quantities instead: backflow power, RMS current for a given power, and peak current.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="mismatch" data-min="2.5" data-title="Same power, three voltage ratios">
+  <div class="sh"><div><div class="kicker"><b>Voltage mismatch</b></div><h2>Same power, three voltage ratios</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="dabratio" data-config='{"h":510}'></div>
+    <div class="strip">
+      <div class="callout"><b>d &lt; 1:</b> the <b>secondary</b> loses ZVS first</div>
+      <div class="callout" data-step="1"><b>d = 1:</b> flat top, lowest RMS current</div>
+      <div class="callout" data-step="2"><b>d &gt; 1:</b> the <b>primary</b> loses ZVS first</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Interval II slope</small><span class="eq">ωL·di/dθ = V<sub>1</sub>(1 − d)</span></div><div class="fxc"><small>Primary ZVS</small><span class="eq">i(0) &lt; 0</span></div><div class="fxc"><small>Secondary ZVS</small><span class="eq">i(φ) &gt; 0</span></div><div class="fxc"><small>Ideal, no circulating current</small><span class="eq">I<sub>rms</sub> = I<sub>dc</sub> = P/V<sub>1</sub></span></div></div></div>
+  <aside class="notes">
+    <p><b>2.5 min.</b> All three carry P = 0.3·P<sub>max</sub>(d = 1). Black: v<sub>AC1</sub>; blue: n·v<sub>AC2</sub>. Green dots: the current has the right sign for ZVS. Red dots: hard switching.</p>
+    <ul>
+      <li>d = 0.7: φ = 22°, I<sub>rms</sub>/I<sub>dc</sub> = 1.74. i(φ) is slightly negative.</li>
+      <li>d = 1: φ = 14.7°, I<sub>rms</sub>/I<sub>dc</sub> = 1.06, close to the ideal value of 1.</li>
+      <li>d = 1.3: φ = 11°, I<sub>rms</sub>/I<sub>dc</sub> = 1.47. i(0) is positive.</li>
+    </ul>
+    <p>A battery may vary by ±30 % around nominal, so a charger meets both ends. Options: advanced modulation, variable frequency, a tapped transformer, or a pre-regulator stage.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="mismatch" data-min="2" data-title="The RMS penalty">
+  <div class="sh"><div><div class="kicker"><b>Voltage mismatch</b></div><h2>The penalty is largest at light load</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 430px; gap:34px">
+    <div data-sim="dabrms" data-config='{"w":1000,"h":630,"build":true}'></div>
+    <div class="nums" style="justify-content:center; gap:30px">
+      <p>At P = 0.1 P<sub>max</sub>, compared with d = 1:</p>
+      <div style="grid-template-columns:130px 1fr" data-step="1"><b>2.5 ×</b><span>RMS current at d = 0.8,<br><b>6 ×</b> the conduction loss</span></div>
+      <div style="grid-template-columns:130px 1fr" data-step="2"><b>4.7 ×</b><span>RMS current at d = 0.6,<br><b>22 ×</b> the conduction loss</span></div>
+      <div class="callout" style="display:block" data-step="2">At heavy load the curves meet</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>RMS current, with a = i(0), b = i(φ), c = −i(0)</small><span class="eq">I² = <span class="fr"><i>1</i><i>3π</i></span> [φ(a² + ab + b²) + (π − φ)(b² + bc + c²)]</span></div><div class="fxc"><small>Conduction loss</small><span class="eq">P<sub>cond</sub> ∝ I<sub>rms</sub>²</span></div></div></div>
+  <aside class="notes">
+    <p><b>2 min.</b> Primary-referred RMS link current against transferred power, single phase shift.</p>
+    <p>With d ≠ 1 a pedestal of current remains even as P goes to zero. It is pure circulating current, and in the same region ZVS is lost (dashed). This is why a DAB with single phase shift has poor light-load efficiency over a wide voltage range.</p>
+    <p>At heavy load the curves converge, and d &gt; 1 can even need less primary current because a smaller φ delivers the power.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="soft switching" data-min="2.5" data-title="How a leg reaches ZVS">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>ZVS: the inductor current swings the leg</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="modes" data-config='{"m":"dableg","schW":620,"wh":390}'></div>
+    <div class="strip n2">
+      <div class="callout" data-step="3"><b>Sign:</b> the current must flow <b>out of</b> the leg before S1 turns off</div>
+      <div class="callout" data-step="3"><b>Size:</b> |i<sub>sw</sub>| · t<sub>dead</sub> ≥ 2Q<sub>oss</sub></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>2.5 min.</b> The same mechanism as in the PSFB: energy in the series inductance discharges the output capacitance of the incoming switch during the dead time.</p>
+    <ul>
+      <li>The DAB has no leading or lagging leg problem, because both legs of a bridge switch the same current. The asymmetry is between the two bridges: which one loses ZVS depends on d.</li>
+      <li>C<sub>oss</sub> is strongly nonlinear. Use the charge Q<sub>oss</sub> for timing and the energy E<sub>oss</sub> for the energy balance.</li>
+      <li>Dead time too short: partial ZVS, with residual voltage at turn-on. Too long: the current may reverse first, or the body diode conducts longer than needed (costly with SiC body diodes).</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="soft switching" data-min="3" data-title="ZVS map">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>The ZVS map: wide at d = 1, narrow elsewhere</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="dabzvs" data-config='{"h":545}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>Secondary</b> (d &lt; 1): &nbsp;φ &gt; (π/2)(1 − d)</div>
+      <div class="callout"><b>Primary</b> (d &gt; 1): &nbsp;φ &gt; (π/2)(1 − 1/d)</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Boundary, d &lt; 1</small><span class="eq">p = d(1 − d²)</span></div><div class="fxc"><small>Boundary, d &gt; 1</small><span class="eq">p = (d² − 1)/d</span></div><div class="fxc"><small>Power base</small><span class="eq">p = P / <span class="fr"><i>V<sub>1</sub>²</i><i>8f<sub>s</sub>L</i></span></span></div><div class="fxc key"><small>Also needed</small><span class="eq">|i<sub>sw</sub>|·t<sub>dead</sub> ≥ 2Q<sub>oss</sub></span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The boundaries follow from the switching currents: the primary needs i(0) &lt; 0, the secondary needs i(φ) &gt; 0.</p>
+    <ul>
+      <li>In power, normalised by V<sub>1</sub>²/(8f<sub>s</sub>L): p = d(1 − d²) for d &lt; 1, p = (d² − 1)/d for d &gt; 1.</li>
+      <li>Click 1: at d = 0.8, ZVS is lost below p = 0.288, about 36 % of the maximum power at that ratio.</li>
+      <li>Click 2: d = 1.4 at p = 0.3, the primary switches hard. Click 3: more power at d = 0.8 brings ZVS back.</li>
+    </ul>
+    <p>The map uses only the sign condition. The size condition, |i<sub>sw</sub>|·t<sub>dead</sub> ≥ 2Q<sub>oss</sub>, moves the green region up, so ZVS is also lost at very light load with d = 1.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="modulation" data-min="4" data-title="Four modulation schemes">
+  <div class="sh"><div><div class="kicker"><b>Modulation</b></div><h2>More phase shifts: shape the current</h2></div></div>
+  <div class="body"><div data-sim="dabmod" data-config='{"h":640}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>SPS</small><span class="eq">D<sub>1</sub> = D<sub>2</sub> = 0</span></div><div class="fxc"><small>EPS</small><span class="eq">one of D<sub>1</sub>, D<sub>2</sub> = 0</span></div><div class="fxc"><small>DPS</small><span class="eq">D<sub>1</sub> = D<sub>2</sub></span></div><div class="fxc"><small>TPS</small><span class="eq">D<sub>1</sub>, D<sub>2</sub>, D<sub>3</sub> free</span></div><div class="fxc key"><small>Objective here</small><span class="eq">min I<sub>rms</sub> at given P</span></div></div></div>
+  <aside class="notes">
+    <p><b>4 min.</b> All four schemes carry the same power; the zero intervals are chosen for the lowest RMS current (a grid search in the browser).</p>
+    <ul>
+      <li><b>SPS:</b> one variable, D = φ/π. Closed-form, monotonic, one phase-shifted carrier. A PI loop gives D.</li>
+      <li><b>EPS:</b> an inner shift in one bridge turns its output into a three-level wave. Placed on the bridge with the higher referred voltage, it lets the fundamentals match while the outer shift sets the power.</li>
+      <li><b>DPS</b> (Bai and Mi, 2008): the same inner shift in both bridges. Same modulator on both sides and in both power directions; helps most at light load.</li>
+      <li><b>TPS:</b> all three shifts are free. The optimum is usually computed offline and stored in look-up tables. Triangular and trapezoidal current modulation (Krismer and Kolar) are special cases.</li>
+    </ul>
+    <p>Raise the power slider: the advantage over SPS shrinks. Move d to 1: it disappears.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="modulation" data-min="2" data-title="Matching the fundamentals">
+  <div class="sh"><div><div class="kicker"><b>Modulation</b></div><h2>Why a zero interval helps, and when it does not</h2></div></div>
+  <div class="body" style="grid-template-columns: 560px 1fr; gap:46px; align-items:center">
+    <div class="stack" style="gap:26px">
+      <p>A zero interval of 2β shrinks the fundamental:</p>
+      <span class="eq"><span class="m">V̂</span><sub>1</sub> = <span class="fr"><i>4<span class="m">V</span></i><i>π</i></span> cos <span class="m">β</span></span>
+      <p>So for V<sub>1</sub> &gt; nV<sub>2</sub>, choose</p>
+      <span class="eq box">cos <span class="m">β</span> = <span class="fr"><i><span class="m">nV</span><sub>2</sub></i><i><span class="m">V</span><sub>1</sub></i></span></span>
+    </div>
+    <div class="cards" style="grid-auto-flow:row; gap:22px">
+      <div class="tcard gain" data-step="1"><h3>Light load: use it</h3><p>The two fundamentals match, so the reactive current is close to its minimum.</p></div>
+      <div class="tcard cost" data-step="2"><h3>Heavy load: go back to SPS</h3><p>The zero interval leaves less time for power transfer. φ must grow, and the RMS current with it.</p></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Three-level wave, zero interval 2β</small><span class="eq">V̂<sub>1</sub> = <span class="fr"><i>4</i><i>π</i></span>∫<sub>β</sub><sup>π/2</sup> V sin θ dθ = <span class="fr"><i>4V</i><i>π</i></span> cos β</span></div><div class="fxc"><small>Match, d &lt; 1</small><span class="eq">V<sub>1</sub> cos β = nV<sub>2</sub> ⇒ cos β = d</span></div><div class="fxc"><small>Example, d = 0.7</small><span class="eq">β = 45.6°</span></div></div></div>
+  <aside class="notes">
+    <p><b>2 min.</b> This is the core idea behind EPS- and DPS-type control.</p>
+    <p>Matching the fundamentals minimises the reactive current but does not remove it: the harmonics still differ and the magnetizing current remains.</p>
+    <p>Some papers write D<sub>1</sub> = D<sub>2</sub> = 0.5 for the 50 % duty of the bridge voltages. In the phase-shift notation of the previous slide, SPS is D<sub>1</sub> = D<sub>2</sub> = 0.</p>
+    <p>Optimal schemes blend the two: zero intervals at light load, moving to SPS near full load.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="modulation" data-min="2" data-title="Comparing the schemes">
+  <div class="sh"><div><div class="kicker"><b>Modulation</b></div><h2>Which scheme, and when?</h2></div></div>
+  <div class="body" style="gap:24px; align-content:center">
+    <table class="tb md">
+      <tr><th></th><th>SPS</th><th>EPS</th><th>DPS</th><th>TPS</th></tr>
+      <tr><td><b>Variables</b></td><td>1: outer shift</td><td>2: one inner, outer</td><td>2: equal inner, outer</td><td>3: two inner, outer</td></tr>
+      <tr><td><b>Bridge voltages</b></td><td>2-level / 2-level</td><td>3-level / 2-level</td><td>3-level / 3-level</td><td>3-level / 3-level</td></tr>
+      <tr><td><b>Backflow, d ≠ 1</b></td><td class="r">high</td><td>reduced</td><td>reduced</td><td class="g">lowest</td></tr>
+      <tr><td><b>RMS current, d ≠ 1</b></td><td class="r">high</td><td>lower</td><td>lower</td><td class="g">lowest</td></tr>
+      <tr><td><b>ZVS range</b></td><td class="r">narrow when d ≠ 1</td><td>extended</td><td>extended</td><td class="g">widest</td></tr>
+      <tr><td><b>Implementation</b></td><td class="g">simple, closed form</td><td>moderate</td><td>moderate</td><td class="r">several modes, look-up tables</td></tr>
+    </table>
+    <div class="strip n2">
+      <div class="callout" data-step="1"><b>d stays near 1</b> (two regulated buses): SPS</div>
+      <div class="callout" data-step="1"><b>One side varies</b> (battery, PV): EPS, DPS or TPS</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>2 min.</b> Each added degree of freedom shapes the current better and costs a more complex modulator.</p>
+    <p>TPS is the general case: SPS is D<sub>1</sub> = D<sub>2</sub> = 0, EPS has one inner shift at zero, DPS has D<sub>1</sub> = D<sub>2</sub>.</p>
+    <p>Exercise: simulate the same converter in PLECS or LTspice under SPS and DPS at d = 0.8 and P = 0.2·P<sub>max</sub>. Compare I<sub>rms</sub>, the backflow power and the ZVS status of each switch.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="3" data-title="Design example">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Sizing L for a 10 kW battery interface</h2></div></div>
+  <div class="body" style="grid-template-columns: 500px 1fr; gap:40px; align-items:center">
+    <div class="stack" style="gap:20px">
+      <p>V<sub>1</sub> = 800 V, V<sub>2</sub> = 340–440 V, f<sub>s</sub> = 100 kHz</p>
+      <ol>
+        <li><b>n = 2</b>, so d = 1 at 400 V</li>
+        <li>Choose <b>φ = 45°</b> at 10 kW</li>
+        <li><b>L = 60 µH</b> from P(φ)</li>
+        <li>P<sub>max</sub> = 13.3 kW at 400 V, <b>11.3 kW at 340 V</b></li>
+        <li>Check i(0), i(φ) at the corners</li>
+      </ol>
+    </div>
+    <div class="stack" style="gap:20px">
+      <div data-sim="dabdesign" data-step="1"></div>
+      <div class="callout" data-step="2">Full load: ZVS everywhere. <b>1 kW: lost at both ends</b> of the battery range</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Inductance</small><span class="eq">L = <span class="fr"><i>nV<sub>1</sub>V<sub>2</sub> φ(π − φ)</i><i>2π²f<sub>s</sub>P</i></span> = 60 µH</span></div><div class="fxc"><small>Power limit at 340 V</small><span class="eq"><span class="fr"><i>2·800·340</i><i>8·10⁵·60 µ</i></span> = 11.3 kW</span></div><div class="fxc"><small>Size condition</small><span class="eq">|i<sub>sw</sub>| ≥ <span class="fr"><i>2·100 nC</i><i>200 ns</i></span> = 1 A</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The table follows from the equations on slide 7. Currents are referred to the primary; the secondary switch current is n·i.</p>
+    <ul>
+      <li>L = nV<sub>1</sub>V<sub>2</sub>·φ(π − φ)/(2π²f<sub>s</sub>P) = 2·800·400·(π/4)(3π/4)/(2π²·10⁵·10⁴) = 60 µH, leakage included.</li>
+      <li>A smaller rated φ gives a smaller L and lower peak current, but less power margin at low V<sub>2</sub> and a higher demand on phase resolution. At 340 V the rated point already needs 59°.</li>
+      <li>At 1 kW the RMS current is 3.2 A at 340 V against 1.3 A at 400 V: about six times the conduction loss.</li>
+      <li>Size condition with an illustrative Q<sub>oss</sub> = 100 nC and t<sub>dead</sub> = 200 ns: |i<sub>sw</sub>| ≥ 1 A. The 400 V, 1 kW point (1.3 A) only just passes, so it is marked marginal.</li>
+    </ul>
+    <p>Homework idea: repeat for f<sub>s</sub> = 200 kHz, or for a 250–450 V battery, and decide whether SPS is still acceptable.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="2" data-title="Strengths and weaknesses">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>What you gain, what you pay</h2></div></div>
+  <div class="body cols-2" style="gap:60px">
+    <div class="ledger plain gain">
+      <div class="lh">Gain</div>
+      <div class="li"><span><b>Bidirectional</b> by nature: storage, V2G</span></div>
+      <div class="li"><span><b>Isolated</b>, with a small high-frequency transformer</span></div>
+      <div class="li"><span><b>Fixed frequency</b>, no output inductor</span></div>
+      <div class="li"><span><b>ZVS</b> in all switches near d = 1</span></div>
+      <div class="li"><span><b>Modular:</b> series or parallel, or three-phase</span></div>
+    </div>
+    <div class="ledger plain cost" data-step="1">
+      <div class="lh">Pay</div>
+      <div class="li"><span><b>Circulating current</b> when d ≠ 1</span></div>
+      <div class="li"><span><b>ZVS lost</b> at light load</span></div>
+      <div class="li"><span><b>Eight switches</b>, eight gate drivers</span></div>
+      <div class="li"><span><b>DC bias</b> can saturate the transformer</span></div>
+      <div class="li"><span><b>Ripple current</b> in both DC-link capacitors</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>2 min.</b></p>
+    <ul>
+      <li><b>DC bias:</b> an abrupt phase step or unequal pulses leave a DC offset in i<sub>L</sub>. Remedies: a series blocking capacitor (its resonance with L well below f<sub>s</sub>), updating φ symmetrically over a half cycle, transient phase-shift schemes, or flux balancing from a current measurement.</li>
+      <li><b>Component count:</b> a PSFB with diodes has four switches and four diodes. On a low-voltage side, synchronous rectification would be needed anyway, so the real cost difference is smaller than it looks.</li>
+      <li><b>DC-link capacitors:</b> the bridge current is a rectified, discontinuous version of i<sub>L</sub>, so check their RMS rating.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>φ sets the power</h3><p>P = nV<sub>1</sub>V<sub>2</sub>·φ(π − φ)/(2π²f<sub>s</sub>L). Negative φ reverses it.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>L sets the limit</h3><p>P<sub>max</sub> = nV<sub>1</sub>V<sub>2</sub>/(8f<sub>s</sub>L), at φ = 90°. Rate it at 30° to 60°.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Keep d near 1</h3><p>Mismatch adds circulating current and costs ZVS, most of all at light load.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Wide range: more shifts</h3><p>EPS, DPS and TPS shape the current. Near d = 1, SPS is enough.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p><b>1 min.</b> Check yourself: which bridge loses ZVS at d = 0.8 and light load, and why? (The secondary: i(φ) is negative when φ &lt; (π/2)(1 − d).)</p>
+  <p>The simulations use ideal switches and a lossless inductor; dead time and magnetizing current are neglected.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

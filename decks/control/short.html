@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control and Modelling, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Control and Modelling" data-author="after İlker Şahin" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="The loop">
+  <div class="sh"><div><div class="kicker"><b>Control and modelling in eight slides</b></div><h2>To close the loop we need a model of the converter</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="blk" data-config='{"b":"loop","hl":{"0":["conv"]}}'></div>
+    <div class="strip">
+      <div class="callout">Fixed D: V<sub>o</sub> moves with load, input and losses</div>
+      <div class="callout">Loop gain <b>T = C·P</b> × modulator × sensor</div>
+      <div class="callout">P(s): <b>average → linearise → Laplace</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Loop gain</small><span class="eq">T(s) = C(s) · <span class="fr"><i>1</i><i>V<sub>M</sub></i></span> · P(s) · H(s)</span></div><div class="fxc"><small>Closed loop</small><span class="eq"><span class="fr"><i>v<sub>o</sub></i><i>v<sub>ref</sub></i></span> = <span class="fr"><i>1</i><i>H</i></span> · <span class="fr"><i>T</i><i>1 + T</i></span></span></div><div class="fxc"><small>Error that remains</small><span class="eq"><span class="fr"><i>v<sub>err</sub></i><i>v<sub>ref</sub></i></span> = <span class="fr"><i>1</i><i>1 + T</i></span></span></div></div></div>
+  <aside class="notes"><p>With a fixed duty cycle the output moves with the load, the input and the losses. With no load it even rises until something breaks down.</p><p>The loop corrects this, but it needs a model of the converter that is valid from DC to well below f<sub>s</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Averaging">
+  <div class="sh"><div><h2>Average over one switching period: the ripple is gone</h2></div></div>
+  <div class="body"><div data-sim="ctllao" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Transfer function</small><span class="eq">H(jω) = sinc(fT) · e<sup>−jωT/2</sup></span></div><div class="fxc"><small>Zeros</small><span class="eq">f = 1/T, 2/T, 3/T, …</span></div><div class="fxc key"><small>Product</small><span class="eq">avg[(1 − q) i<sub>L</sub>] ≈ d' · <span class="ob">i</span><sub>L</sub></span></div></div></div>
+  <aside class="notes"><p>The average is linear, so KVL, KCL, R, L and C stay as they are.</p><ul><li>Click 0: window too short, ripple remains.</li><li>Click 1: T = T<sub>s</sub>. No gain at f<sub>s</sub> and its harmonics.</li><li>Click 2: window too long, the slow signal shrinks.</li></ul><p>Averaging the factors of a product alone is allowed if one is slow with a small ripple.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Averaged boost">
+  <div class="sh"><div><h2>The switches become two dependent sources</h2></div></div>
+  <div class="body" style="grid-template-columns: 760px 1fr; gap:44px; align-items:center">
+    <div data-sim="cx" data-config='{"c":"boostd"}' style="height:500px"></div>
+    <div class="eqs" style="gap:24px">
+      <span class="eq"><span class="m">L</span> <span class="fr"><i>d<span class="ob"><span class="m">i</span></span><sub>L</sub></i><i>d<span class="m">t</span></i></span> = <span class="m">V</span><sub>in</sub> − <span class="m">d'</span> <span class="ob"><span class="m">v</span></span><sub>o</sub></span>
+      <span class="eq"><span class="m">C</span> <span class="fr"><i>d<span class="ob"><span class="m">v</span></span><sub>o</sub></i><i>d<span class="m">t</span></i></span> = <span class="m">d'</span> <span class="ob"><span class="m">i</span></span><sub>L</sub> − <span class="fr"><i><span class="ob"><span class="m">v</span></span><sub>o</sub></i><i><span class="m">R</span></i></span></span>
+      <p>Nonlinear: d' multiplies a state.</p>
+      <p>So d = D + d̃, and drop ṽd̃:</p>
+      <span class="eq box"><span class="m">G</span><sub>vd</sub> = <span class="fr"><i><span class="m">V</span><sub>in</sub></i><i><span class="m">D'</span>&nbsp;²</i></span> <span class="fr"><i>1 − <span class="m">s</span>/<span class="m">ω</span><sub>z</sub></i><i>1 + <span class="m">s</span>/(<span class="m">Qω</span><sub>0</sub>) + (<span class="m">s</span>/<span class="m">ω</span><sub>0</sub>)²</i></span></span>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "boost", "head": "Interval", "rows": [{"st": "on", "t": "Q on, q = 1", "eq": "v<sub>L</sub> = V<sub>in</sub>, i<sub>C</sub> = −v<sub>o</sub>/R"}, {"st": "off", "t": "Q off, q = 0", "eq": "v<sub>L</sub> = V<sub>in</sub> − v<sub>o</sub>, i<sub>C</sub> = i<sub>L</sub> − v<sub>o</sub>/R"}]}'></div><div class="fxr"><div class="fxc"><small>Steady state</small><span class="eq">V<sub>o</sub> = <span class="fr"><i>V<sub>in</sub></i><i>D'</i></span>, I<sub>L</sub> = <span class="fr"><i>V<sub>o</sub></i><i>D'R</i></span></span></div><div class="fxc"><small>Resonance</small><span class="eq">ω<sub>0</sub> = <span class="fr"><i>D'</i><i>√(LC)</i></span></span></div><div class="fxc"><small>Quality factor</small><span class="eq">Q = D'R √(C/L)</span></div><div class="fxc key"><small>RHP zero</small><span class="eq">ω<sub>z</sub> = <span class="fr"><i>D'²R</i><i>L</i></span></span></div></div></div>
+  <aside class="notes"><p>The transistor becomes the voltage source d'v<sub>o</sub>, the diode the current source d'i<sub>L</sub>. State-space averaging gives the same equations.</p><p>A small change around the operating point makes them linear. The product ṽd̃ is dropped.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Poles and zero">
+  <div class="sh"><div><h2>Two poles and a right-half-plane zero, all moving with D and R</h2></div></div>
+  <div class="body"><div data-sim="ctlpz" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Poles</small><span class="eq">s = −<span class="fr"><i>1</i><i>2RC</i></span> ± jω<sub>0</sub> √(1 − <span class="fr"><i>1</i><i>4Q²</i></span>)</span></div><div class="fxc"><small>First instant</small><span class="eq">dṽ<sub>o</sub>/dt = −<span class="fr"><i>I<sub>L</sub></i><i>C</i></span> d̃</span></div><div class="fxc"><small>DC gain</small><span class="eq">V<sub>in</sub>/D'²</span></div><div class="fxc"><small>Position of the zero</small><span class="eq">ω<sub>z</sub>/ω<sub>0</sub> = Q</span></div></div></div>
+  <aside class="notes"><p>More duty cycle means a shorter diode conduction: the output falls before it rises. This is the right-half-plane zero.</p><ul><li>Click 1: heavy load, the zero drops to 4 kHz.</li><li>Click 2: high D, the DC gain rises and the zero falls.</li></ul><p>Worst case: lowest input voltage at full load.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Margins">
+  <div class="sh"><div><h2>Stay away from −1</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlnyq" data-config='{"h":670}'></div>
+    <div class="strip">
+      <div class="callout"><b>PM 45° to 60°</b> at |T| = 1: one clean overshoot</div>
+      <div class="callout"><b>GM</b> at −180°: 6 dB or more</div>
+      <div class="callout"><b>f<sub>c</sub> ≤ f<sub>s</sub>/10</b>, and well below the RHP zero</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Phase margin</small><span class="eq">PM = 180° + ∠T(jω<sub>c</sub>)</span></div><div class="fxc"><small>Gain margin</small><span class="eq">GM = −20 log|T(jω<sub>180</sub>)|</span></div><div class="fxc"><small>Damping</small><span class="eq">ζ ≈ PM/100°</span></div><div class="fxc"><small>Distance to −1</small><span class="eq">s<sub>m</sub> = min |1 + T|</span></div></div></div>
+  <aside class="notes"><ul><li>Click 1: |T| = 1 gives f<sub>c</sub> and the phase margin.</li><li>Click 2: −180° gives the gain margin.</li><li>Click 3: too much gain, −1 is encircled.</li></ul><p>A margin of 20° gives about 57 % overshoot, 0° a constant oscillation. A resonance after f<sub>c</sub> can bring the curve close to −1 although both margins are good.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design">
+  <div class="sh"><div><h2>Zeros near the resonance, poles high, then set the gain</h2></div></div>
+  <div class="body"><div data-sim="ctldesign" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Compensator</small><span class="eq">C(s) = <span class="fr"><i>K (1 + s/ω<sub>z1</sub>)²</i><i>s (1 + s/ω<sub>p1</sub>)²</i></span></span></div><div class="fxc"><small>Crossover</small><span class="eq">|C(jω<sub>c</sub>)| · |P(jω<sub>c</sub>)| = 1</span></div><div class="fxc key"><small>Load step</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>o</sub></i></span> = −<span class="fr"><i>Z<sub>o</sub></i><i>1 + T</i></span></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: integrator, about 30 Hz.</li><li>Click 1: two zeros at half the resonance: 2.7 kHz, 51°.</li><li>Click 2: more gain, less gain margin.</li><li>Click 3: 10 kHz = f<sub>s</sub>/10 is unstable here, because the RHP zero is at 11.9 kHz.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Current mode">
+  <div class="sh"><div><h2>Peak current mode: above D = 0.5 add a ramp</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlsub" data-config='{"h":690}'></div>
+    <div class="strip">
+      <div class="callout">Faster, limits the current, shares it</div>
+      <div class="callout">Error ratio <b>−(m<sub>2</sub> − m<sub>c</sub>)/(m<sub>1</sub> + m<sub>c</sub>)</b></div>
+      <div class="callout"><b>m<sub>c</sub> = 0.5 to 1 × m<sub>2</sub></b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Duty cycle is a result</small><span class="eq">d = <span class="fr"><i>I<sub>ref</sub> − i<sub>L</sub>(0)</i><i>m<sub>1</sub> T<sub>s</sub></i></span></span></div><div class="fxc"><small>Slopes</small><span class="eq"><span class="fr"><i>m<sub>2</sub></i><i>m<sub>1</sub></i></span> = <span class="fr"><i>D</i><i>1 − D</i></span></span></div><div class="fxc key"><small>Stable if</small><span class="eq">m<sub>c</sub> &gt; <span class="fr"><i>m<sub>2</sub> − m<sub>1</sub></i><i>2</i></span></span></div><div class="fxc"><small>Outer plant</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>L</sub></i></span> = <span class="fr"><i>D'R</i><i>2</i></span> · <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + sRC/2</i></span></span></div></div></div>
+  <aside class="notes"><p>m<sub>1</sub>: rising slope, m<sub>2</sub>: falling slope, m<sub>c</sub>: ramp.</p><ul><li>Click 0: D = 0.4, the error dies out.</li><li>Click 1: D = 0.6, it grows.</li><li>Click 2: m<sub>c</sub> = m<sub>2</sub>/2, stable for every D.</li><li>Click 3: m<sub>c</sub> = m<sub>2</sub>, gone in one period.</li></ul><p>The outer loop sees one pole fewer. The RHP zero stays.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Recipe">
+  <div class="sh"><div><h2>Recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 1fr; gap:60px; align-items:center">
+    <ol style="gap:20px">
+      <li><b>Average:</b> Q → d'v<sub>o</sub>, D → d'i<sub>L</sub></li>
+      <li><b>Linearise</b> at the worst operating point</li>
+      <li>Find <b>f<sub>0</sub>, Q, f<sub>z</sub></b></li>
+      <li>f<sub>c</sub> below f<sub>s</sub>/10 and below about f<sub>z</sub>/3</li>
+      <li>Zeros near f<sub>0</sub>, poles near f<sub>z</sub> or above</li>
+      <li>Gain for |T(f<sub>c</sub>)| = 1, then check <b>PM, GM</b></li>
+      <li>Check the other corners of D and R</li>
+    </ol>
+    <div class="stack" style="gap:22px">
+      <div class="tcard"><h3>PFC: the same nested structure</h3><p>Fast inner loop: i<sub>L</sub> follows |v<sub>ac</sub>| × v<sub>control</sub>.</p><p>Slow outer loop: well below 100 Hz, holds V<sub>o</sub>.</p></div>
+      <div class="tcard"><h3>Same average, different peaks</h3><p>CCM: small ripple. CrCM: peak = 2 × average. DCM: more.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The factor of three between f<sub>c</sub> and the right-half-plane zero is a common rule. At f<sub>z</sub>/3 the zero takes 18° of phase, at f<sub>z</sub> it takes 45°.</p><p>In a PFC the voltage loop is slow because V<sub>o</sub> has a ripple at twice the line frequency.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

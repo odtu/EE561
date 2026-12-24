@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High Voltage Waveform Generation — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>
+  .p1 .strip .callout .eq { font-size: 28px; padding: 0; }
+  .p1 table.wish td { padding: 5px 10px; vertical-align: middle; }
+  .p1 table.wish { border-collapse: separate; border-spacing: 0; }
+  .p1 table.wish canvas { display: block; }
+  .p1 table.wish td:first-child { width: 214px; }
+  .p1 .need { position: absolute; left: 972px; top: 345px; width: 548px; height: 276px; display: flex; flex-direction: column; justify-content: center; background: var(--paper); border-left: 4px solid var(--accent); padding-left: 24px; font-size: 30px; line-height: 1.35; color: var(--ink2); }
+  .p1 .n4p > div { padding-bottom: 5px; }
+  .p1 .refs li { font-size: 22px; line-height: 1.3; }
+  .p1 .refs { gap: 6px; padding-left: 32px; }
+  .p1 .refs a { color: inherit; }
+</style>
+</head>
+<body data-topic="High Voltage Waveform Generation" data-author="Esma Duman" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">High Voltage Waveform Generation</div>
+    <div class="sub">A power converter, a capacitive load, and a divider inside the loop</div>
+    <div class="src">Interactive version of the slides by Esma Duman, METU HV Laboratory</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Power electronics changed the voltage stress that insulation sees. To test for it, high-voltage laboratories need sources that can make almost any waveform at tens of kilovolts. These sources are power converters with feedback.</p>
+    <p>The module has three parts: why such sources are needed, how an HV amplifier makes the waveform, and then the in-depth part: the HV divider in the feedback path and what its frequency response does to the loop.</p>
+    <p>After this module you should be able to compute the current, slew rate and heat for a capacitive load, derive the divider transfer function, state its compensation condition, and predict what a mismatched divider does to a closed loop.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="why" data-min="2.5" data-title="What an HV lab applies">
+  <div class="sh"><div><div class="kicker"><b>Why</b></div><h2>One generator per waveform no longer covers the tests</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; gap:14px; align-content:start">
+    <table class="tb md wish">
+      <tr><th></th><th>Stress</th><th>Comes from</th><th>Made today by</th></tr>
+      <tr><td><div data-sim="hvspark" data-config='{"k":"dc"}'></div></td><td><b>DC</b></td><td>HVDC cables, capacitors</td><td>Cockcroft–Walton multiplier: n, C, f</td></tr>
+      <tr><td><div data-sim="hvspark" data-config='{"k":"ac"}'></div></td><td><b>Power-frequency AC</b></td><td>withstand tests</td><td>test transformer, series resonance: ratio, L–C</td></tr>
+      <tr><td><div data-sim="hvspark" data-config='{"k":"imp"}'></div></td><td><b>Impulse, 1.2/50 µs</b></td><td>lightning, switching surges</td><td>Marx generator: front and tail resistors</td></tr>
+      <tr data-step="1"><td><div data-sim="hvspark" data-config='{"k":"vlf","a":1}'></div></td><td><b>0.1 Hz sine</b> into µF</td><td>long cables, on site</td><td></td></tr>
+      <tr data-step="1"><td><div data-sim="hvspark" data-config='{"k":"fast","a":1}'></div></td><td><b>Repetitive fast pulses</b></td><td>SiC and GaN motor drives</td><td></td></tr>
+      <tr data-step="1"><td><div data-sim="hvspark" data-config='{"k":"sq","a":1}'></div></td><td><b>kV square wave</b></td><td>WBG modules, MV converters</td><td></td></tr>
+      <tr data-step="1"><td><div data-sim="hvspark" data-config='{"k":"dcimp","a":1}'></div></td><td><b>DC + impulse</b>, reversal</td><td>HVDC (VSC) cable systems</td><td></td></tr>
+      <tr data-step="1"><td><div data-sim="hvspark" data-config='{"k":"stair","a":1}'></div></td><td><b>Harmonics, staircase</b></td><td>grid converters, railway</td><td></td></tr>
+    </table>
+    <div class="callout">Classical generators: passive parts fix the waveform, and no loop corrects it</div>
+    <div class="need" data-step="1"><span>One source for all of these must be <b>programmable</b> and <b>closed-loop</b></span></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1.5"><small>Standard impulse 1.2/50 µs (t in µs)</small><span class="eq">v = 1.037 V<sub>p</sub> (e<sup>−t/68.2</sup> − e<sup>−t/0.405</sup>)</span></div><div class="fxc"><small>Load current of a capacitive sample</small><span class="eq">i = C <span class="fr"><i>dv</i><i>dt</i></span></span></div><div class="fxc"><small>Example: 1 nF at 10 kV/µs</small><span class="eq">i = 10 A</span></div></div></div>
+  <aside class="notes">
+    <p>The first three rows are the classical laboratory. Each generator makes one waveform, and passive parts fix it: the turns ratio, L–C tuning, the number of stages, or the front and tail resistors [1], [2]. 1.2/50 µs means a front time of 1.2 µs and a time to half value of 50 µs [4].</p>
+    <p>The red rows are newer requirements:</p>
+    <ul><li><b>0.1 Hz:</b> field tests of long cables, IEEE 400.2 [5].</li><li><b>Fast pulses:</b> machines fed by converters must be free of partial discharge, IEC 60034-18-41 [6], [8].</li><li><b>Square waves:</b> insulation inside wide-bandgap modules [9].</li><li><b>DC with impulse, polarity reversal:</b> HVDC cables, IEC 62895 and CIGRE TB 496 [7].</li><li><b>Harmonics, staircases:</b> field conditions that a sinusoidal source cannot reproduce [10].</li></ul>
+    <p>Superimposed-impulse tests are still often made by coupling a DC source and an impulse generator. Programmable sources are the direction, not yet the rule. The small plots show shapes only.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="why" data-min="2" data-title="The stress changed">
+  <div class="sh"><div><div class="kicker"><b>Why</b></div><h2>Converters replaced the smooth sine with fast edges</h2></div></div>
+  <div class="body" style="grid-template-columns: 890px 1fr; gap:40px">
+    <div data-sim="hvconv" data-config='{"w":890,"h":780}'></div>
+    <div class="nums" style="justify-content:center; gap:36px">
+      <div style="grid-template-columns:1fr; gap:6px"><b style="text-align:left">up to 50 V/ns</b><span>slew rate that SiC and GaN devices can reach</span></div>
+      <div style="grid-template-columns:1fr; gap:6px" data-step="1"><b style="text-align:left">7–15 ns</b><span>rise times where the overvoltage at the terminals is worst</span></div>
+      <div style="grid-template-columns:1fr; gap:6px" data-step="2"><b style="text-align:left">up to −38 %</b><span>partial-discharge inception voltage, from 1 µs to 100 ns pulses, <b>in one study</b></span></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Bandwidth of an edge</small><span class="eq">f ≈ <span class="fr"><i>0.35</i><i>t<sub>r</sub></i></span> &nbsp;: 10 ns → 35 MHz</span></div><div class="fxc key"><small>Terminal overshoot</small><span class="eq">V̂ = (1 + ρ) V<sub>step</sub> ≤ 2 V<sub>step</sub></span></div><div class="fxc"><small>Reflection factor</small><span class="eq">ρ = <span class="fr"><i>Z<sub>L</sub> − Z<sub>0</sub></i><i>Z<sub>L</sub> + Z<sub>0</sub></i></span></span></div><div class="fxc"><small>Critical length, 150 m/µs</small><span class="eq">ℓ = <span class="fr"><i>v t<sub>r</sub></i><i>2</i></span> &nbsp;: 10 ns → 0.75 m</span></div></div></div>
+  <aside class="notes">
+    <p>The grid voltage is slow and smooth. A converter terminal sees the full voltage switched in nanoseconds, thousands of times per second. The curves show typical shapes; they are not measurements.</p>
+    <ul><li><b>Overshoot:</b> an edge travels along the cable and is reflected where the impedance changes. If the edge is shorter than the travel time there and back, the reflection adds fully, up to twice the step.</li><li><b>Partial discharge:</b> with faster edges, discharges start at a lower voltage, and they age the insulation.</li><li><b>Where:</b> motor windings, motor cables, power modules [9], medium-frequency transformers, and HVDC cables on voltage-source converters.</li></ul>
+    <p>The three numbers come from a 2024 review [8] and depend on the test setups it cites. They are not universal constants.</p>
+    <p>Grid harmonics are different: they distort the sine by a few percent and stay smooth.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="why" data-min="2.5" data-title="Why 0.1 Hz">
+  <div class="sh"><div><div class="kicker"><b>Why</b> · on-site cable tests</div><h2>Testing a cable at 0.1 Hz needs 500 times less reactive power</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvvlf" data-config='{"h":690}'></div>
+    <div class="strip n2">
+      <div class="callout"><span class="eq"><span class="m">Q</span> = <span class="m">ωC V</span><sub>rms</sub>²</span> &nbsp; 170 kVA at 50 Hz, <b>340 VA</b> at 0.1 Hz</div>
+      <div class="callout" data-step="1">The source must make a clean slow sine <b>and take current back</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Cable, 200 nF/km · 3 km</small><span class="eq">C = c′ℓ = 0.6 µF</span></div><div class="fxc" style="flex:1.3"><small>Current, rms</small><span class="eq">I = ωC V<sub>rms</sub> = 5.7 A → 11 mA</span></div><div class="fxc"><small>Ratio</small><span class="eq"><span class="fr"><i>Q<sub>50 Hz</sub></i><i>Q<sub>0.1 Hz</sub></i></span> = <span class="fr"><i>50</i><i>0.1</i></span> = 500</span></div><div class="fxc" style="flex:1.2"><small>Energy at the peak</small><span class="eq">½ C V<sub>pk</sub>² = C V<sub>rms</sub>² = 540 J</span></div></div></div>
+  <aside class="notes">
+    <p>A long cable is a large capacitor. The reactive power to charge it is proportional to the frequency, so a slower test needs a much smaller source.</p>
+    <ul><li><b>50 Hz:</b> 170 kVA and 5.7 A. The test set fills a truck.</li><li>Click 1: At 0.1 Hz, 339 VA and 11 mA. It fits in a van. The factor 500 is the ratio of the two frequencies.</li></ul>
+    <p>The stored energy does not depend on the frequency. The source delivers it and takes it back twice per cycle. A 50 Hz transformer cannot make this waveform, so the source has to be a converter that sources and sinks current.</p>
+    <p>IEEE 400.2-2024 covers very low frequency tests, below 1 Hz. 0.1 Hz is the most common choice [5].</p>
+    <p>Q uses the rms voltage. Texts that use the peak value get twice the number.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the amplifier" data-min="2.5" data-title="Anatomy of an HV amplifier">
+  <div class="sh"><div><div class="kicker"><b>The amplifier</b></div><h2>An HV amplifier: rails, an output stage, and a sensor in the loop</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvbd" data-config='{"d":"anatomy"}'></div>
+    <div class="strip">
+      <div class="callout">The <b>rails</b> are the DC link, at kilovolts</div>
+      <div class="callout" data-step="1">The <b>shape</b> is set at low voltage, in v*(t)</div>
+      <div class="callout" data-step="2">The <b>divider</b> sets the accuracy. Its H(s) is inside the loop</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Amplitude: the rails</small><span class="eq">|v<sub>out</sub>| &lt; V<sub>rail</sub></span></div><div class="fxc"><small>Speed of an edge: the current</small><span class="eq"><span class="fr"><i>dv<sub>out</sub></i><i>dt</i></span> ≤ <span class="fr"><i>I<sub>pk</sub></i><i>C<sub>L</sub></i></span></span></div><div class="fxc"><small>Tracking: the loop</small><span class="eq">T = C(s) P(s) H(s)</span></div><div class="fxc key"><small>Accuracy: the divider</small><span class="eq">v<sub>out</sub> ≈ <span class="fr"><i>v*</i><i>H</i></span> &nbsp;: 10 V → 10 kV</span></div></div></div>
+  <aside class="notes">
+    <p>A typical architecture. Some amplifiers use a flyback or another HV supply for the rails.</p>
+    <ul><li><b>Rail supply:</b> a resonant inverter with ZVS, a high-frequency transformer for step-up and isolation, and a multiplier. The rails are an energy reservoir and never change shape.</li><li>Click 1: The reference v*(t) is the waveform itself, at ±10 V. A sine, a step or a staircase is only a different v*. The output stage follows it with a gain of about 1000.</li><li>Click 2: The divider scales tens of kilovolts down for the controller and for the monitor output.</li></ul>
+    <p>Four parts set four limits: the rails the amplitude, the current limit the slew rate, the loop the speed, and the divider the accuracy.</p>
+    <p>The load is usually capacitive: a cable, a bushing or a piezo stack.</p>
+    <p>Video [17]: construction from 27:01, a Trek 20/20B (±20 kV) opened at 32:43.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the amplifier" data-min="3.5" data-title="The rails">
+  <div class="sh"><div><div class="kicker"><b>The amplifier</b> · rail supply</div><h2>High frequency keeps the multiplier stiff</h2></div></div>
+  <div class="body" style="grid-template-rows: 236px 1fr; gap:14px">
+    <div style="display:grid; grid-template-columns: 890px 1fr; gap:34px; min-height:0">
+      <div data-sim="hvcwcirc" style="height:236px"></div>
+      <div class="eqs" style="justify-content:center">
+        <span class="eq sm"><span class="m">δV</span><sub>pp</sub> = <span class="fr"><i><span class="m">I</span></i><i><span class="m">fC</span></i></span> · <span class="fr"><i><span class="m">n</span>(<span class="m">n</span> + 1)</i><i>2</i></span></span>
+        <span class="eq sm"><span class="m">ΔV</span> = <span class="fr"><i><span class="m">I</span></i><i><span class="m">fC</span></i></span> <span style="white-space:nowrap">( <span class="fr"><i>2<span class="m">n</span>³</i><i>3</i></span> + <span class="fr"><i><span class="m">n</span>²</i><i>2</i></span> − <span class="fr"><i><span class="m">n</span></i><i>6</i></span> )</span></span>
+        <span class="eq sm"><span class="m">n</span><sub>opt</sub> ≈ <span style="white-space:nowrap">√<span class="rt"><span class="m">V</span><sub>pk</sub> <span class="m">f C</span> / <span class="m">I</span></span></span></span>
+      </div>
+    </div>
+    <div data-sim="hvcwlab" data-config='{"h":520}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>No load, n = 3</small><span class="eq">V<sub>0</sub> = 2n V<sub>pk</sub> = 12 kV</span></div><div class="fxc" style="flex:1.1"><small>Charge per cycle, 10 mA, 50 kHz, 10 nF</small><span class="eq"><span class="fr"><i>I</i><i>fC</i></span> = 20 V</span></div><div class="fxc"><small>Ripple</small><span class="eq">20 V · <span class="fr"><i>3 · 4</i><i>2</i></span> = 120 V</span></div><div class="fxc" style="flex:1.2"><small>Drop</small><span class="eq">20 V · (18 + 4.5 − 0.5) = 440 V</span></div></div></div>
+  <aside class="notes">
+    <p>The pump column charges while the source falls, the smoothing column while it rises. Each stage adds up to 2V<sub>pk</sub>. The animation starts from zero without load. It marks the stage with the largest charging current and shows the peak voltages of the smoothing column. Tens of cycles are needed to approach 2, 4 and 6 V<sub>pk</sub>.</p>
+    <ul><li>The load takes a charge I/f per cycle. A charge over a capacitance is a voltage, so ripple and drop scale with I/(fC).</li><li>Lower stages also carry the charge of the upper ones: the ripple grows with n², the drop with n³.</li><li>Click 2: At 50 Hz the drop would be 440 kV. The multiplier cannot deliver 10 mA.</li><li>Click 3: At 20 kHz the best number of stages is about 6. With 10, the output falls.</li></ul>
+    <p>A high-frequency resonant inverter therefore feeds the multiplier. A published 85 kV rms VLF system uses an LCC converter and three stages [11].</p>
+    <p>Equal capacitors and ideal diodes are assumed; V<sub>pk</sub> = 2 kV is illustrative. Some books write 2δV for the peak-to-peak ripple [1].</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the amplifier" data-min="2" data-title="Linear or switched output stage">
+  <div class="sh"><div><div class="kicker"><b>The amplifier</b> · output stage</div><h2>Linear burns the returned energy, switched sends it back</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"hvlin","state":"src","cap":"<b>Linear, rising.</b> Current from +V<sub>rail</sub>"},{"c":"hvlin","state":"sink","step":1,"cap":"<b>Linear, falling.</b> The load energy becomes heat"},{"c":"hvsw","state":"src","step":2,"cap":"<b>Switched, rising.</b> Upper side on"},{"c":"hvsw","state":"lo","step":3,"cap":"<b>Switched, falling.</b> Lower side on, L charges"},{"c":"hvsw","state":"ret","step":4,"cap":"<b>Energy return.</b> Lower side off, i<sub>L</sub> into +V<sub>rail</sub>"}]}'></div>
+    <div class="strip n2">
+      <div class="callout" data-step="1"><b>Linear:</b> fast and clean, but it dissipates the reactive power of the load</div>
+      <div class="callout" data-step="4"><b>Switched:</b> recovers energy, at the cost of ripple and bandwidth</div>
+    </div>
+  </div>
+  <div class="fx"><div style="display:grid; grid-template-columns: 650px 1fr; gap:22px"><div data-sim="states" data-config='{"c":"hvlin","head":"Linear","rows":[{"st":"src","t":"output rises","eq":"i = C<sub>L</sub> dv/dt > 0","k":0},{"st":"sink","t":"output falls","eq":"i = C<sub>L</sub> dv/dt < 0","k":1}]}'></div><div data-sim="states" data-config='{"c":"hvsw","head":"Switched","rows":[{"st":"src","t":"i<sub>L</sub> rises, > 0","eq":"v<sub>L</sub> = V<sub>rail</sub> − v<sub>out</sub>","k":2},{"st":"lo","t":"i<sub>L</sub> falls, < 0","eq":"v<sub>L</sub> = −V<sub>rail</sub> − v<sub>out</sub>","k":3},{"st":"ret","t":"i<sub>L</sub> returns to 0","eq":"v<sub>L</sub> = V<sub>rail</sub> − v<sub>out</sub>","k":4}]}'></div></div><div class="fxr"><div class="fxc key"><small>Linear: loss while sourcing</small><span class="eq">p = (V<sub>rail</sub> − v<sub>out</sub>) i</span></div><div class="fxc"><small>Switched: average leg voltage</small><span class="eq">⟨v<sub>leg</sub>⟩ = (2D − 1) V<sub>rail</sub></span></div><div class="fxc"><small>Example: 10 kV rails, +5 kV</small><span class="eq">D = 0.75</span></div><div class="fxc"><small>Filter</small><span class="eq">f<sub>0</sub> = <span class="fr"><i>1</i><i>2π√(L C<sub>L</sub>)</i></span> ≪ f<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>Two devices per side stand for a longer series stack. Tens of kilovolts need many devices in series with voltage balancing, an active research topic [13]. These are generic structures from data sheets and the literature.</p>
+    <p><b>Linear (class AB):</b> the devices work as adjustable resistors. The upper stack sources current, the lower stack sinks it. The voltage across the conducting stack times the current is heat, in both directions. In class AB both stacks stay slightly on near zero current, which avoids crossover distortion.</p>
+    <p><b>Switched:</b> PWM and an LC filter, as in an inverter.</p>
+    <ul><li>Click 3: To lower a positive output, the lower devices turn on and the load drives a growing reverse current through L.</li><li>Click 4: They turn off, and this current flows through the upper diodes into the positive rail. The leg works as a boost converter.</li></ul>
+    <p>The returned energy needs a place to go. A diode multiplier cannot pass it on, so the rail capacitors must absorb it.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the amplifier" data-min="3.5" data-title="Capacitive-load limits">
+  <div class="sh"><div><div class="kicker"><b>The amplifier</b> · catalogue units</div><h2>Into a capacitor, the current limit decides, not the bandwidth</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvcap" data-config='{"h":690}'></div>
+    <div class="strip">
+      <div class="callout"><span class="eq">d<span class="m">v</span>/d<span class="m">t</span> = <span class="m">I</span><sub>pk</sub> / <span class="m">C</span></span> &nbsp;→ <b>40 V/µs</b></div>
+      <div class="callout"><span class="eq"><span class="m">f</span><sub>max</sub> = <span class="m">I</span><sub>pk</sub> / (2π<span class="m">C V</span><sub>pk</sub>)</span> → <b>640 Hz</b></div>
+      <div class="callout"><span class="eq"><span class="m">P</span> ≈ 2<span class="m">V</span><sub>rail</sub><span class="m">I</span><sub>pk</sub> / π</span> &nbsp;→ <b>250 W</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Steepest part of a sine</small><span class="eq"><span class="fr"><i>dv</i><i>dt</i></span> = 2πf V<sub>pk</sub> = 40 V/µs</span></div><div class="fxc"><small>Average current per rail</small><span class="eq"><span class="fr"><i>I<sub>pk</sub></i><i>π</i></span> = 12.7 mA</span></div><div class="fxc key" style="flex:1.2"><small>Heat at any frequency</small><span class="eq">P = 4 f C V<sub>rail</sub> V<sub>pk</sub> = 255 W</span></div><div class="fxc"><small>Reactive power of the load</small><span class="eq">½ ωC V<sub>pk</sub>² = 200 VA</span></div></div></div>
+  <aside class="notes">
+    <p>The red curve is the largest sine that the output current can drive into C. The dashed line is the bandwidth in the data sheet.</p>
+    <p>The strip gives a Trek 10/10B-HS with 1 nF, a short cable or a piezo stack: ±10 kV, 40 mA peak, more than 700 V/µs, 19.5 kHz [15].</p>
+    <ul><li>The catalogue slew rate holds only for a light load.</li><li>A capacitor takes no real power, so the rail power becomes heat in a linear stage. Rails of 10 kV are assumed.</li><li>40 mA is a 1 ms peak rating. The continuous rating is 10 mA, so continuous operation is more limited than the plot.</li><li>Click 1: With 20 pF, almost no load, the bandwidth decides.</li><li>Click 2: A quarter of the amplitude allows four times the frequency.</li><li>Click 3: 609B-3, 2 mA, 400 Hz at 1 % distortion.</li></ul>
+    <p>Also available: Trek 30/20A, ±30 kV (its 20 mA follows from the name, so check the data sheet) and Matsusada AMP, up to ±40 kV and 1200 V/µs [16]. Catalogue values of November 2026.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the amplifier" data-min="2.5" data-title="Four quadrants">
+  <div class="sh"><div><div class="kicker"><b>The amplifier</b></div><h2>For half of every cycle, the load pushes energy back</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvquad" data-config='{"h":690}'></div>
+    <div class="callout">A capacitive load needs a source that can <b>source and sink current at both polarities</b></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1.5"><small>Capacitor</small><span class="eq">v = V<sub>pk</sub> sin ωt, &nbsp;i = ωC V<sub>pk</sub> cos ωt</span></div><div class="fxc"><small>Instantaneous power</small><span class="eq">p = ½ V<sub>pk</sub> I<sub>pk</sub> sin 2ωt</span></div><div class="fxc key"><small>Average power</small><span class="eq">P = ½ V<sub>pk</sub> I<sub>pk</sub> cos φ</span></div><div class="fxc"><small>Returned per quarter, 1 nF, 10 kV</small><span class="eq">½ C V<sub>pk</sub>² = 50 mJ</span></div></div></div>
+  <aside class="notes">
+    <p>The left plot is the operating point on the v–i plane, as an oscilloscope in XY mode shows it. The same instant moves through the waveforms on the right. P pauses the motion.</p>
+    <ul><li><b>Quadrants I and III:</b> v and i have the same sign. The amplifier delivers energy.</li><li><b>Quadrants II and IV:</b> opposite signs. The capacitor discharges into the amplifier.</li></ul>
+    <p>For a capacitor, the current leads by 90° and the path is a circle. The power swings at twice the frequency and its average is zero.</p>
+    <ul><li>Click 1: Losses in the load reduce the phase angle. The loop leans over and the average power is no longer zero.</li><li>Click 2: A resistor stays on a straight line in quadrants I and III.</li></ul>
+    <p>Manufacturers call these amplifiers four-quadrant for this reason [15], [16]. A linear stage turns the returned energy into heat. A bidirectional switched stage can send it back to the rails.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the amplifier" data-min="2.5" data-title="Switch-mode generators">
+  <div class="sh"><div><div class="kicker"><b>The amplifier</b> · switch-mode</div><h2>A cascaded H-bridge as a waveform generator</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div style="display:grid; grid-template-columns: 470px 350px 1fr; gap:26px; min-height:0">
+      <div data-sim="hvbd" data-config='{"d":"chb"}'></div>
+      <div data-sim="hvcell" style="min-height:0"></div>
+      <div data-sim="hvchb" data-config='{"w":600,"h":470}'></div>
+    </div>
+    <div class="strip">
+      <div class="callout">3 cells of 2.7 kV: <b>7 levels, 8.1 kV</b></div>
+      <div class="callout" data-step="1">0 to 8.1 kV in about <b>1.2 µs</b> into 60 pF</div>
+      <div class="callout" data-step="2">Known blocks: a <b>ZVS isolation stage</b> and a <b>multilevel CHB</b></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="hvcelltab"></div><div class="fxr"><div class="fxc"><small>Levels, N = 3 cells</small><span class="eq">2N + 1 = 7</span></div><div class="fxc"><small>Largest output</small><span class="eq">N V<sub>c</sub> = 3 · 2.7 kV = 8.1 kV</span></div><div class="fxc key" style="flex:1.5"><small>Current for the edge</small><span class="eq">i = C <span class="fr"><i>Δv</i><i>Δt</i></span> = <span class="fr"><i>60 pF · 8.1 kV</i><i>1.2 µs</i></span> ≈ 0.4 A</span></div><div class="fxc" style="flex:0.7"><small>Slew rate</small><span class="eq">6.75 kV/µs</span></div></div></div>
+  <aside class="notes">
+    <p>Linear amplifiers are limited in power and bandwidth, so research also looks at switch-mode generators. The example is from TU Delft [10]: a ZVS driver feeds a medium-frequency transformer with 10 kV isolation, and its secondaries supply three H-bridge cells in series.</p>
+    <p>Each cell adds +2.7 kV, 0 or −2.7 kV. The table lists the states of one cell. The circuit and the marked row follow cell 1. The zero state has two versions, which can be alternated to share the losses.</p>
+    <p>The waveforms are ideal, with nearest-level modulation. Dashed: the reference.</p>
+    <p>The authors quote about 2.5 kHz for conventional linear amplifiers. That holds for the class they considered: the Trek 10/10B-HS is rated at 19.5 kHz.</p>
+    <p>VLF at higher voltage is also converter-based: 85 kV rms in Paderborn [11] and 200 kV rms described by TU Wien [12].</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the divider in the loop" data-min="3" data-title="The output follows 1/H">
+  <div class="sh"><div><div class="kicker"><b>The divider in the loop</b></div><h2>The loop only sees what the divider tells it</h2></div></div>
+  <div class="body" style="grid-template-rows: 330px 1fr; gap:26px">
+    <div data-sim="hvbd" data-config='{"d":"loop"}' style="height:330px"></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:44px; align-items:center">
+      <div class="eqs" style="gap:22px; align-items:center" data-step="1">
+        <span class="eq box"><span class="fr"><i><span class="m">v</span><sub>out</sub></i><i><span class="m">v</span>*</i></span> = <span class="fr"><i><span class="m">CP</span></i><i>1 + <span class="m">CPH</span></i></span> &nbsp;→&nbsp; <span class="fr"><i>1</i><i><span class="m">H</span>(<span class="m">s</span>)</i></span></span>
+        <p class="small">where the loop gain |<span class="m">T</span>| = |<span class="m">CPH</span>| ≫ 1</p>
+      </div>
+      <div class="stack" style="gap:20px" data-step="1">
+        <div class="callout">The loop makes the <b>measured</b> voltage right, not the <b>real</b> one</div>
+        <div class="callout">An error in H(s) appears <b>inverted</b> at the output</div>
+      </div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Error</small><span class="eq">e = v* − H v<sub>out</sub></span></div><div class="fxc"><small>Loop gain</small><span class="eq">T = C P H</span></div><div class="fxc key"><small>Same result, written with T</small><span class="eq"><span class="fr"><i>v<sub>out</sub></i><i>v*</i></span> = <span class="fr"><i>1</i><i>H</i></span> · <span class="fr"><i>T</i><i>1 + T</i></span></span></div><div class="fxc"><small>H reads 5 % high</small><span class="eq">v<sub>out</sub> = <span class="fr"><i>v*</i><i>1.05 H<sub>0</sub></i></span> → −4.8 %</span></div></div></div>
+  <aside class="notes">
+    <p>The controller does not know the real high voltage. It only knows what the divider reports.</p>
+    <ul><li>P(s) is the power stage, from the control input to the output voltage. C(s) is the compensator. H(s) is the sensor, usually treated as a constant. Here it is not.</li><li>Click 1: Below crossover the loop gain T is large, so v<sub>out</sub> ≈ v*/H [3].</li></ul>
+    <p>If the divider reads fast changes too high, the loop holds the real output too low by the same factor. The zeros of H(s) become poles of the closed loop.</p>
+    <p>A perfect divider has H(s) = H(0), and the output is v*/H(0) at every frequency below crossover. For 1000 : 1, 10 V at the reference gives 10 kV.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the divider in the loop" data-min="2.5" data-title="Four divider types">
+  <div class="sh"><div><div class="kicker"><b>The divider in the loop</b></div><h2>A DC-accurate loop needs a resistive or an RC divider</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"dvR","cap":"<b>Resistive.</b> Passes DC. Stray capacitance limits its bandwidth"},{"c":"dvC","cap":"<b>Capacitive.</b> Blocks DC. For AC and impulse"},{"c":"dvD","cap":"<b>Damped capacitive.</b> Blocks DC. R<sub>d</sub> damps ringing of the lead"},{"c":"dvU","cap":"<b>RC, or universal.</b> DC to MHz, if the time constants match"}]}'></div>
+    <div class="callout" data-step="1">A resistive divider is an RC divider whose capacitors are <b>only strays</b>. What follows applies to both</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Resistive</small><span class="eq">H = <span class="fr"><i>R<sub>LV</sub></i><i>R<sub>HV</sub> + R<sub>LV</sub></i></span></span></div><div class="fxc"><small>Capacitive</small><span class="eq">H = <span class="fr"><i>C<sub>HV</sub></i><i>C<sub>HV</sub> + C<sub>LV</sub></i></span></span></div><div class="fxc"><small>Critical damping of the lead</small><span class="eq">R<sub>d</sub> = 2 √(L / C)</span></div><div class="fxc key"><small>RC: flat when</small><span class="eq">R<sub>HV</sub> C<sub>HV</sub> = R<sub>LV</sub> C<sub>LV</sub></span></div></div></div>
+  <aside class="notes">
+    <p>An amplifier loop must hold a DC level, so its sensor must pass DC. This leaves the first and the last type.</p>
+    <ul><li><b>Resistive:</b> for DC and slow AC. Stray capacitances limit the response to the microsecond range or slower.</li><li><b>Capacitive:</b> wide bandwidth, but it cannot measure DC and it drifts with leakage.</li><li><b>Damped capacitive:</b> R<sub>d</sub> damps the resonance of the lead inductance with the capacitors. The usual choice for lightning and switching impulses.</li><li><b>RC, or universal:</b> R and C in parallel in each arm. With matched time constants it works from DC to megahertz [1], [2]. Recent dividers reach a rise time of about 29 ns [14].</li><li>Click 1: A real resistor always has some capacitance across it, so a resistive divider behaves as an RC divider that nobody designed.</li></ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the divider in the loop" data-min="3" data-title="Two arms, two ratios">
+  <div class="sh"><div><div class="kicker"><b>The divider in the loop</b></div><h2>Resistors set the ratio at DC, capacitors set it at the edges</h2></div></div>
+  <div class="body" style="grid-template-columns: 600px 1fr; gap:50px">
+    <div data-sim="circ" data-config='{"c":"hvarms","steps":{"0":null,"1":"dc","2":"hf"}}' style="height:100%"></div>
+    <div class="eqs" style="gap:26px; justify-content:center">
+      <span class="eq"><span class="m">H</span>(<span class="m">s</span>) = <span class="fr"><i><span class="m">Z</span><sub>LV</sub></i><i><span class="m">Z</span><sub>HV</sub> + <span class="m">Z</span><sub>LV</sub></i></span>, &nbsp; <span class="m">Z</span> = <span class="fr"><i><span class="m">R</span></i><i>1 + <span class="m">sRC</span></i></span></span>
+      <span class="eq" data-step="1">DC: &nbsp; <span class="m">H</span>(0) = <span class="fr"><i><span class="m">R</span><sub>LV</sub></i><i><span class="m">R</span><sub>HV</sub> + <span class="m">R</span><sub>LV</sub></i></span></span>
+      <span class="eq" data-step="2">Fast edge: &nbsp; <span class="m">H</span>(∞) = <span class="fr"><i><span class="m">C</span><sub>HV</sub></i><i><span class="m">C</span><sub>HV</sub> + <span class="m">C</span><sub>LV</sub></i></span></span>
+      <span class="eq box" data-step="3">Equal when &nbsp;<span class="m">R</span><sub>HV</sub><span class="m">C</span><sub>HV</sub> = <span class="m">R</span><sub>LV</sub><span class="m">C</span><sub>LV</sub></span>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>One zero, one pole</small><span class="eq">H(s) = K <span class="fr"><i>1 + sτ<sub>z</sub></i><i>1 + sτ<sub>p</sub></i></span></span></div><div class="fxc"><small>Zero: HV arm</small><span class="eq">τ<sub>z</sub> = R<sub>HV</sub> C<sub>HV</sub></span></div><div class="fxc" style="flex:1.5"><small>Pole: both arms</small><span class="eq">τ<sub>p</sub> = (R<sub>HV</sub> ∥ R<sub>LV</sub>)(C<sub>HV</sub> + C<sub>LV</sub>)</span></div><div class="fxc"><small>100 MΩ · 5 pF</small><span class="eq">τ<sub>z</sub> = 0.5 ms → 318 Hz</span></div></div></div>
+  <aside class="notes">
+    <p>Every resistor has stray capacitance across it, a few picofarads for the HV column. The LV arm also carries the cable and the input of the oscilloscope or ADC.</p>
+    <ul><li>Click 1: At DC the capacitors are open. The resistors set the ratio.</li><li>Click 2: For a fast edge the capacitors have a much lower impedance than the resistors. The capacitors set the ratio.</li><li>Click 3: In general the two ratios differ. They are equal only if both arms have the same time constant.</li></ul>
+    <p>Between the two limits, H(s) moves from one ratio to the other with one zero and one pole. The zero belongs to the HV arm alone. The pole belongs to both arms in parallel.</p>
+    <p>The condition is about equal time constants, not about large capacitors.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the divider in the loop" data-min="4" data-title="Divider lab: spike, flat, dip">
+  <div class="sh"><div><div class="kicker"><b>The divider in the loop</b></div><h2>Same DC ratio, three behaviours: a lead, a wire, a lag</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvdiv" data-config='{"h":690}'></div>
+    <div class="strip n2">
+      <div class="callout"><span class="eq"><span class="m">H</span>(<span class="m">s</span>) = <span class="m">K</span> (1 + <span class="m">sτ</span><sub>z</sub>) / (1 + <span class="m">sτ</span><sub>p</sub>)</span>: one zero, one pole</div>
+      <div class="callout" data-step="2">A <b>DC calibration</b> calls all three perfect. A <b>step test</b> does not</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1.3"><small>Step response</small><span class="eq"><span class="fr"><i>y</i><i>y<sub>∞</sub></i></span> = 1 + (<span class="fr"><i>τ<sub>z</sub></i><i>τ<sub>p</sub></i></span> − 1) e<sup>−t/τ<sub>p</sub></sup></span></div><div class="fxc key"><small>Initial value</small><span class="eq"><span class="fr"><i>τ<sub>z</sub></i><i>τ<sub>p</sub></i></span> = <span class="fr"><i>499 µs</i><i>312 µs</i></span> = 1.60</span></div><div class="fxc" style="flex:1.1"><small>Largest phase shift</small><span class="eq">sin φ<sub>m</sub> = <span class="fr"><i>τ<sub>z</sub> − τ<sub>p</sub></i><i>τ<sub>z</sub> + τ<sub>p</sub></i></span> → 13°</span></div><div class="fxc"><small>at the frequency</small><span class="eq"><span class="fr"><i>1</i><i>2π√(τ<sub>z</sub>τ<sub>p</sub>)</i></span> = 403 Hz</span></div></div></div>
+  <aside class="notes">
+    <p>A generic 1000 : 1 divider, not the measured one. Black dot: a perfect reading. Red dot: the real one. The yellow bar is the reading error.</p>
+    <ul><li><b>3.12 nF:</b> the zero comes first, so gain and phase rise, by up to 4 dB and 13°. This is a lead network. The step response spikes.</li><li>Click 1: At 5.0 nF pole and zero cancel. The divider is flat at every frequency.</li><li>Click 2: At 9.09 nF the pole comes first, so gain and phase fall, by up to 5 dB and 17°. This is a lag network. The step response dips and creeps up.</li></ul>
+    <p>All three have the same ratio at DC. A calibration at DC, or far below the corner frequency, cannot tell them apart. A step or a frequency sweep can.</p>
+    <p>A ×10 oscilloscope probe is the same circuit. Its compensation screw trims one of the capacitors [18].</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the divider in the loop" data-min="4" data-title="Effect on the loop gain">
+  <div class="sh"><div><div class="kicker"><b>The divider in the loop</b></div><h2>A leading divider lifts the crossover into the power-stage poles</h2></div></div>
+  <div class="body"><div data-sim="hvloop" data-config='{"h":695}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1.6"><small>Loop gain, with ω<sub>0</sub> = 2π · 5 kHz, ω<sub>1</sub> = 2π · 15.9 kHz, ω<sub>2</sub> = 2π · 200 kHz</small><span class="eq">T(s) = <span class="fr"><i>ω<sub>0</sub></i><i>s</i></span> · <span class="fr"><i>1</i><i>(1 + s/ω<sub>1</sub>)(1 + s/ω<sub>2</sub>)</i></span> · <span class="fr"><i>H(s)</i><i>H(0)</i></span></span></div><div class="fxc" style="flex:1"><small>Rise at high frequency</small><span class="eq">20 log <span class="fr"><i>4.78</i><i>0.836</i></span> = 15 dB</span></div></div><div class="fxr"><div class="fxc" style="flex:1.6"><small>Phase margin, ideal divider at 4.8 kHz</small><span class="eq">90° − arctan <span class="fr"><i>4.8</i><i>15.9</i></span> − arctan <span class="fr"><i>4.8</i><i>200</i></span> = 72°</span></div><div class="fxc" style="flex:1"><small>Definition</small><span class="eq">PM = 180° + ∠T(jω<sub>c</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>Black: an ideal divider. Red: the author's lab divider. The amplifier is illustrative, not a product: 1000 V/V, an output pole from 10 kΩ and 1 nF, a second pole at 200 kHz, and an integral controller.</p>
+    <ul><li><b>Ideal:</b> crossover 4.8 kHz, phase margin 72°.</li><li>Click 1: The lab divider has 5.7 times its DC gain at high frequency. |T| rises by up to 15 dB, the crossover moves past the 16 kHz pole, and the margin falls to 24°. Controller and power stage are unchanged.</li><li>Click 2: Tuned for 8 kHz, the margin is only 14°.</li><li>Click 3: 4.23 nF across the LV arm brings the margin back to 64°. This curve is a prediction of the model.</li></ul>
+    <p><b>About the red curve:</b> the source gives the three time constants, the DC gain and the HF gain of the fitted model, but not the weight of each pole. The weights were recovered from its published curve. This is a close reconstruction, not the author's own fit.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="the divider in the loop" data-min="2.5" data-title="Read the step, predict the loop">
+  <div class="sh"><div><div class="kicker"><b>The divider in the loop</b></div><h2>Read the divider's step, predict the loop</h2></div></div>
+  <div class="body" style="gap:30px; align-content:center">
+    <table class="tb">
+      <tr><th style="width:25%"></th><th style="width:27%">Spike: C<sub>LV</sub> too small<br>under-compensated, τ<sub>z</sub> &gt; τ<sub>p</sub></th><th style="width:20%">Flat: matched<br>τ<sub>z</sub> = τ<sub>p</sub></th><th>Dip: C<sub>LV</sub> too large<br>over-compensated, τ<sub>z</sub> &lt; τ<sub>p</sub></th></tr>
+      <tr><td><b>Divider reads edges</b></td><td class="r">too high</td><td class="g">right</td><td class="r">too low</td></tr>
+      <tr data-step="1"><td><b>Real HV in a loop</b></td><td class="r">sags, then creeps up with τ<sub>z</sub></td><td class="g">follows v*</td><td class="r">overshoots</td></tr>
+      <tr data-step="2"><td><b>Loop crossover</b></td><td class="r">moves up</td><td class="g">as designed</td><td>moves down</td></tr>
+      <tr data-step="2"><td><b>Phase margin</b></td><td class="r">drops, the loop can ring or go unstable</td><td class="g">as designed</td><td>about as designed, slower loop</td></tr>
+    </table>
+    <div class="callout" data-step="3"><b>Design rule:</b> start slightly over-compensated, with a little extra LV capacitance, then trim with a step test</div>
+  </div>
+  <aside class="notes">
+    <p>The columns describe the divider tested on its own. "Compensation" means the capacitance across the LV arm.</p>
+    <ul><li>Click 1: The real output is the mirror image of the divider's step, because the loop corrects the reading and not the voltage. A divider that exaggerates an edge makes the loop drive the output too little.</li><li>Click 2: A high gain at high frequency lifts the loop gain and moves the crossover up. A low gain moves it down. This assumes a crossover above the corner frequencies of the divider.</li><li>Click 3: Too little capacitance costs accuracy and stability. A little too much costs some overshoot and speed.</li></ul>
+    <p>Example with one RC per arm and 6.5 nF: the crossover moves from 4.8 to 3.6 kHz and the phase margin from 72° to 75°.</p>
+    <p>Probe manuals use the two words the other way round, because there the capacitor at the tip is called the compensation. "Spike" and "dip" avoid the confusion.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="case study" data-min="4" data-title="A measured divider">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · the author's lab divider</div><h2>A 7× spike, explained by stray capacitance</h2></div></div>
+  <div class="body" style="grid-template-columns: 800px 1fr; grid-template-rows: auto 1fr; gap:14px 34px">
+    <div class="srcfig"><img src="img/divider_step_measured.png" alt="Measured step response of the lab divider with the identified model" style="width:800px"><div class="credit">Measurement (grey) and identified 3rd-order model (purple), about 20.5 V step. Source: slides by Esma Duman, METU HV Laboratory</div></div>
+    <div class="nums n4p" style="justify-content:center; gap:20px">
+      <div style="grid-template-columns:150px 1fr"><b>120 mV</b><span>peak change, at about 10 µs</span></div>
+      <div style="grid-template-columns:150px 1fr"><b>16.5 mV</b><span>settled change</span></div>
+      <div style="grid-template-columns:150px 1fr"><b>7.3 ×</b><span>measured; the C ratio over the R ratio gives 7.6 ×</span></div>
+    </div>
+    <div data-sim="hvresid" data-config='{"w":800,"h":244}' data-step="1"></div>
+    <table class="tb sm" data-step="2" style="align-self:center">
+      <tr><th>One pole, one zero</th><th>Means</th><th>Gives</th></tr>
+      <tr><td>DC gain 8.42 × 10⁻⁴</td><td>R ratio</td><td>118 kΩ under 140 MΩ</td></tr>
+      <tr><td>τ<sub>z</sub> = 573 µs</td><td>R<sub>HV</sub>C<sub>HV</sub></td><td>C<sub>HV</sub> ≈ 4.1 pF</td></tr>
+      <tr><td>τ<sub>p</sub> = 75 µs</td><td>R<sub>∥</sub> · ΣC</td><td>C<sub>LV</sub> ≈ 635 pF</td></tr>
+      <tr><td>HF gain 6.4 × 10⁻³</td><td>C ratio</td><td>4.1 / 640 pF ✓</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Loaded LV arm</small><span class="eq">134 kΩ ∥ 1 MΩ = 118 kΩ</span></div><div class="fxc"><small>Zero</small><span class="eq">C<sub>HV</sub> = <span class="fr"><i>573 µs</i><i>140 MΩ</i></span> = 4.1 pF</span></div><div class="fxc"><small>Pole</small><span class="eq">C<sub>LV</sub> ≈ <span class="fr"><i>75 µs</i><i>118 kΩ</i></span> = 635 pF</span></div><div class="fxc key"><small>C ratio / R ratio</small><span class="eq"><span class="fr"><i>6.4 × 10⁻³</i><i>8.42 × 10⁻⁴</i></span> = 7.6</span></div></div><div class="fxr"><div class="fxc"><small>Three-pole step response used in the labs, t in µs (reconstructed weights)</small><span class="eq">y / y<sub>∞</sub> = 1 + 1.50 e<sup>−t/172</sup> + 7.31 e<sup>−t/43</sup> − 4.09 e<sup>−t/8</sup></span></div></div></div>
+  <aside class="notes">
+    <p>A resistive measuring divider, 140 MΩ over about 135 kΩ, tested at low voltage with a ±10 V square wave. It is not part of a commercial amplifier. It is linear, so the dynamics at 20 kV are the same as long as there is no corona or heating.</p>
+    <ul><li>The 1 MΩ oscilloscope input is in parallel with the LV resistor. Ignoring it gives an error of 13 to 15 %.</li><li>Click 1: H(s) is fitted to the measured step. Three poles and a slow drift term, mostly 50 Hz pickup, reach the noise floor. The model is valid from about 100 Hz to 1 MHz and predicts a triangle wave with the gain within 0.8 %.</li><li>Click 2: With one pole and one zero, the fit reads as four components. τ<sub>z</sub>/τ<sub>p</sub> ≈ 7.6: far too little LV capacitance.</li></ul>
+    <p>The purple curve is the author's fit. The weights below were <b>recovered from that curve</b>, because the source does not list them.</p>
+    <p>Open point in the source: cable and oscilloscope explain about 354 pF, the one-pole fit gives 635 pF.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="case study" data-min="3" data-title="Compensating the divider">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · measurements</div><h2>A capacitor across the LV arm removes the spike</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto 1fr; gap:16px">
+    <div class="srcfig"><img src="img/compensation_measured.png" alt="Measured step responses with 0, 3 and 4.23 nF added" style="width:1380px"><div class="credit">Measurements with 0, 3 and 4.23 nF added across the LV arm. Source: slides by Esma Duman, METU HV Laboratory</div></div>
+    <div style="display:grid; grid-template-columns: 1fr 640px; gap:40px; align-items:center">
+      <div class="eqs" style="gap:10px">
+        <span class="eq sm"><span class="m">C</span><sub>LV</sub> = <span class="fr"><i><span class="m">R</span><sub>HV</sub><span class="m">C</span><sub>HV</sub></i><i><span class="m">R</span><sub>LV</sub></i></span> = <span class="fr"><i>140 MΩ · 4.1 pF</i><i>118 kΩ</i></span> ≈ <b>4.9 nF</b></span>
+        <p class="small">0.64 nF is already there: add about <b>4.2 nF in parallel</b> with R<sub>LV</sub></p>
+      </div>
+      <table class="tb sm" data-step="1">
+        <tr><th>Added</th><th class="c">none</th><th class="c">3 nF</th><th class="c">4.23 nF</th></tr>
+        <tr><td><b>Peak / final value</b></td><td class="c r">6.96</td><td class="c">1.27</td><td class="c">1.11</td></tr>
+        <tr><td><b>DC ratio</b> (mV/V)</td><td class="c">0.842</td><td class="c">0.843</td><td class="c">0.837</td></tr>
+      </table>
+    </div>
+    <div class="callout" data-step="2" style="align-self:start">The time constants now match on paper, and <b>11 % overshoot remains</b></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1.5"><small>Match with 4.23 nF</small><span class="eq">118 kΩ · (0.635 + 4.23) nF = 574 µs ≈ τ<sub>z</sub></span></div><div class="fxc"><small>Calculated peak with 3 nF, one RC per arm</small><span class="eq"><span class="fr"><i>τ<sub>z</sub></i><i>τ<sub>p</sub></i></span> = <span class="fr"><i>573</i><i>429</i></span> = 1.34</span></div><div class="fxc" style="flex:0.5"><small>Measured</small><span class="eq">1.27</span></div></div></div>
+  <aside class="notes">
+    <p>The compensation capacitor goes in parallel with R<sub>LV</sub>. In series it would block DC.</p>
+    <ul><li>Without it, the output peaks at 5.9 mV per volt of input. With 3 nF an overshoot of 27 % remains at about 0.26 ms.</li><li>Click 1: With 4.23 nF the overshoot is 11 %, at about 0.5 ms. The DC ratio stays at about 0.84 mV/V in every run, as it should.</li><li>Click 2: The single-RC calculation is satisfied, but the measured response is not flat. The next slide shows why.</li></ul>
+    <p>Film (PP, PS) or C0G capacitors in the LV box keep the compensation independent of the cable.</p>
+    <p><b>About the data:</b> the two compensated runs were recorded AC-coupled and corrected with the inverse high-pass filter (τ ≈ 118 ms). Peak over final uses the fitted final values, which gives 6.96. The 7.3 on the previous slide uses the settled value read from the trace, which contains 50 Hz pickup.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="case study" data-min="3.5" data-title="Why one capacitor is not enough">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · models</div><h2>One capacitor matches one time constant, the column is a ladder</h2></div></div>
+  <div class="body" style="grid-template-columns: 360px 1fr; gap:30px">
+    <div class="stack" style="gap:12px">
+      <div data-sim="circ" data-config='{"c":"hvladder"}' style="height:540px"></div>
+      <div class="callout" style="font-size:22px" data-step="2">Fix it on the <b>HV side</b>: shield ring, or a larger built-in C</div>
+    </div>
+    <div data-sim="hvcomp" data-config='{"w":648,"h":760}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1.3"><small>LV pole with 4.23 nF added</small><span class="eq">τ = 43 µs + R<sub>LV</sub> C<sub>add</sub> = 542 µs</span></div><div class="fxc key"><small>Effect on the divider</small><span class="eq">H′(s) = H(s) · <span class="fr"><i>1 + s · 43 µs</i><i>1 + sτ</i></span></span></div><div class="fxc"><small>Jump at the edge with 4.23 nF, relative to DC</small><span class="eq">5.72 · <span class="fr"><i>43</i><i>542</i></span> = 0.45</span></div></div></div>
+  <aside class="notes">
+    <p>The HV column also couples to its grounded surroundings along its whole length (C<sub>e</sub>). It is a distributed ladder, not one RC. The author's fits show extra poles, quoted at about 115 µs and 11 µs. Linking them to the capacitance to ground is an interpretation, not a measurement.</p>
+    <p><b>Both curves are models.</b> Dashed: one RC per arm. Red: the reconstructed three-pole model with the added capacitor.</p>
+    <ul><li>With no capacitor, one RC gets the size of the spike and the tail right, but misses the rounded first 20 µs.</li><li>Click 1: With 3 nF the peak comes late, not at the edge.</li><li>Click 2: At 4.23 nF one RC is flat. The other model dips, then overshoots by 7 %. Measured: 11 %.</li><li>Click 3: More capacitance removes the overshoot and deepens the dip. The author stops near 4.2 nF.</li></ul>
+    <p><b>Assumption of this version:</b> the 43 µs pole is the LV node (118 kΩ · 364 pF), close to the 354 pF of cable and oscilloscope. A capacitor then moves only this pole.</p>
+    <p>Remedy on the HV side: a shield ring, or a large built-in capacitance [2], [20].</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="case study" data-min="4" data-title="Monitor and real output">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · simulation</div><h2>The monitor looks right, the real output does not</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvcl" data-config='{"h":690}'></div>
+    <div class="callout" data-step="1">The sensor error makes the high voltage itself wrong, and <b>hides it</b></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Monitor</small><span class="eq">H v<sub>out</sub> = <span class="fr"><i>T</i><i>1 + T</i></span> v* ≈ v*</span></div><div class="fxc key" style="flex:1.4"><small>Real output, one-pole view</small><span class="eq"><span class="fr"><i>v<sub>out</sub></i><i>v<sub>∞</sub></i></span> ≈ 1 − (1 − <span class="fr"><i>τ<sub>p</sub></i><i>τ<sub>z</sub></i></span>) e<sup>−t/τ<sub>z</sub></sup></span></div><div class="fxc" style="flex:1.4"><small>At 0.5 ms</small><span class="eq">1 − 0.87 e<sup>−0.87</sup> = 64 % (simulated: 60 %)</span></div></div></div>
+  <aside class="notes">
+    <p>A "what if" simulation: a divider like this one closes the loop of the illustrative amplifier, for example in a self-built source. It uses divider models, the lab divider with reconstructed weights. The dots mark the same instant; the yellow bar is the error at the load.</p>
+    <ul><li><b>Ideal:</b> a clean step in about 0.1 ms.</li><li>Click 1: The monitor rings, because the margin is 24°, and is then within a few percent. The load gets 60 % after 0.5 ms and 81 % after 1 ms.</li><li>Click 2: Too much LV capacitance. The load overshoots by 29 % and the monitor does not show it.</li><li>Click 3: The lab divider with 4.23 nF. Its early dip becomes an overshoot of 23 % at the load. This case is a prediction added here.</li></ul>
+    <p>A thermostat with a wrong thermometer behaves in the same way: the display is right and the room is not.</p>
+    <p>Commercial amplifiers have their own divider, compensated at the factory. An independent, approved measuring system at the test object is still needed [4].</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="outlook" data-min="2.5" data-title="Everyday converters and outlook">
+  <div class="sh"><div><div class="kicker"><b>Outlook</b></div><h2>The same divider sits in everyday converters</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto auto; gap:24px; align-content:center">
+    <div class="cards">
+      <div class="tcard"><h3>DC-link sensing</h3><p>800 V SiC inverter: a string of MΩ resistors into an isolated amplifier. PCB strays make it a lead or a lag.</p></div>
+      <div class="tcard"><h3>Oscilloscope probe</h3><p>9 MΩ ∥ C over 1 MΩ ∥ C, trimmed by eye on a 1 kHz square wave.</p></div>
+      <div class="tcard"><h3>Regulated HV supplies</h3><p>X-ray, e-beam, electrostatics: the divider sets the accuracy and shapes the loop.</p></div>
+    </div>
+    <div class="callout" data-step="1"><b>Rule of thumb:</b> model the sensor up to a decade above crossover, not just at DC</div>
+    <table class="tb md" data-step="2">
+      <tr><th colspan="2">Where the field is going</th></tr>
+      <tr><td><b>Sources</b></td><td>multilevel CHB and MMC generators, series SiC devices with active voltage balancing</td></tr>
+      <tr><td><b>Sensors</b></td><td>wideband RC dividers: rise time of about 29 ns, DC to 10 MHz</td></tr>
+      <tr><td><b>Correction</b></td><td>identify H(s) from a step, then invert the error digitally in the loop</td></tr>
+      <tr><td><b>Standards</b></td><td>qualification under converter-like and composite stress</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>×10 probe, matched</small><span class="eq">9 MΩ · C<sub>tip</sub> = 1 MΩ · C<sub>in</sub></span></div><div class="fxc"><small>Example: 90 pF of cable and input</small><span class="eq">C<sub>tip</sub> = 10 pF</span></div><div class="fxc"><small>Strays on a DC-link string</small><span class="eq">1 MΩ · 1 pF = 1 µs</span></div></div></div>
+  <aside class="notes">
+    <p>The same circuit appears wherever a high voltage is measured with resistors.</p>
+    <ul><li><b>DC-link sensing:</b> one picofarad across one megaohm is already a microsecond. Isolated amplifiers with integrated high-voltage resistors control these strays better [19].</li><li><b>Probe:</b> the user turns the trimmer until the square wave is flat [18].</li><li>Click 1: The decade rule is an engineering rule of thumb, not a standard. With a crossover at 5 kHz, the sensor model should be right up to 50 kHz.</li><li>Click 2: Sources [10], [13], wideband dividers [14], and standards [6], [7]. Digital correction of an identified H(s) is the author's planned next step.</li></ul>
+    <p>The converter and its sensor have to be designed together.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="outlook" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Waveforms on demand</h3><p>Converters changed the stress on insulation, so HV labs need programmable, closed-loop sources.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Four quadrants</h3><p>Rails, an output stage and a sensor. Into a capacitor, I<sub>pk</sub>/C sets the speed.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>The output follows 1/H</h3><p>The loop corrects the reading, not the voltage. The monitor hides the error.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Match both arms</h3><p>R<sub>HV</sub>C<sub>HV</sub> = R<sub>LV</sub>C<sub>LV</sub>. Verify with a step, not at DC.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Three questions to check the main results:</p>
+    <ul><li>A ±10 kV, 40 mA amplifier drives 2 nF. The slew rate is 20 V/µs and the highest full-swing frequency is 318 Hz.</li><li>A divider's step response dips and creeps up. In a closed loop the load sees an overshoot, while the monitor looks correct.</li><li>R<sub>HV</sub> = 100 MΩ, C<sub>HV</sub> = 5 pF, R<sub>LV</sub> = 100 kΩ. The matching C<sub>LV</sub> is 5 nF in total, cable and input included.</li></ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="outlook" data-min="0.5" data-title="References and resources">
+  <div class="sh"><div><h2>References and resources</h2></div></div>
+  <div class="body cols-2" style="gap:44px; align-content:start">
+    <ol class="refs">
+      <li>E. Kuffel, W. S. Zaengl, J. Kuffel, <i>High Voltage Engineering: Fundamentals</i>, 2nd ed., Newnes, 2000.</li>
+      <li>W. Hauschild, E. Lemke, <i>High-Voltage Test and Measuring Techniques</i>, 2nd ed., Springer, 2019.</li>
+      <li>R. W. Erickson, D. Maksimović, <i>Fundamentals of Power Electronics</i>, 3rd ed., Springer, 2020 (loop gain: Ch. 9).</li>
+      <li>IEC 60060-1:2025 and IEC 60060-2:2010, High-voltage test techniques, Parts 1 and 2.</li>
+      <li>IEEE Std 400.2-2024, field testing of shielded power cable systems using VLF.</li>
+      <li>IEC 60034-18-41:2014+AMD1:2019, PD-free (Type I) insulation of machines fed from voltage converters.</li>
+      <li>IEC 62895:2017 and CIGRE TB 496, extruded HVDC cable systems.</li>
+      <li>S. Salehi Vala et al., review of PD in stator windings fed by PWM drives, <i>IEEE Trans. Ind. Appl.</i>, vol. 60, no. 3, 2024. <a href="https://doi.org/10.1109/TIA.2024.3356488">10.1109/TIA.2024.3356488</a></li>
+      <li>P. Adhikari, M. Ghassemi, insulation of (U)WBG power module packages, <i>IEEE Trans. Dielectr. Electr. Insul.</i>, vol. 31, no. 5, 2024. <a href="https://doi.org/10.1109/TDEI.2024.3382070">10.1109/TDEI.2024.3382070</a></li>
+      <li>W. Zhao et al., HV arbitrary waveform generator with a modular CHB, <i>Electronics</i>, vol. 13, no. 22, 4390, 2024. <a href="https://doi.org/10.3390/electronics13224390">10.3390/electronics13224390</a></li>
+    </ol>
+    <ol class="refs" start="11">
+      <li>Z. Cao et al., VLF high-voltage test system, <i>IEEE Trans. Power Electron.</i>, vol. 25, no. 4, 2010. <a href="https://doi.org/10.1109/TPEL.2009.2033600">10.1109/TPEL.2009.2033600</a></li>
+      <li>S. Eberharter et al., model of a VLF HV test system, <i>IEEE Trans. Power Electron.</i>, vol. 29, no. 11, 2014. <a href="https://doi.org/10.1109/TPEL.2014.2299293">10.1109/TPEL.2014.2299293</a></li>
+      <li>I. Lee, X. Yao, active voltage balancing of series SiC MOSFETs, <i>IEEE Open J. Power Electron.</i>, vol. 2, 2021. <a href="https://doi.org/10.1109/OJPEL.2021.3054310">10.1109/OJPEL.2021.3054310</a></li>
+      <li>S. Xie et al., broadband RC divider, <i>Energies</i>, vol. 15, no. 2, 451, 2022. <a href="https://doi.org/10.3390/en15020451">10.3390/en15020451</a></li>
+      <li>Advanced Energy, Trek 10/10B-HS and 609B-3 data sheets, advancedenergy.com.</li>
+      <li>Matsusada Precision, AMP and AMPS series, high-voltage amplifier tech tip, matsusada.com.</li>
+      <li>The Signal Path, TSP #293, HV amplification and power supply design, <a href="https://youtu.be/1voyXXpq-k0">youtu.be/1voyXXpq-k0</a>. Architecture at 27:01, Trek 20/20B at 32:43.</li>
+      <li>Tektronix, <i>ABCs of Probes</i>, primer.</li>
+      <li>Texas Instruments, integrated HV-resistor isolated amplifiers and modulators, app. note SBAA646.</li>
+      <li>K. Firuzi, <i>EE475/575 High Voltage Techniques</i>, lecture notes, METU.</li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <p>The bracketed numbers on the slides refer to this list. It is the author's list, with DOIs added.</p>
+    <p>[1] and [2] cover high-voltage generation and measurement, [3] loop gain and phase margin. The video [17] shows the inside of a real HV amplifier.</p>
+    <p>The simulations use linear models: ideal rails, no current limit and no saturation of the controller.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

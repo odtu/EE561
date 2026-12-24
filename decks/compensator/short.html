@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller Design, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Controller Design" data-author="after Mohammad Derogarian Miandoab" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="The plant">
+  <div class="sh"><div><div class="kicker"><b>Controller design in eight slides</b> · boost, 12 V to 24 V, 2 A, 48 kHz</div><h2>Resonance at 305 Hz, RHP zero at 4.78 kHz: cross over in between</h2></div></div>
+  <div class="body" style="grid-template-columns: 960px 1fr; gap:34px">
+    <div data-sim="cplant" data-config='{"w":960,"h":770}'></div>
+    <div class="stack" style="gap:26px; justify-content:center">
+      <p><b>48 V</b> &nbsp;DC gain, V<sub>in</sub>/(1 − D)²</p>
+      <p><b>305 Hz</b> &nbsp;(1 − D)/(2π√(LC))</p>
+      <p><b>Q = 15.6</b> &nbsp;(1 − D)R√(C/L)</p>
+      <p data-step="1"><b>4.78 kHz</b> &nbsp;R(1 − D)²/(2πL)</p>
+      <div class="callout" data-step="2"><b>f<sub>c</sub> = 1 kHz</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Plant</small><span class="eq">G<sub>vd</sub> = <span class="fr"><i>V<sub>in</sub></i><i>(1 − D)²</i></span> · <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + s/(Qω<sub>0</sub>) + s²/ω<sub>0</sub>²</i></span></span></div><div class="fxc" data-step="2"><small>At 1 kHz</small><span class="eq">|G| = 14 dB, ∠G = −191°</span></div><div class="fxc" data-step="2"><small>Needed for PM = 45°</small><span class="eq">∠G<sub>c</sub> = +56°</span></div></div></div>
+  <aside class="notes"><p>L = 100 µH, C = 680 µF, R = 12 Ω, D = 0.5. The modulator and sensor gains are 1.</p><ul><li>Click 1: the RHP zero raises the gain and lowers the phase, to −270° in the end.</li><li>Click 2: the crossover lies between the resonance and the RHP zero. The controller has to add a positive phase there.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Compensator types">
+  <div class="sh"><div><h2>Voltage-mode boost: only Type III reaches 1 kHz</h2></div></div>
+  <div class="body"><div data-sim="cthree" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Type I</small><span class="eq">G<sub>c</sub> = <span class="fr"><i>K</i><i>s</i></span>, K &lt; <span class="fr"><i>ω<sub>0</sub></i><i>G<sub>0</sub> Q</i></span></span></div><div class="fxc"><small>Type II</small><span class="eq">G<sub>c</sub> = <span class="fr"><i>K (1 + s/ω<sub>z</sub>)</i><i>s (1 + s/ω<sub>p</sub>)</i></span></span></div><div class="fxc key"><small>Type III</small><span class="eq">G<sub>c</sub> = <span class="fr"><i>K (1 + s/ω<sub>z1</sub>)(1 + s/ω<sub>z2</sub>)</i><i>s (1 + s/ω<sub>p1</sub>)(1 + s/ω<sub>p2</sub>)</i></span></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: Type I is stable only with a crossover below about 20 Hz.</li><li>Click 1: with K = 105 it is unstable.</li><li>Click 2: Type II is still unstable, PM = −38°.</li><li>Click 3: Type III reaches 1 kHz.</li></ul><p>The plant is at −191° and the integrator adds −90°. More than 90° must come back, so two zeros are needed.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design">
+  <div class="sh"><div><h2>Zeros on the resonance, poles high, K for the crossover</h2></div></div>
+  <div class="body"><div data-sim="cdes" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Crossover</small><span class="eq">|G<sub>c</sub>(jω<sub>c</sub>)| · |G<sub>vd</sub>(jω<sub>c</sub>)| = 1</span></div><div class="fxc"><small>Phase</small><span class="eq">∠G<sub>c</sub> = −90° + Σ atan <span class="fr"><i>f</i><i>f<sub>z</sub></i></span> − Σ atan <span class="fr"><i>f</i><i>f<sub>p</sub></i></span></span></div><div class="fxc key"><small>Margin</small><span class="eq">PM = 180° + 42.2° − 190.6° = 32°</span></div></div></div>
+  <aside class="notes"><ul><li>Click 1: zeros at 300 Hz.</li><li>Click 2: the pole at 4.7 kHz cancels the gain of the RHP zero, not its phase.</li><li>Click 3: pole at 24 kHz. Result: 1.0 kHz, PM 32°, GM 12 dB.</li><li>Click 4: zeros at 200 Hz, pole 1 at 15 kHz, K = 50: PM 51°.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Component values">
+  <div class="sh"><div><h2>From poles and zeros to R and C</h2></div></div>
+  <div class="body" style="grid-template-columns: 800px 1fr; gap:34px">
+    <div data-sim="cx" data-config='{"c":"t3v"}'></div>
+    <div class="stack" style="gap:20px; justify-content:center">
+      <div data-sim="cmatch"></div>
+      <div class="callout">V<sub>o</sub> = V<sub>ref</sub>(1 + R<sub>1</sub>/R<sub>low</sub>) = 24.2 V</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>From K</small><span class="eq">C<sub>1</sub> = <span class="fr"><i>1</i><i>K R<sub>1</sub></i></span></span></div><div class="fxc"><small>From the zeros</small><span class="eq">R<sub>2</sub> = <span class="fr"><i>1</i><i>2πf<sub>z</sub> C<sub>1</sub></i></span>, C<sub>3</sub> = <span class="fr"><i>1</i><i>2πf<sub>z</sub> R<sub>1</sub></i></span></span></div><div class="fxc"><small>From the poles</small><span class="eq">C<sub>2</sub> = <span class="fr"><i>1</i><i>2πf<sub>p1</sub> R<sub>2</sub></i></span>, R<sub>3</sub> = <span class="fr"><i>1</i><i>2πf<sub>p2</sub> C<sub>3</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>R<sub>1</sub> is chosen first. K gives C<sub>1</sub>, the zeros give R<sub>2</sub> and C<sub>3</sub>, the poles give C<sub>2</sub> and R<sub>3</sub>.</p><p>With the rounded parts the crossover is 936 Hz and the phase margin 32°.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Digital">
+  <div class="sh"><div><h2>Digital: Tustin, then pay for the delay</h2></div></div>
+  <div class="body"><div data-sim="cdig" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Tustin</small><span class="eq">s → <span class="fr"><i>2</i><i>T<sub>s</sub></i></span> · <span class="fr"><i>z − 1</i><i>z + 1</i></span></span></div><div class="fxc"><small>Difference equation</small><span class="eq">u[k] = Σ b<sub>i</sub> e[k − i] − Σ a<sub>i</sub> u[k − i]</span></div><div class="fxc key"><small>Delay</small><span class="eq">Δφ = 360° · f<sub>c</sub> · 1.5 T<sub>s</sub> = 11°</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: the hold of the duty cycle costs T<sub>s</sub>/2: 32° → 28°.</li><li>Click 1: An update one period later makes it 1.5T<sub>s</sub>: 20°.</li><li>Click 2: 24 kHz sampling: 9°.</li></ul><p>Red: ADC samples. Blue: duty cycle. Dashed: analog loop.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ESR">
+  <div class="sh"><div><h2>The ESR zero helps the phase and costs ripple</h2></div></div>
+  <div class="body"><div data-sim="cesr" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>ESR zero</small><span class="eq">f<sub>esr</sub> = <span class="fr"><i>1</i><i>2πr<sub>C</sub> C</i></span></span></div><div class="fxc"><small>Plant</small><span class="eq">G ≈ G<sub>ideal</sub> (1 + s/ω<sub>esr</sub>)</span></div><div class="fxc"><small>Ripple</small><span class="eq">ΔV<sub>o</sub> ≈ r<sub>C</sub> I<sub>L,pk</sub>, ideal: <span class="fr"><i>I<sub>o</sub> D</i><i>C f<sub>s</sub></i></span></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: ideal capacitor, PM 32°, ripple 31 mV.</li><li>Click 1: 50 mΩ puts the zero at 4.68 kHz, on top of the RHP zero: PM 44°, ripple 231 mV.</li><li>Click 2: 100 mΩ: 56° and 462 mV.</li></ul><p>The ESR changes with temperature and age. A design should not rely on it.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Current mode and slope">
+  <div class="sh"><div><h2>UC3843: Type II is enough, but D ≥ 0.5 needs a ramp</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="cslope" data-config='{"h":680}'></div>
+    <div class="strip">
+      <div class="callout">f<sub>osc</sub> = 1.72/(R<sub>T</sub>C<sub>T</sub>): 18 kΩ, 2 nF</div>
+      <div class="callout">M = (1/π + 0.5)/(1 − D)</div>
+      <div class="callout">S<sub>e</sub> = (M − 1) · R<sub>cs</sub>V<sub>in</sub>/L</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Current-mode plant</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>L</sub></i></span> = <span class="fr"><i>R(1 − D)</i><i>2</i></span> · <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + sRC/2</i></span></span></div><div class="fxc key"><small>Error after one period</small><span class="eq">Δ<sub>n+1</sub> = −<span class="fr"><i>S<sub>f</sub> − S<sub>e</sub></i><i>S<sub>n</sub> + S<sub>e</sub></i></span> Δ<sub>n</sub></span></div><div class="fxc"><small>Current limit</small><span class="eq">I<sub>lim</sub> = <span class="fr"><i>1 V − V<sub>off</sub></i><i>R<sub>cs</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>The current loop turns the double pole into one pole at 39 Hz. The RHP zero stays.</p><ul><li>Click 0: D = 0.5, no ramp: the limit.</li><li>Click 1: At 9 V the error grows.</li><li>Click 2: the ideal ramp removes it.</li><li>Click 3: At 12 V, S<sub>e</sub> = 0.64S<sub>n</sub>.</li></ul><p>V<sub>off</sub> comes from a pull-up resistor and saves loss in R<sub>cs</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Ramp and recipe">
+  <div class="sh"><div><h2>Ramp from the gate drive, and the recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 720px 1fr; gap:40px">
+    <div class="stack" style="gap:14px">
+      <div data-sim="cx" data-config='{"c":"ucg","state":"charge","steps":{"1":"inject","2":"reset"}}' style="flex:1; min-height:0"></div>
+      <div class="callout">R<sub>se</sub> = R<sub>f</sub>(S<sub>ramp</sub>/S<sub>e</sub> − 1). The clock is not touched.</div>
+    </div>
+    <ol style="gap:18px; align-self:center">
+      <li>Plant at the worst point: f<sub>0</sub>, Q, f<sub>z</sub></li>
+      <li>f<sub>c</sub> between f<sub>0</sub> and about f<sub>z</sub>/3</li>
+      <li>Type III (voltage) or II (current)</li>
+      <li>Zeros near f<sub>0</sub>, poles at f<sub>z</sub> or above and f<sub>s</sub>/2</li>
+      <li>K for |T(f<sub>c</sub>)| = 1</li>
+      <li>R, C, rounding → <b>PM and GM again</b></li>
+      <li>Add ESR, delay, tolerances</li>
+      <li>Current mode: S<sub>e</sub> at the lowest V<sub>in</sub></li>
+    </ol>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "ucg", "head": "Interval", "rows": [{"st": "charge", "t": "On-time: ramp rises", "eq": "C<sub>r</sub> dv/dt = (V<sub>1</sub> − v)/R<sub>r</sub>", "k": 0}, {"st": "inject", "t": "On-time: ramp is added", "eq": "i = (v<sub>ramp</sub> − v<sub>CS</sub>)/R<sub>se</sub>", "k": 1}, {"st": "reset", "t": "Off-time: reset", "eq": "v<sub>ramp</sub> → 0 through D<sub>r</sub>", "k": 2}]}'></div><div class="fxr"><div class="fxc"><small>Ramp</small><span class="eq">V<sub>p</sub> = V<sub>1</sub> (1 − e<sup>−t<sub>on</sub>/τ</sup>), τ = R<sub>r</sub> C<sub>r</sub> ≥ 4 t<sub>on</sub></span></div><div class="fxc key"><small>Slope</small><span class="eq">S<sub>ramp</sub> = V<sub>p</sub>/t<sub>on</sub>, S<sub>ramp</sub> <span class="fr"><i>R<sub>f</sub></i><i>R<sub>se</sub> + R<sub>f</sub></i></span> = S<sub>e</sub></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: OUT charges C<sub>r</sub>.</li><li>Click 1: R<sub>se</sub> adds the ramp to the current signal.</li><li>Click 2: the diode resets it.</li></ul><p>A ramp from the R<sub>T</sub>/C<sub>T</sub> pin would load the oscillator, or bring noise to it through an emitter follower.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

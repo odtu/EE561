@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase-Shifted Full Bridge — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Phase-Shifted Full Bridge" data-author="İlker Şahin" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Phase-Shifted Full Bridge (PSFB)</div>
+    <div class="sub">One leg switches softly by itself, the other needs L<sub>r</sub></div>
+    <div class="src">Interactive version of the course slides by İlker Şahin</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p>Every plot is computed in the browser. The two slides with measured waveforms use pictures from the textbook.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack">
+      <h3>Textbook</h3>
+      <p>Xinbo Ruan, <i>Soft-Switching PWM Full-Bridge Converters: Topologies, Control, and Design</i>, Wiley, 2014</p>
+      <h3 style="margin-top:16px">Videos</h3>
+      <ul><li>Sam Ben-Yaakov, lectures on the PSFB</li></ul>
+    </div>
+    <div class="stack">
+      <h3>Reading order</h3>
+      <ol>
+        <li><b>2.2</b> Leading and lagging leg</li>
+        <li><b>3.2</b> Operating modes</li>
+        <li><b>3.3</b> ZVS conditions</li>
+        <li><b>3.4</b> Duty-cycle loss</li>
+        <li><b>6.2, 6.3</b> Rectifier ringing</li>
+      </ol>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Section 2.2 is short and holds the main idea. Chapter 3 covers the converter itself: modes (3.2), ZVS (3.3), duty-cycle loss (3.4), a design example (3.6) and experiments (3.7).</p>
+    <p>Not covered here: auxiliary current sources that widen the ZVS range (Ch. 4), and the ZVZCS version (Ch. 5), in which the lagging leg turns off at zero current. That version suits IGBTs.</p>
+    <p><b>Notation:</b> K = N<sub>p</sub>/N<sub>s</sub>, and duty cycles are defined over <b>half</b> the switching period.</p>
+    <p><b>Goals:</b> explain the two legs, size L<sub>r</sub> and the dead times, compute the duty-cycle loss, and choose a remedy for rectifier ringing.</p>
+    <p>Typical uses: telecom and server supplies, battery chargers, the isolated stage of EV chargers.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="Four switches, three voltages">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Four switches give three voltages</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"c":"fbst","figs":[{"state":"p","cap":"<b>+1:</b> Q1, Q4 → v<sub>AB</sub> = +V<sub>in</sub>"},{"state":"zt","step":1,"cap":"<b>0:</b> Q1, Q2 → v<sub>AB</sub> = 0"},{"state":"zb","step":1,"cap":"<b>0:</b> Q3, Q4 → v<sub>AB</sub> = 0"},{"state":"n","step":2,"cap":"<b>−1:</b> Q2, Q3 → v<sub>AB</sub> = −V<sub>in</sub>"}]}'></div>
+    <div class="strip">
+      <div class="callout">Switch stress is <b>V<sub>in</sub></b>, not 2V<sub>in</sub></div>
+      <div class="callout" data-step="1">Zero state: the current <b>circulates</b>, no power</div>
+      <div class="callout" data-step="2">The core is used in <b>both directions</b>, no reset winding</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "fbst", "head": "State", "rows": [{"st": "p", "t": "+1", "eq": "v<sub>AB</sub> = +V<sub>in</sub>, &nbsp;power to the load", "k": 0}, {"st": "zt", "t": "0, top", "eq": "v<sub>AB</sub> = 0, &nbsp;no power", "k": 1}, {"st": "zb", "t": "0, bottom", "eq": "v<sub>AB</sub> = 0, &nbsp;no power", "k": 1}, {"st": "n", "t": "−1", "eq": "v<sub>AB</sub> = −V<sub>in</sub>, &nbsp;power to the load", "k": 2}]}'></div><div class="fxr"><div class="fxc key"><small>Bridge voltage</small><span class="eq">v<sub>AB</sub> = v<sub>A</sub> − v<sub>B</sub></span></div><div class="fxc"><small>Voltage on an open switch</small><span class="eq">v<sub>DS</sub> = V<sub>in</sub></span></div><div class="fxc"><small>Ripple frequency after the rectifier</small><span class="eq">f<sub>rect</sub> = 2f<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>Each leg connects its node to +V<sub>in</sub> or to 0. The transformer sees the difference of the two nodes.</p>
+    <p>Q1 with Q3, or Q2 with Q4, is forbidden: it shorts the source.</p>
+    <p><b>Why a full bridge at higher power?</b></p>
+    <ul>
+      <li>Each switch blocks V<sub>in</sub>. In a single-switch forward or a push-pull converter it is 2V<sub>in</sub>.</li>
+      <li>The core is magnetized in both directions, so it is used better and needs no reset winding.</li>
+      <li>The rectified voltage has a ripple at 2f<sub>s</sub>, so the filter is small.</li>
+      <li>All isolated buck-derived converters need the same total switch rating. The full bridge divides it over four devices.</li>
+    </ul>
+    <p>The arrows are drawn for i<sub>p</sub> &gt; 0 in the first three states. In both zero states the current keeps flowing through two switches and the transformer, without power.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="Rectifier choices">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Same bridge, three rectifiers</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"rfw","state":"p","cap":"<b>Full-wave</b> (centre tap)"},{"c":"rfb","state":"p","step":1,"cap":"<b>Full-bridge</b>"},{"c":"rcd","state":"p","step":2,"cap":"<b>Current doubler</b>"}]}'></div>
+    <table class="tb md">
+      <tr><th></th><th>Diodes</th><th>In the current path</th><th>Diode stress</th><th>Suits</th></tr>
+      <tr><td><b>Full-wave</b></td><td>2</td><td>1 diode</td><td>2V<sub>in</sub>/K</td><td>low output voltage</td></tr>
+      <tr data-step="1"><td><b>Full-bridge</b></td><td>4</td><td>2 diodes</td><td>V<sub>in</sub>/K</td><td>high output voltage</td></tr>
+      <tr data-step="2"><td><b>Current doubler</b></td><td>2, and two inductors</td><td>1 diode</td><td>V<sub>in</sub>/K′, with K′ = K/2</td><td>low voltage, high current</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Full-wave and full-bridge</small><span class="eq">V<sub>o</sub> = D<sub>y</sub>V<sub>in</sub>/K</span></div><div class="fxc"><small>Current doubler</small><span class="eq">V<sub>o</sub> = D<sub>y</sub>V<sub>in</sub>/(2K′)</span></div><div class="fxc"><small>Current doubler, each inductor</small><span class="eq">I<sub>L1</sub> = I<sub>L2</sub> = I<sub>o</sub>/2</span></div><div class="fxc"><small>Diode loss</small><span class="eq">P<sub>D</sub> ≈ n·V<sub>F</sub>I<sub>o</sub>, &nbsp;n = 1 or 2</span></div></div></div>
+  <aside class="notes">
+    <p>Blue: the current while the upper secondary terminal is positive. Green: the second inductor of the current doubler, which freewheels.</p>
+    <ul>
+      <li><b>Full-wave:</b> one diode drop in the path. An open diode blocks both half windings, 2V<sub>in</sub>/K.</li>
+      <li><b>Full-bridge:</b> half the diode stress, but two diode drops in the path.</li>
+      <li><b>Current doubler:</b> two inductors share the load current and their ripples partly cancel. For the same V<sub>o</sub> it needs half the turns ratio, K′ = K/2, so its diode stress equals that of the full-wave circuit.</li>
+    </ul>
+    <p>The following slides use the full-wave rectifier. The primary side works in the same way with the other two.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="phase shift" data-min="3" data-title="Phase shift sets the voltage">
+  <div class="sh"><div><div class="kicker"><b>Phase shift</b></div><h2>Two 50 % square waves; the angle sets V<sub>o</sub></h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfbps" data-config='{"h":520}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>Leading leg</b> Q<sub>1</sub>/Q<sub>3</sub> ends power transfer. <b>Lagging leg</b> Q<sub>2</sub>/Q<sub>4</sub> starts it</div>
+      <div class="callout"><b>Check the convention:</b> δ here is the zero state. Many datasheets use the overlap</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "fbst", "head": "One period, in order", "rows": [{"st": "zt", "t": "0 to δ", "eq": "v<sub>AB</sub> = 0, &nbsp;v<sub>rect</sub> = 0"}, {"st": "p", "t": "δ to 180°", "eq": "v<sub>AB</sub> = +V<sub>in</sub>, &nbsp;v<sub>rect</sub> = V<sub>in</sub>/K"}, {"st": "zb", "t": "180° to 180° + δ", "eq": "v<sub>AB</sub> = 0, &nbsp;v<sub>rect</sub> = 0"}, {"st": "n", "t": "180° + δ to 360°", "eq": "v<sub>AB</sub> = −V<sub>in</sub>, &nbsp;v<sub>rect</sub> = V<sub>in</sub>/K"}]}'></div><div class="fxr"><div class="fxc"><small>Duty cycle over half a period</small><span class="eq">D<sub>y</sub> = T<sub>on</sub>/(T<sub>s</sub>/2)</span></div><div class="fxc key"><small>Angle for a wanted output</small><span class="eq">δ = 180°(1 − KV<sub>o</sub>/V<sub>in</sub>)</span></div><div class="fxc"><small>Ripple of the filter current</small><span class="eq">ΔI = V<sub>o</sub>(1 − D<sub>y</sub>)/(2f<sub>s</sub>L<sub>f</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>Each leg runs at a fixed 50 %. Only the angle between the legs changes. v<sub>AB</sub> is non-zero only while two diagonal switches overlap.</p>
+    <ul>
+      <li>δ = 60° at the start: D<sub>y</sub> = 0.67.</li>
+      <li>Click 1: δ = 120°. The overlap is shorter and V<sub>o</sub> falls.</li>
+      <li>Click 2: δ = 0°. Full overlap, the highest V<sub>o</sub>.</li>
+    </ul>
+    <p><b>Two conventions.</b> Ruan defines δ as the zero-state angle, so a smaller δ gives a higher V<sub>o</sub>. Many application notes and controller datasheets use the overlap angle, where a larger angle gives a higher V<sub>o</sub>. Check which one a source uses.</p>
+    <p>Advantages: fixed frequency, 50 % duty for every gate (simple gate transformers or bootstrap), one control variable.</p>
+    <p>D<sub>y</sub> is defined over half a period. Duty-cycle loss is ignored here.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="phase shift" data-min="2.5" data-title="Why stagger the turn-off">
+  <div class="sh"><div><div class="kicker"><b>Phase shift</b></div><h2>The turn-off order makes soft switching possible</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfbstag" data-config='{"h":640}'></div>
+    <div class="strip n2">
+      <div class="callout">i<sub>p</sub> dies out while we wait to regulate. v<sub>AB</sub> rings, the next pair turns on <b>hard</b></div>
+      <div class="callout" data-step="1">One leg moves at a time. The current <b>stays alive</b> in the zero state and swings the second leg</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Together: i<sub>p</sub> falls to zero</small><span class="eq">L<sub>r</sub>·di<sub>p</sub>/dt = −V<sub>in</sub></span></div><div class="fxc"><small>Then L<sub>r</sub> rings with C<sub>oss</sub></small><span class="eq">ω = 1/√(L<sub>r</sub>C<sub>oss</sub>)</span></div><div class="fxc"><small>Voltage left on Q2 and on Q3</small><span class="eq">v<sub>DS</sub> = (V<sub>in</sub> + v<sub>AB</sub>)/2</span></div><div class="fxc" data-step="1"><small>Staggered: current kept in the zero state</small><span class="eq">i<sub>p</sub> ≈ I<sub>o</sub>/K</span></div></div></div>
+  <aside class="notes">
+    <p>Both plots simulate the same circuit at V<sub>in</sub> = 300 V. The switch capacitance is enlarged so that the transitions are visible.</p>
+    <p><b>Together (left).</b> i<sub>p</sub> swings both nodes at once and v<sub>AB</sub> jumps to −V<sub>in</sub>. Turning on Q2 and Q3 now would be soft, but the duty cycle would be 1. If the converter waits in order to regulate, −V<sub>in</sub> drives i<sub>p</sub> to zero, L<sub>r</sub> rings with the switch capacitances, and Q2 and Q3 turn on with voltage across them.</p>
+    <ul>
+      <li>Click 1: <b>Staggered.</b> Each transition moves one leg. The flowing current lands the node on an antiparallel diode, and the converter can stay in the zero state as long as regulation needs.</li>
+    </ul>
+    <p>v<sub>AB</sub> depends only on the overlap, so many gate patterns give the same v<sub>AB</sub>. The textbook lists nine. They differ in which switch turns off first. Phase shift is strategy 9: both legs at 50 %.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="soft switching" data-min="2" data-title="Hard and zero-voltage switching">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>Switching loss is the overlap of voltage and current</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfbsoft" data-config='{"h":640}'></div>
+    <div class="strip n2">
+      <div class="callout" data-step="1"><b>Turn-on:</b> discharge C<sub>oss</sub> first, let the body diode conduct, then turn on</div>
+      <div class="callout" data-step="2"><b>Turn-off:</b> the capacitance holds v<sub>DS</sub> low while the channel current falls</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Loss in one transition</small><span class="eq">E = ∫ v<sub>DS</sub>i<sub>D</sub> dt</span></div><div class="fxc"><small>Hard turn-on, linear edges</small><span class="eq">E<sub>on</sub> ≈ ½V<sub>in</sub>I(t<sub>ri</sub> + t<sub>fv</sub>)</span></div><div class="fxc"><small>Energy in C<sub>oss</sub>, lost if hard</small><span class="eq">E = ½C<sub>oss</sub>V<sub>in</sub>²</span></div><div class="fxc key"><small>Turn-off with C across the switch</small><span class="eq">E<sub>off</sub> ≈ I²t<sub>f</sub>²/(24C)</span></div></div></div>
+  <aside class="notes">
+    <p>Idealised waveforms with an inductive load. The shaded area is the energy lost in one transition.</p>
+    <ul>
+      <li>Click 1: <b>ZVS turn-on.</b> A negative current first discharges C<sub>oss</sub> and flows in the body diode. The gate signal comes when v<sub>DS</sub> is already zero. The energy stored in C<sub>oss</sub> is not lost either.</li>
+      <li>Click 2: <b>ZVS turn-off.</b> The capacitance delays the rise of v<sub>DS</sub>. The overlap is small, not zero: a larger C and a faster gate reduce it.</li>
+    </ul>
+    <p>Three facts for the PSFB:</p>
+    <ul>
+      <li>The current swings the node, so soft switching depends on the load and can be lost at light load.</li>
+      <li>The leading leg almost always reaches ZVS.</li>
+      <li>The lagging leg reaches it only above a minimum load.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="soft switching" data-min="3" data-title="Who pushes the node">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>The load pushes node A; only L<sub>r</sub> pushes node B</h2></div></div>
+  <div class="body cols-2" style="gap:50px; grid-template-rows: 500px 1fr">
+    <div data-sim="circ" data-config='{"c":"eqlead","state":"p"}' style="height:500px"></div>
+    <div data-sim="circ" data-config='{"c":"eqlag","state":"p"}' style="height:500px" data-step="1"></div>
+    <div class="stack" style="gap:16px">
+      <h3>Leading leg: easy</h3>
+      <p>L<sub>r</sub> + K²L<sub>f</sub> = <b>699 µH</b>: a current source</p>
+      <span class="eq"><span class="m">t</span><sub>01</sub> = 2<span class="m">C</span><sub>lead</sub><span class="m">V</span><sub>in</sub>/<span class="m">I</span><sub>1</sub></span>
+    </div>
+    <div class="stack" style="gap:16px" data-step="1">
+      <h3>Lagging leg: hard</h3>
+      <p>The transformer is shorted: <b>24 µH</b> alone</p>
+      <span class="eq">½<span class="m">L</span><sub>r</sub><span class="m">I</span><sub>2</sub>² &gt; <span class="m">C</span><sub>lag</sub><span class="m">V</span><sub>in</sub>² + ½<span class="m">C</span><sub>TR</sub><span class="m">V</span><sub>in</sub>²</span>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Equivalent C (107 pF at 373 V)</small><span class="eq"><span class="fr"><i>4</i><i>3</i></span>C<sub>oss</sub>(25 V)√(<span class="fr"><i>25 V</i><i>V<sub>in</sub></i></span>)</span></div><div class="fxc key"><small>Needed per transition, 373 V</small><span class="eq">CV<sub>in</sub>² = 15 µJ</span></div><div class="fxc"><small>Leading leg has, at 10 A</small><span class="eq">½(L<sub>r</sub> + K²L<sub>f</sub>)I<sub>1</sub>² = 3.9 mJ</span></div><div class="fxc" data-step="1"><small>Lagging leg has, at 10 A</small><span class="eq">½L<sub>r</sub>I<sub>2</sub>² = 133 µJ</span></div></div></div>
+  <aside class="notes">
+    <p>This asymmetry is the central point of the converter. Numbers: K = 3, L<sub>r</sub> = 24 µH, L<sub>f</sub> = 75 µH, so K²L<sub>f</sub> = 675 µH, 28 times L<sub>r</sub>.</p>
+    <p><b>Leading leg, +1 → 0.</b> D<sub>R1</sub> still conducts, so the primary sees the filter inductor. i<sub>p</sub> is constant and node A moves in a straight line. Seen from A, C1 and C3 are in parallel, hence 2C.</p>
+    <ul>
+      <li>Click 1: <b>Lagging leg, 0 → −1.</b> As soon as node B rises, v<sub>AB</sub> is negative and i<sub>p</sub> falls below i<sub>Lf</sub>/K. D<sub>R2</sub> carries the difference. With both diodes on, the secondary is shorted and L<sub>f</sub> is disconnected from the primary.</li>
+    </ul>
+    <p><b>Why CV² and not ½CV²?</b> One capacitor charges and one discharges. C<sub>TR</sub> is the winding capacitance of the transformer.</p>
+    <p>C<sub>oss</sub> depends strongly on voltage, so an energy-equivalent value is used. L<sub>r</sub> is the leakage plus, usually, an external inductor: it is a design parameter.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="modes" data-min="4" data-title="Modes 0 to 2">
+  <div class="sh"><div><div class="kicker"><b>Operating modes</b></div><h2>Leading leg: end of power transfer</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"psfb","from":0,"to":2,"schW":880,"wh":470}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Transformer coupled</small><span class="eq">i<sub>p</sub> = i<sub>Lf</sub>/K</span></div><div class="fxc key"><small>End of mode 1</small><span class="eq">t<sub>01</sub> = 2C<sub>lead</sub>V<sub>in</sub>/I<sub>1</sub></span></div><div class="fxc"><small>Blocking diode in mode 0</small><span class="eq">v<sub>DR2</sub> = 2V<sub>in</sub>/K</span></div></div></div>
+  <aside class="notes">
+    <p>Orange: primary current. Blue: secondary current. C<sub>oss</sub> and L<sub>r</sub> are enlarged in this simulation, so that the short intervals are visible. Dashed: ±i<sub>Lf</sub>/K. In the gate rows Q1 and Q4 are black, Q3 and Q2 blue.</p>
+    <ul>
+      <li><b>Mode 0:</b> the source feeds the load. i<sub>p</sub> rises slowly because K²L<sub>f</sub> is in series.</li>
+      <li>Click 1: <b>Mode 1.</b> Q1 opens with almost no voltage across it. With the real values (107 pF, 3.3 A, 373 V) the ramp lasts 24 ns.</li>
+      <li>Click 2: <b>Mode 2.</b> D3 holds node A at 0 and Q3 turns on without loss. i<sub>p</sub> still equals i<sub>Lf</sub>/K, so D<sub>R1</sub> alone carries the load current. The circulating current heats the switches, L<sub>r</sub> and the windings. The zero state is longest at high V<sub>in</sub>, where efficiency falls.</li>
+    </ul>
+    <p>The two rectifier diodes do not share the current here. In the PSFB the primary keeps carrying the reflected load current; sharing starts at t<sub>2</sub>.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="modes" data-min="5" data-title="Modes 3 to 6">
+  <div class="sh"><div><div class="kicker"><b>Operating modes</b></div><h2>Lagging leg: L<sub>r</sub> works alone from t<sub>2</sub> to t<sub>5</sub></h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"psfb","from":3,"to":6,"schW":880,"wh":470}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Resonance of mode 3</small><span class="eq">Z<sub>1</sub> = √(<span class="fr"><i>L<sub>r</sub></i><i>2C<sub>lag</sub></i></span>), &nbsp;ω<sub>1</sub> = <span class="fr"><i>1</i><i>√(2L<sub>r</sub>C<sub>lag</sub>)</i></span></span></div><div class="fxc"><small>Rectifier currents, modes 3 to 5</small><span class="eq">i<sub>DR1</sub> = ½(i<sub>Lf</sub> + Ki<sub>p</sub>), &nbsp;i<sub>DR2</sub> = ½(i<sub>Lf</sub> − Ki<sub>p</sub>)</span></div><div class="fxc"><small>Length of mode 5</small><span class="eq">t<sub>45</sub> = L<sub>r</sub>i<sub>Lf</sub>/(KV<sub>in</sub>)</span></div></div></div>
+  <aside class="notes">
+    <ul>
+      <li><b>Mode 3:</b> L<sub>r</sub> resonates with 2C<sub>lag</sub>. The current is like a pendulum that must climb a hill of height V<sub>in</sub>.</li>
+      <li>Click 1: <b>Mode 4.</b> D2 holds node B at V<sub>in</sub>. i<sub>p</sub> returns energy to the source and falls. Q2 must turn on in this interval.</li>
+      <li>Click 2: <b>Mode 5.</b> i<sub>p</sub> has reversed. The load current moves from D<sub>R1</sub> to D<sub>R2</sub>: at t<sub>4</sub> each carries half, at t<sub>5</sub> D<sub>R1</sub> is off.</li>
+      <li>Click 3: <b>Mode 6.</b> Negative power transfer. At t<sub>6</sub> Q3 opens and the second half period mirrors the first.</li>
+    </ul>
+    <p>The roles are fixed: Q1/Q3 always lead and Q2/Q4 always lag, for a given direction of the phase shift.</p>
+    <p>Orange area in v<sub>rect</sub>: v<sub>AB</sub> is already −V<sub>in</sub>, but the output gets nothing. This is the duty-cycle loss.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="modes" data-min="1.5" data-title="Half a cycle at a glance">
+  <div class="sh"><div><div class="kicker"><b>Operating modes</b></div><h2>Half a cycle at a glance</h2></div></div>
+  <div class="body" style="gap:22px; align-content:center">
+    <table class="tb md">
+      <tr><th></th><th>Interval</th><th>Gates on</th><th>Conducting</th><th>v<sub>AB</sub></th><th>i<sub>p</sub></th><th>What happens</th></tr>
+      <tr><td><b>0</b></td><td>&lt; t<sub>0</sub></td><td>Q1, Q4</td><td>Q1, Q4, D<sub>R1</sub></td><td>+V<sub>in</sub></td><td>i<sub>Lf</sub>/K, rising</td><td>power transfer</td></tr>
+      <tr><td><b>1</b></td><td>t<sub>0</sub>–t<sub>1</sub></td><td>Q4</td><td>C1, C3, Q4, D<sub>R1</sub></td><td>V<sub>in</sub> → 0</td><td>I<sub>1</sub>, constant</td><td>leading leg swings</td></tr>
+      <tr><td><b>2</b></td><td>t<sub>1</sub>–t<sub>2</sub></td><td>Q3, Q4</td><td>D3/Q3, Q4, D<sub>R1</sub></td><td>0</td><td>i<sub>Lf</sub>/K, falling slowly</td><td>zero state, circulating current</td></tr>
+      <tr class="hl"><td><b>3</b></td><td>t<sub>2</sub>–t<sub>3</sub></td><td>Q3</td><td>C4, C2, Q3, D<sub>R1</sub> + D<sub>R2</sub></td><td>0 → −V<sub>in</sub></td><td>I<sub>2</sub> cos ω<sub>1</sub>t</td><td>lagging leg swings</td></tr>
+      <tr class="hl"><td><b>4</b></td><td>t<sub>3</sub>–t<sub>4</sub></td><td>Q3, Q2</td><td>D2, D3/Q3, D<sub>R1</sub> + D<sub>R2</sub></td><td>−V<sub>in</sub></td><td>falls to 0, slope V<sub>in</sub>/L<sub>r</sub></td><td>window for turning on Q2</td></tr>
+      <tr class="hl"><td><b>5</b></td><td>t<sub>4</sub>–t<sub>5</sub></td><td>Q2, Q3</td><td>Q2, Q3, D<sub>R1</sub> + D<sub>R2</sub></td><td>−V<sub>in</sub></td><td>ramps to −i<sub>Lf</sub>/K</td><td>rectifier diodes commutate</td></tr>
+      <tr><td><b>6</b></td><td>t<sub>5</sub>–t<sub>6</sub></td><td>Q2, Q3</td><td>Q2, Q3, D<sub>R2</sub></td><td>−V<sub>in</sub></td><td>−i<sub>Lf</sub>/K</td><td>power transfer</td></tr>
+    </table>
+    <div class="strip n2">
+      <div class="callout" data-step="1"><b>Grey rows:</b> transformer shorted, only L<sub>r</sub> sets i<sub>p</sub>, v<sub>rect</sub> = 0</div>
+      <div class="callout" data-step="1"><b>Other rows:</b> the reflected L<sub>f</sub> keeps i<sub>p</sub> stiff</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>The table lists the half period from t<sub>0</sub> to t<sub>6</sub>. In the second half (t<sub>6</sub> to t<sub>12</sub>) Q3 takes the role of Q1, and Q2 that of Q4.</p>
+    <ul>
+      <li>Click 1: <b>Grey rows.</b> Both rectifier diodes conduct and short the transformer. Only L<sub>r</sub> sets i<sub>p</sub>. v<sub>AB</sub> is not zero, but v<sub>rect</sub> is: this time is lost for the output.</li>
+    </ul>
+    <p>In all other rows the reflected L<sub>f</sub> is in series with L<sub>r</sub>, so i<sub>p</sub> is stiff.</p>
+    <p><b>Exercise:</b> cover the right column and state what happens in each interval.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="4" data-title="Try it: one leg in its dead time">
+  <div class="sh"><div><div class="kicker"><b>ZVS design</b></div><h2>Does node B reach V<sub>in</sub> before Q<sub>2</sub> turns on?</h2></div></div>
+  <div class="body"><div data-sim="psfblag" data-config='{"h":760,"steps":[{"g":"lead","i":10,"v":373,"l":24,"d":100},{"g":"lag","i":10,"v":373,"l":24,"d":100},{"g":"lag","i":2,"d":100},{"g":"lag","i":2,"l":60,"d":175},{"g":"lag","i":10,"l":24,"d":290}]}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Lagging leg</small><span class="eq">v<sub>B</sub> = Z<sub>1</sub>I<sub>2</sub> sin ω<sub>1</sub>t</span></div><div class="fxc key"><small>ZVS condition</small><span class="eq">Z<sub>1</sub>I<sub>2</sub> ≥ V<sub>in</sub></span></div><div class="fxc"><small>If it fails, voltage left at best</small><span class="eq">V<sub>in</sub> − Z<sub>1</sub>I<sub>2</sub></span></div><div class="fxc"><small>Best instant if it fails</small><span class="eq">t = <span class="fr"><i>π</i><i>2</i></span>√(2L<sub>r</sub>C<sub>lag</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>Real example data: IRF840, K = 3, 373 V. Solid line: the incoming switch turns on at the end of the dead time. Dotted: the free swing. The filter ripple is neglected, so I<sub>2</sub> = I<sub>o</sub>/K.</p>
+    <ul>
+      <li><b>Leading leg:</b> a straight line, done in 24 ns.</li>
+      <li>Click 1: <b>Lagging leg, 10 A.</b> Z<sub>1</sub>I<sub>2</sub> = 1116 V is far above 373 V. The node arrives after 24 ns.</li>
+      <li>Click 2: <b>2 A.</b> The swing peaks at 223 V and falls back. Q2 turns on with 153 V across it.</li>
+      <li>Click 3: <b>L<sub>r</sub> = 60 µH.</b> The peak is 353 V. With the dead time at the peak, 175 ns, only 20 V are left.</li>
+      <li>Click 4: <b>290 ns at full load.</b> i<sub>p</sub> has reversed and node B is falling again. ZVS is lost by waiting too long.</li>
+    </ul>
+    <p>High V<sub>in</sub> is the hard case: the needed energy grows with V<sub>in</sub>², while I<sub>2</sub> is set by the load.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="3" data-title="Dead-time bounds">
+  <div class="sh"><div><div class="kicker"><b>ZVS design</b></div><h2>Leading leg: a lower bound. Lagging leg: a window</h2></div></div>
+  <div class="body" style="grid-template-columns: 960px 1fr; gap:38px">
+    <div data-sim="psfbdt" data-config='{"w":960,"h":760}'></div>
+    <div class="stack" style="gap:22px; justify-content:center">
+      <span class="eq sm"><span class="m">t</span><sub>d(lead)</sub> &gt; 2<span class="m">C</span><sub>lead</sub><span class="m">V</span><sub>in</sub>/<span class="m">I</span><sub>1</sub></span>
+      <p data-step="1">Longer only adds diode loss</p>
+      <span class="eq sm" data-step="1"><span class="m">t</span><sub>23</sub> &lt; <span class="m">t</span><sub>d(lag)</sub> &lt; <span class="m">t</span><sub>24</sub></span>
+      <span class="eq sm" data-step="1"><span class="m">t</span><sub>23</sub> = <span class="fr"><i>1</i><i><span class="m">ω</span><sub>1</sub></i></span> asin <span class="fr"><i><span class="m">V</span><sub>in</sub></i><i><span class="m">Z</span><sub>1</sub><span class="m">I</span><sub>2</sub></i></span></span>
+      <div class="callout" data-step="2">A fixed 200 ns fits the lagging leg only <b>near full load</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Leading leg, smallest load</small><span class="eq">I<sub>o</sub> ≥ 2C<sub>lead</sub>V<sub>in</sub>K/t<sub>d</sub></span></div><div class="fxc" data-step="1"><small>Current left when B arrives</small><span class="eq">I<sub>3</sub> = √(I<sub>2</sub>² − (V<sub>in</sub>/Z<sub>1</sub>)²)</span></div><div class="fxc" data-step="1"><small>Upper limit, lagging leg</small><span class="eq">t<sub>24</sub> = t<sub>23</sub> + L<sub>r</sub>I<sub>3</sub>/V<sub>in</sub></span></div><div class="fxc key"><small>Window closes at</small><span class="eq">I<sub>o</sub> = KV<sub>in</sub>/Z<sub>1</sub> = 3.3 A</span></div></div></div>
+  <aside class="notes">
+    <p>Computed for the example at 373 V, the hardest input voltage.</p>
+    <p><b>Leading leg.</b> A longer dead time only keeps the current in D3 for longer. With 200 ns, ZVS holds down to 1.2 A at 373 V and 0.9 A at 210 V, that is 9 to 12 % load.</p>
+    <ul>
+      <li>Click 1: <b>Lagging leg.</b> Q2 must turn on after node B arrives and before i<sub>p</sub> reverses. At full load the window is 24 to 227 ns. It closes at 3.3 A, one third of full load.</li>
+      <li>Click 2: <b>A fixed 200 ns</b> lies outside the window below about 9 A. Controllers therefore use a separate, often adaptive, dead time for the lagging leg.</li>
+    </ul>
+    <p>The moving bars show the allowed dead times at one load: black for the leading leg, green for the lagging leg.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="3" data-title="Duty-cycle loss">
+  <div class="sh"><div><div class="kicker"><b>Duty-cycle loss</b></div><h2>L<sub>r</sub> takes time from the output</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfbdl" data-config='{"h":650}'></div>
+    <div class="strip n2">
+      <div class="callout">i<sub>p</sub> must swing by <b>2I<sub>o</sub>/K</b> with only V<sub>in</sub> across L<sub>r</sub></div>
+      <div class="callout"><b>D<sub>loss</sub> grows</b> with L<sub>r</sub> and I<sub>o</sub>, and with <b>lower</b> V<sub>in</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Time for the swing</small><span class="eq">Δt = <span class="fr"><i>L<sub>r</sub>·2I<sub>o</sub>/K</i><i>V<sub>in</sub></i></span></span></div><div class="fxc key"><small>Share of the half period</small><span class="eq">D<sub>loss</sub> = <span class="fr"><i>Δt</i><i>T<sub>s</sub>/2</i></span> = <span class="fr"><i>4L<sub>r</sub>I<sub>o</sub>f<sub>s</sub></i><i>KV<sub>in</sub></i></span></span></div><div class="fxc"><small>Output voltage</small><span class="eq">V<sub>o</sub> = (D − D<sub>loss</sub>)V<sub>in</sub>/K</span></div></div></div>
+  <aside class="notes">
+    <p>Simulation of the example converter at 54 V output. In the bands, from t<sub>2</sub> to t<sub>5</sub>, v<sub>AB</sub> is not zero but v<sub>rect</sub> is.</p>
+    <p>The reason: both rectifier diodes conduct until i<sub>p</sub> has moved from +I<sub>o</sub>/K to −I<sub>o</sub>/K, and only V<sub>in</sub> across L<sub>r</sub> moves it.</p>
+    <ul>
+      <li><b>Start:</b> 311 V, 10 A. D<sub>loss</sub> = 0.10.</li>
+      <li>Click 1: <b>210 V, 10 A,</b> the worst corner. D<sub>loss</sub> = 0.15 and the bridge must work at D = 0.92.</li>
+      <li>Click 2: <b>373 V, 5 A.</b> The loss is only 0.04.</li>
+      <li>Click 3: <b>Twice the L<sub>r</sub> at 210 V.</b> D = 1.08 would be needed, which is impossible. K must be lower, which costs primary current and diode voltage.</li>
+    </ul>
+    <p>The formula neglects t<sub>23</sub> and the current ripple. The simulation agrees within 5 %.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="3" data-title="Choosing Lr">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Choosing L<sub>r</sub>: ZVS range against lost duty</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfblr" data-config='{"h":640}'></div>
+    <div class="strip">
+      <div class="callout"><b>1.</b> K from V<sub>in,min</sub> and the allowed effective duty (0.85)</div>
+      <div class="callout"><b>2.</b> L<sub>r</sub> = KV<sub>in,min</sub>D<sub>loss</sub>/(4I<sub>o</sub>f<sub>s</sub>) with D<sub>loss</sub> = 0.15</div>
+      <div class="callout"><b>3.</b> Check lagging ZVS at <b>V<sub>in,max</sub></b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Turns ratio from the lowest input</small><span class="eq">K ≤ 0.85·210/54 = 3.3 → 3</span></div><div class="fxc key"><small>Smallest load for lagging ZVS</small><span class="eq">I<sub>o,min</sub> = KV<sub>in</sub>√(<span class="fr"><i>2C<sub>lag</sub></i><i>L<sub>r</sub></i></span>)</span></div><div class="fxc"><small>Duty must fit at V<sub>in,min</sub></small><span class="eq"><span class="fr"><i>KV<sub>o</sub></i><i>V<sub>in</sub></i></span> + D<sub>loss</sub> &lt; 1</span></div></div></div>
+  <aside class="notes">
+    <p>The two problems sit in opposite corners. ZVS is hardest at high V<sub>in</sub> and light load. D<sub>loss</sub> is worst at low V<sub>in</sub> and full load.</p>
+    <ul>
+      <li><b>Textbook design:</b> K = 3 and L<sub>r</sub> = 23.6 µH, chosen 24 µH. Lagging ZVS then holds above 2.2 A at 210 V and 3.3 A at 373 V.</li>
+      <li>Click 1: <b>Twice the L<sub>r</sub>.</b> The minimum load falls only by √2, to 2.4 A at 373 V, but D<sub>loss</sub> doubles to 0.30. The total duty exceeds 1.</li>
+      <li>Click 2: <b>L<sub>r</sub> = 36 µH with K = 2.6.</b> The total duty at 210 V is 0.93 and ZVS holds above 2.4 A. Primary current and diode stress are 15 % higher.</li>
+    </ul>
+    <p>A lower K alone does not solve it, because D<sub>loss</sub> itself grows as 1/K.</p>
+    <p>Other ways to widen the ZVS range: a saturable inductor, or an auxiliary current source. The magnetizing current also adds a little to i<sub>p</sub> at the lagging transition.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="experiment" data-min="2.5" data-title="Measured: duty-cycle loss and ringing">
+  <div class="sh"><div><div class="kicker"><b>Experiment</b></div><h2>The 540 W prototype shows both effects</h2></div></div>
+  <div class="body" style="grid-template-columns: 860px 1fr; gap:44px; align-items:center">
+    <figure class="srcfig" style="height:680px"><img src="img/scope_main.png" alt="Oscilloscope traces of vAB, ip and vrect" style="height:640px"><figcaption class="credit">Measured waveforms: X. Ruan, Soft-Switching PWM Full-Bridge Converters, Wiley, 2014, Sec. 3.7</figcaption></figure>
+    <div class="stack" style="gap:24px">
+      <p>54 V, 10 A, K = 18 : 6<br>L<sub>r</sub> = 24 µH, L<sub>f</sub> = 75 µH<br>f<sub>s</sub> = 100 kHz, IRF840</p>
+      <div class="callout" data-step="1"><b>D<sub>loss</sub></b> at 311 V: 0.10, or 0.5 µs of 5 µs</div>
+      <div class="callout" data-step="2"><b>v<sub>rect</sub></b> overshoots to about twice its flat value</div>
+      <div class="callout" data-step="3"><b>Dashed circles:</b> i<sub>p</sub> steps down at the leading transition</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Calculated at 311 V</small><span class="eq">D<sub>loss</sub> = <span class="fr"><i>4·24 µ·10·100 k</i><i>3·311</i></span> = 0.10</span></div><div class="fxc"><small>As a time</small><span class="eq">0.10·5 µs = 0.5 µs</span></div><div class="fxc"><small>Capacitance that fits the period</small><span class="eq">C′ = <span class="fr"><i>1</i><i>ω<sub>r</sub>²L<sub>r</sub></i></span> ≈ 0.67 nF</span></div></div></div>
+  <aside class="notes">
+    <p>V<sub>in</sub> is the rectified 220 V mains, about 311 V.</p>
+    <ul>
+      <li>Click 1: <b>Duty-cycle loss.</b> Between the two dashed lines v<sub>AB</sub> is already high, but v<sub>rect</sub> is still zero. The calculated 0.5 µs is a quarter of a 2 µs division.</li>
+      <li>Click 2: <b>Ringing.</b> After each rise v<sub>rect</sub> oscillates. The junction capacitance and the reverse recovery of the rectifier diodes resonate with L<sub>r</sub>. The period is about 0.8 µs.</li>
+      <li>Click 3: <b>A small step in i<sub>p</sub></b> at the leading transition. It comes from the same junction capacitance. It leaves less current for the lagging leg.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="experiment" data-min="2.5" data-title="Measured: ZVS lost at one third load">
+  <div class="sh"><div><div class="kicker"><b>Experiment</b></div><h2>At one third load the lagging leg loses ZVS</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 440px; gap:36px; align-items:center">
+    <div class="stack" style="gap:10px; align-items:center">
+      <figure class="srcfig"><img src="img/scope_full.png" alt="Gate voltage, drain voltage and drain current at full load" style="height:318px"></figure>
+      <figure class="srcfig" data-step="1"><img src="img/scope_third.png" alt="Gate voltage, drain voltage and drain current at one third load" style="height:318px"><figcaption class="credit">Measured waveforms: X. Ruan, Soft-Switching PWM Full-Bridge Converters, Wiley, 2014, Sec. 3.7</figcaption></figure>
+    </div>
+    <div class="stack" style="gap:26px">
+      <p><b>Full load</b> (top): i<sub>D</sub> starts negative in both switches: ZVS</p>
+      <p data-step="1"><b>1/3 load</b> (bottom): Q<sub>1</sub> still soft. Q<sub>2</sub> shows a <b>current spike</b>: hard turn-on</p>
+      <div class="callout" data-step="2">The model predicts ZVS down to 2.9 A at 311 V, yet it is lost at 3.3 A. <b>Design with margin</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Predicted limit at 311 V</small><span class="eq">I<sub>o,min</sub> = KV<sub>in</sub>√(2C<sub>lag</sub>/L<sub>r</sub>) = 2.9 A</span></div><div class="fxc"><small>One third load</small><span class="eq">I<sub>o</sub> = 3.3 A, &nbsp;I<sub>2</sub> ≈ 1.1 A</span></div><div class="fxc key"><small>ZVS on the scope</small><span class="eq">v<sub>DS</sub> = 0 and i<sub>D</sub> &lt; 0 before v<sub>GS</sub> rises</span></div></div></div>
+  <aside class="notes">
+    <p><b>Reading ZVS on a scope.</b> v<sub>DS</sub> falls to zero <b>before</b> v<sub>GS</sub> rises, and i<sub>D</sub> is briefly negative because the body diode conducts first. A hard turn-on shows a current spike while v<sub>DS</sub> is still above zero.</p>
+    <ul>
+      <li>Leading leg: ZVS at full, half and one third load.</li>
+      <li>Lagging leg: ZVS at full and half load.</li>
+      <li>Click 1: at one third load it is lost.</li>
+      <li>Click 2: the simple equation predicted ZVS at this load. The rectifier junction capacitance lowers i<sub>p</sub> before the lagging transition, so the real limit is higher. Parasitics that are not in the model use up the margin.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="rectifier ringing" data-min="3" data-title="Why the rectifier rings">
+  <div class="sh"><div><div class="kicker"><b>Rectifier ringing</b></div><h2>An LC driven by a step overshoots to twice its value</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfbring" data-config='{"h":650}'></div>
+    <div class="strip n2">
+      <div class="callout"><span class="eq sm" style="padding:0">v<sub>DR1</sub> = (2V<sub>in</sub>/K)[1 − cos ω<sub>r</sub>(t − t<sub>5</sub>)]</span></div>
+      <div class="callout">Peak <b>4V<sub>in</sub>/K</b> instead of 2V<sub>in</sub>/K, and V<sub>in</sub>/Z<sub>r</sub> extra current in L<sub>r</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Reflected capacitance</small><span class="eq">C′ = 4C<sub>DR</sub>/K² = 0.67 nF</span></div><div class="fxc"><small>Resonance</small><span class="eq">ω<sub>r</sub> = <span class="fr"><i>1</i><i>√(L<sub>r</sub>C′)</i></span>, &nbsp;Z<sub>r</sub> = √(<span class="fr"><i>L<sub>r</sub></i><i>C′</i></span>)</span></div><div class="fxc"><small>First peak, damping ratio ζ</small><span class="eq"><span class="fr"><i>2V<sub>in</sub></i><i>K</i></span>(1 + e<sup>−πζ/√(1 − ζ²)</sup>)</span></div><div class="fxc key"><small>Surplus energy, 311 V</small><span class="eq">½C′V<sub>in</sub>² = 32 µJ</span></div></div></div>
+  <aside class="notes">
+    <p>At t<sub>5</sub> D<sub>R1</sub> turns off. Seen from the primary, L<sub>r</sub> drives a step of V<sub>in</sub> into the reflected junction capacitance C′.</p>
+    <ul>
+      <li><b>No damping:</b> the voltage overshoots to exactly twice its final value.</li>
+      <li>Click 1: <b>Parasitic damping,</b> ratio 0.10. The first peak is still 1.7 times the final value.</li>
+      <li>Click 2: <b>RC snubber</b> with C<sub>s</sub> = 3C<sub>DR</sub>. The ringing is damped.</li>
+      <li>Click 3: <b>Clamping diodes</b> hold the peak at 2V<sub>in</sub>/K.</li>
+    </ul>
+    <p>C<sub>DR</sub> = 1.5 nF is chosen to match the 0.8 µs period of the measured trace. It is an effective value that includes reverse recovery.</p>
+    <p><b>Consequences:</b> a higher diode rating (600 V diodes for 249 V in the textbook example), extra loss, EMI.</p>
+    <p>A larger L<sub>r</sub> gives less extra current, but the surplus energy does not depend on L<sub>r</sub>. It must be dissipated, recycled or returned.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="rectifier ringing" data-min="3" data-title="Countermeasures">
+  <div class="sh"><div><div class="kicker"><b>Rectifier ringing</b></div><h2>Four ways to deal with the surplus energy</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"snrc","cap":"<b>RC snubber</b>"},{"c":"snrcd","state":"p","step":1,"cap":"<b>RCD snubber</b>"},{"c":"snac","state":"p","step":2,"cap":"<b>Active clamp</b>"},{"c":"sncd","state":"p","step":3,"cap":"<b>Clamping diodes</b> (primary side)"}]}'></div>
+    <table class="tb md">
+      <tr><th></th><th>RC snubber</th><th>RCD snubber</th><th>Active clamp</th><th>Clamping diodes</th></tr>
+      <tr><td><b>Surplus energy</b></td><td class="r">burned in R<sub>s</sub></td><td data-step="1">part to the load, part in R<sub>s</sub></td><td class="g" data-step="2">to the load</td><td class="g" data-step="3">back to the source</td></tr>
+      <tr><td><b>Cost</b></td><td>simple</td><td data-step="1">simple</td><td data-step="2">switch, driver, timing</td><td data-step="3">two diodes, no control</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>RC, usual start values</small><span class="eq">C<sub>s</sub> ≈ 3C<sub>DR</sub>, &nbsp;R<sub>s</sub> ≈ √(<span class="fr"><i>L</i><i>C</i></span>)</span></div><div class="fxc" data-step="1"><small>RCD: share that reaches the load</small><span class="eq">V<sub>o</sub>/V<sub>Cs</sub></span></div><div class="fxc" data-step="2"><small>Clamped v<sub>rect</sub>: diode stress</small><span class="eq">v<sub>DR</sub> = 2V<sub>Cs</sub></span></div><div class="fxc" data-step="3"><small>Clamping diodes</small><span class="eq">|v<sub>CB</sub>| ≤ V<sub>in</sub> → v<sub>DR</sub> ≤ <span class="fr"><i>2V<sub>in</sub></i><i>K</i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The coloured paths show where the surplus energy goes.</p>
+    <ul>
+      <li><b>RC snubber:</b> damps the ringing. The charge of C<sub>s</sub> itself is also burned in every cycle.</li>
+      <li>Click 1: <b>RCD snubber.</b> D<sub>s</sub> and a larger C<sub>s</sub> clamp the peak of v<sub>rect</sub>. C<sub>s</sub> discharges through R<sub>s</sub> into the output.</li>
+      <li>Click 2: <b>Active clamp.</b> R<sub>s</sub> is removed and D<sub>s</sub> becomes the body diode of a switch Q<sub>s</sub>. The energy returns to v<sub>rect</sub> and flows to the load.</li>
+      <li>Click 3: <b>Clamping diodes</b> from node C, between L<sub>r</sub> and the transformer, to the two rails. The surplus current first circulates in L<sub>r</sub>, D<sub>c1</sub> and Q1 (drawn). It returns to the source when the leading leg switches.</li>
+    </ul>
+    <p><b>Position.</b> Drawn: transformer on the lagging leg (Tr-lag), usually preferred. The clamping diode conducts once per cycle and the circulating current is lower.</p>
+    <p><b>DC bias.</b> Unequal +1 and −1 intervals can saturate the core. Use a series capacitor or peak-current control.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="summary" data-min="1.5" data-title="Takeaways">
+  <div class="sh"><div><h2>Six things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards" style="grid-auto-flow:row; grid-template-columns:repeat(3,1fr); gap:22px">
+      <div class="tcard"><span class="n">1</span><h3>Order matters</h3><p>+1 → 0 → −1: one leg at a time, so ZVS and regulation are both possible.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Leading leg: easy</h3><p>The load current pushes the node. Respect t<sub>d</sub> &gt; 2CV<sub>in</sub>/I<sub>1</sub>.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Lagging leg: hard</h3><p>Only ½L<sub>r</sub>I<sub>2</sub>². Lost at light load and high V<sub>in</sub>.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>L<sub>r</sub> is a trade-off</h3><p>More ZVS range, but D<sub>loss</sub> = 4L<sub>r</sub>I<sub>o</sub>f<sub>s</sub>/(KV<sub>in</sub>).</p></div>
+      <div class="tcard"><span class="n">5</span><h3>Zero state costs</h3><p>Current circulates without power, most of all at high V<sub>in</sub>.</p></div>
+      <div class="tcard"><span class="n">6</span><h3>The rectifier rings</h3><p>Up to 2× the diode stress. Snub it or clamp it.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>Check yourself</b></p>
+    <ul>
+      <li>Why does the leading leg reach ZVS more easily than the lagging leg?</li>
+      <li>Derive D<sub>loss</sub> from the slope of i<sub>p</sub> between t<sub>2</sub> and t<sub>5</sub>.</li>
+      <li>Given K, V<sub>in</sub> and C<sub>oss</sub>, find L<sub>r</sub> for lagging-leg ZVS at 30 % load, and the resulting D<sub>loss</sub>.</li>
+      <li>Why is the lagging dead time a window, while the leading one is a lower bound?</li>
+      <li>Why can the rectifier diode see twice its ideal voltage?</li>
+    </ul>
+    <p><b>Model limits:</b> ideal switches, linear energy-equivalent capacitances, no transformer capacitance.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

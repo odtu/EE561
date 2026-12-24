@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vienna Rectifier, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.p1 .rf li { font-size: 23px; line-height: 1.34; }</style>
+</head>
+<body data-topic="Vienna Rectifier" data-author="after Metin" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="The circuit">
+  <div class="sh"><div><div class="kicker"><b>Vienna rectifier in ten slides</b></div><h2>A diode bridge with three switches to the midpoint</h2></div></div>
+  <div class="body"><div style="display:grid; grid-template-columns:1fr 400px; gap:34px; align-items:center; min-height:0"><div data-sim="vrun" style="height:100%; min-height:0"></div><div class="stack" style="gap:22px"><p><b>Six diodes</b> to the rails P and N</p><p><b>Three switches</b> to the midpoint M</p><p><b>C<sub>1</sub>, C<sub>2</sub></b> split the DC link into two halves</p><p>Current: <b>sinusoidal</b>, in phase with the voltage</p></div></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Boost: DC link above the line peak</small><span class="eq">V<sub>dc</sub> ≥ √2·V<sub>LL</sub> = √2·400 V = 566 V</span></div><div class="fxc" style="flex:1 1 auto"><small>Peak phase voltage</small><span class="eq">V̂ = √2·400 V/√3 = 327 V</span></div><div class="fxc" style="flex:1 1 auto"><small>Peak current, 10 kW</small><span class="eq">Î = <span class="fr"><i>2P</i><i>3V̂</i></span> = <span class="fr"><i>20 kW</i><i>3 · 327 V</i></span> = 20.4 A</span></div></div></div>
+  <aside class="notes"><p><b>PFC</b> means power factor correction: the converter draws a sine current in phase with the grid voltage.</p><p>The circuit runs in slow motion, 12 switching periods per grid period. Each colour is one phase current.</p><p><b>Switch closed:</b> the phase is tied to M. <b>Switch open:</b> a positive current flows through D+ to P, a negative one comes from N through D−.</p><p>It is a boost converter: the inductors store energy while the switches are closed. In practice V<sub>dc</sub> is 650 to 800 V.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="The symbols">
+  <div class="sh"><div><h2>Nine quantities and two reference points</h2></div></div>
+  <div class="body"><div data-sim="symbols" data-config='{"m":"vienna","schW":690}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>From n, around the grid side</small><span class="eq">v<sub>a</sub> = L·di<sub>a</sub>/dt + u<sub>an</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Through the midpoint</small><span class="eq">u<sub>an</sub> = u<sub>aM</sub> + u<sub>Mn</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Three wires, no neutral</small><span class="eq">i<sub>a</sub> + i<sub>b</sub> + i<sub>c</sub> = 0</span></div><div class="fxc" style="flex:1 1 auto"><small>So</small><span class="eq">u<sub>Mn</sub> = −(u<sub>aM</sub> + u<sub>bM</sub> + u<sub>cM</sub>)/3</span></div></div></div>
+  <aside class="notes"><p>Each step marks one quantity. The + and − signs show the two points between which a voltage is measured.</p><p><b>Why two reference points?</b> The grid gives its voltages from its neutral n. The switches connect a leg to P, M or N, so the leg voltage is known from M. u<sub>Mn</sub> links the two.</p><p><b>Why M moves.</b> No neutral wire joins n and M. The three currents add to zero, so the three inductor voltages do too. Adding the three phase equations gives the last formula.</p><p>Index x stands for any phase a, b or c. Values: 10 kW, 400 V grid, V<sub>dc</sub> = 800 V, ωt = 15°, leg a at P, legs b and c at M.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="What is the duty?">
+  <div class="sh"><div><h2>Duty: the share of the period with S on or off</h2></div></div>
+  <div class="body"><div data-sim="vduty"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Definition</small><span class="eq">d<sub>on</sub> = t<sub>on</sub>/T<sub>s</sub>, &nbsp;d<sub>off</sub> = 1 − d<sub>on</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Average over one period</small><span class="eq">⟨u<sub>aM</sub>⟩ = d<sub>on</sub>·0 ± d<sub>off</sub>·V<sub>dc</sub>/2</span></div><div class="fxc key" style="flex:1 1 auto"><small>Set it equal to u*</small><span class="eq">d<sub>off</sub> = <span class="fr"><i>|u*|</i><i>V<sub>dc</sub>/2</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>u* = 200 V</small><span class="eq">d<sub>off</sub> = <span class="fr"><i>200</i><i>400</i></span> = 0.5</span></div></div></div>
+  <aside class="notes"><p><b>u*</b> is the average leg voltage that the controller asks for. The leg can only make 0 V or ±400 V, so it switches between them.</p><p><b>S on:</b> 0 V. <b>S off:</b> +400 V for a positive current, −400 V for a negative one. A longer off-time gives a higher average.</p><ul><li>Click 0: 200 V is half of 400 V, so S is off for half of T<sub>s</sub>: 10 µs.</li><li>Click 1: 320 V needs 80 % off-time, 16 µs.</li><li>Click 2: 80 V needs 20 %, 4 µs.</li><li>Click 3: negative half: the same duty, with the current and the rail reversed.</li></ul><p><b>How the gate signal is made.</b> |u*|/(V<sub>dc</sub>/2) is compared with a triangle, the carrier. S is on while the carrier is higher.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="One leg, step by step">
+  <div class="sh"><div><h2>The switch picks the midpoint, the current picks the rail</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px"><div data-sim="modes" data-config='{"m":"vleg","schW":600,"wh":480}'></div><div class="strip n2"><div class="callout">u<sub>aM</sub> = (1 − S<sub>a</sub>) · sign(i<sub>a</sub>) · V<sub>dc</sub>/2</div><div class="callout">S blocks <b>V<sub>dc</sub>/2</b>, each diode blocks <b>V<sub>dc</sub></b></div></div></div>
+  <div class="fx"><div class="sym" style="--n:4"><span><b>v<sub>a</sub></b>grid phase voltage, from n</span><span><b>i<sub>a</sub></b>phase current, positive into the leg</span><span><b>u<sub>aM</sub></b>leg voltage, from M to node a</span><span><b>V<sub>dc</sub>/2</b>voltage of one capacitor, 400 V</span><span><b>S<sub>a</sub></b>1: switch closed, a tied to M</span><span><b>L</b>boost inductor, 500 µH</span><span><b>T<sub>s</sub></b>switching period, 20 µs at 50 kHz</span><span><b>u<sub>Mn</sub></b>voltage from n to M, set to 0 in this view</span></div></div>
+  <aside class="notes"><p>Four states of one leg, two for each current direction.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Three-phase states">
+  <div class="sh"><div><h2>Eight allowed states, and pairs with the same output</h2></div></div>
+  <div class="body"><div data-sim="vstates"></div></div>
+  <div class="fx"><div data-vtab></div><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Midpoint voltage</small><span class="eq">u<sub>Mn</sub> = −(u<sub>aM</sub> + u<sub>bM</sub> + u<sub>cM</sub>)/3</span></div><div class="fxc key" style="flex:1 1 auto"><small>Midpoint current</small><span class="eq">i<sub>M</sub> = S<sub>a</sub>·i<sub>a</sub> + S<sub>b</sub>·i<sub>b</sub> + S<sub>c</sub>·i<sub>c</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>What the inductors see</small><span class="eq">u<sub>xn</sub> = u<sub>xM</sub> + u<sub>Mn</sub></span></div></div></div>
+  <aside class="notes"><p><b>Levels</b> (+ 0 0) means: leg a at P, legs b and c at M.</p><p><b>Why 8.</b> A leg has three levels, so three legs have 27 states. But an open leg must follow its current. At ωt = 15° i<sub>a</sub> is positive, i<sub>b</sub> and i<sub>c</sub> are negative: each leg has only two choices, 2·2·2 = 8.</p><p>Click 0: (+ 0 0). u<sub>Mn</sub> = −400/3 = −133 V, so u<sub>an</sub> = 400 − 133 = 267 V.</p><p>Click 1: (0 − −). Again 267 V: the grid sees no difference, but i<sub>M</sub> has the opposite sign. These two states are <b>redundant</b>.</p><p>Click 2: all switches open. u<sub>an</sub> = 533 V, the largest value.</p><p>Click 3: all closed. No voltage from the converter; the inductors limit the current, so this is not a short circuit.</p><p>The small plot holds the state for 20 µs, with an assumed 100 µF per capacitor.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Input current">
+  <div class="sh"><div><h2>From 120° blocks to a sine: THD 31 % without PFC</h2></div></div>
+  <div class="body"><div data-sim="vinput" data-config='{"h":700}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Bridge: distortion</small><span class="eq">THD = √(<span class="fr"><i>π²</i><i>9</i></span> − 1) = 31 %</span></div><div class="fxc key" style="flex:1 1 auto"><small>Vienna: how the sine is made</small><span class="eq">L·di<sub>a</sub>/dt = v<sub>a</sub> − u<sub>an</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Voltage needed across L</small><span class="eq">ωL·Î = 0.157 Ω · 20.4 A = 3.2 V</span></div><div class="fxc" style="flex:1 1 auto"><small>Ripple above i<sub>a</sub>, 1 kW</small><span class="eq">sin θ = <span class="fr"><i>0.75 A</i><i>2.04 A</i></span> → ± 22°</span></div></div></div>
+  <aside class="notes"><p><b>THD:</b> RMS value of the harmonics divided by that of the 50 Hz part.</p><p>Click 0: A diode bridge with a DC inductor draws two 120° blocks per period.</p><p>Click 1: The converter copies the grid voltage with a small difference. This difference lies on L and shapes the current. Black: average leg voltage.</p><p>Click 2: At 1 kW the ripple is larger than the current near the zero crossing. An open leg follows the actual sign and may take the wrong rail. The source gives 5 % and 15 % THD from two models.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Ripple">
+  <div class="sh"><div><h2>Half the voltage step: half the ripple or half the inductor</h2></div></div>
+  <div class="body"><div data-sim="vripple" data-config='{"h":700}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Ripple</small><span class="eq">Δi = <span class="fr"><i>step · δ(1 − δ)</i><i>L·f<sub>sw</sub></i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Worst case, δ = ½</small><span class="eq">Δi<sub>max</sub> = <span class="fr"><i>step</i><i>4·L·f<sub>sw</sub></i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Two-level, step 800 V</small><span class="eq"><span class="fr"><i>800 V</i><i>4 · 500 µH · 50 kHz</i></span> = 8 A</span></div><div class="fxc" style="flex:1 1 auto"><small>Vienna, step 400 V</small><span class="eq">4 A</span></div></div></div>
+  <aside class="notes"><p><b>Step:</b> the voltage jump at node a. Two-level: V<sub>dc</sub>. Vienna: V<sub>dc</sub>/2.</p><p><b>δ</b>: the share of the period spent on the upper of the two levels in use. For the Vienna leg δ = d<sub>off</sub>.</p><p><b>Where it comes from.</b> On the upper level L sees (1 − δ)·step for the time δ·T<sub>s</sub>. Voltage times time divided by L gives Δi.</p><p>Click 0: u* = 0 is a level of the Vienna leg: no ripple. The two-level leg has its worst case.</p><p>Click 1: u* = 200 V lies halfway between two levels: 4 A.</p><p>With three phases M floats and takes a part of the step. The source reports 1.84 A against 3.92 A for two-level.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Zero sequence">
+  <div class="sh"><div><h2>One offset on all legs, three possible jobs</h2></div></div>
+  <div class="body"><div data-sim="vzero" data-config='{"h":700}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Reference of each leg</small><span class="eq">u<sub>x</sub>* = v<sub>x</sub> + u<sub>0</sub>, &nbsp;|u<sub>x</sub>*| ≤ V<sub>dc</sub>/2</span></div><div class="fxc key" style="flex:1 1 auto"><small>Average current into M</small><span class="eq">i<sub>M</sub> = Σ(1 − <span class="fr"><i>|u<sub>x</sub>*|</i><i>V<sub>dc</sub>/2</i></span>)·i<sub>x</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Smallest V<sub>dc</sub></small><span class="eq">none 653 V, &nbsp;min-max 566 V, &nbsp;balance 593 V</span></div></div></div>
+  <aside class="notes"><p><b>u<sub>0</sub></b> is added to all three references. It cancels in every line voltage, so no current changes. Only M moves against n.</p><p>Clicks 0–1: No offset. 800 V is enough, 600 V is not: leg a needs 327 V, the limit is 300 V.</p><p>Click 2: <b>Min-max</b> centres the references. 566 V is the lowest possible value.</p><p>Click 3: <b>Balance.</b> The offset is chosen so that i<sub>M</sub> = 0. C<sub>1</sub> and C<sub>2</sub> stay equal.</p><p>Click 4: <b>Clamp.</b> One leg stays on its rail while its current is large: 53 % of the switching loss, but i<sub>M</sub> up to 15.8 A.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Comparison">
+  <div class="sh"><div><h2>Three-level ripple with few switches, but one-way power</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; gap:24px; align-content:center"><table class="tb md">
+      <tr><th>800 V link</th><th class="c">Diode bridge</th><th class="c">Two-level</th><th class="c">Vienna</th><th class="c">T-type</th><th class="c">NPC</th></tr>
+      <tr><td><b>Active switches</b></td><td class="c">0</td><td class="c">6</td><td class="c"><b>3</b> bidirectional</td><td class="c">12</td><td class="c">12 + 6 diodes</td></tr>
+      <tr><td><b>Device voltage</b></td><td class="c">–</td><td class="c">1200 V</td><td class="c">650 V switch, 1200 V diode</td><td class="c">1200 V outer, 650 V inner</td><td class="c">650 V</td></tr>
+      <tr><td><b>Input current</b></td><td class="c r">THD 31 %</td><td class="c g">sine</td><td class="c g">sine</td><td class="c g">sine</td><td class="c g">sine</td></tr>
+      <tr><td><b>DC voltage</b></td><td class="c r">540 V, fixed</td><td class="c">≥ 566 V</td><td class="c">≥ 566 V</td><td class="c">≥ 566 V</td><td class="c">≥ 566 V</td></tr>
+      <tr><td><b>Voltage step</b></td><td class="c">–</td><td class="c r">800 V</td><td class="c g">400 V</td><td class="c g">400 V</td><td class="c g">400 V</td></tr>
+      <tr><td><b>L for the same ripple</b></td><td class="c">–</td><td class="c r">1</td><td class="c g">½</td><td class="c g">½</td><td class="c g">½</td></tr>
+      <tr><td><b>Shoot-through possible</b></td><td class="c g">no</td><td class="c r">yes, dead time</td><td class="c g">no</td><td class="c r">yes, dead time</td><td class="c r">yes, dead time</td></tr>
+      <tr><td><b>Midpoint to balance</b></td><td class="c g">no</td><td class="c g">no</td><td class="c r">yes</td><td class="c r">yes</td><td class="c r">yes</td></tr>
+      <tr><td><b>Power flow</b></td><td class="c r">grid → DC</td><td class="c g">both ways</td><td class="c r">grid → DC</td><td class="c g">both ways</td><td class="c g">both ways</td></tr>
+    </table><div class="strip n2"><div class="callout">Power flows only into the DC side (charger, telecom, aircraft): <b>Vienna</b></div><div class="callout">Power must also return to the grid: <b>T-type</b> or NPC</div></div></div>
+  <aside class="notes"><p><b>T-type:</b> like a Vienna leg, but with switches instead of D+ and D−. <b>NPC:</b> four switches in series and two clamp diodes per leg.</p><p>All active types are boost stages, so they need at least 566 V on a 400 V grid.</p><p><b>Shoot-through</b> is a short circuit across a DC capacitor through two switches that are on at the same time. Dead time, with both switches off, prevents it.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 540px; gap:46px; align-items:center"><ol style="gap:16px">
+      <li><b>V<sub>dc</sub></b> above √2·V<sub>LL,max</sub> plus a margin; 5 % more if u<sub>0</sub> balances M</li>
+      <li><b>L</b> = (V<sub>dc</sub>/2)/(4·f<sub>sw</sub>·Δi)</li>
+      <li>Switches for <b>V<sub>dc</sub>/2</b>, fast or SiC diodes for <b>V<sub>dc</sub></b></li>
+      <li><b>u<sub>0</sub></b>: min-max or balance, plus a correction from v<sub>C1</sub> − v<sub>C2</sub></li>
+      <li>Keep each reference on the side of its current sign</li>
+      <li>Check the zero crossings at <b>light load</b></li>
+    </ol>
+    <table class="tb md"><tr><th>Example</th><th></th></tr><tr><td>Grid, power</td><td><b>400 V, 10 kW</b></td></tr><tr><td>Peak phase current</td><td><b>20.4 A</b></td></tr><tr><td>DC link</td><td><b>800 V</b> (2 × 400 V)</td></tr><tr><td>L, f<sub>sw</sub></td><td><b>500 µH, 50 kHz</b></td></tr><tr><td>Ripple, one leg</td><td><b>4 A</b> worst case</td></tr><tr><td>Devices</td><td><b>650 V</b> switches, <b>1200 V</b> diodes</td></tr></table></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>DC link, balancing offset</small><span class="eq">V<sub>dc</sub> ≥ 593 V = 1.05 · 566 V</span></div><div class="fxc key" style="flex:1 1 auto"><small>Inductor</small><span class="eq">L = <span class="fr"><i>400 V</i><i>4 · 50 kHz · 4 A</i></span> = 500 µH</span></div><div class="fxc" style="flex:1 1 auto"><small>Duty at the peak, no offset</small><span class="eq">d<sub>off</sub> = <span class="fr"><i>327</i><i>400</i></span> = 0.82</span></div></div></div>
+  <aside class="notes"><p><b>DC link:</b> below 566 V the converter cannot control the current. Balancing with u<sub>0</sub> needs 593 V.</p><p><b>Inductor:</b> the voltage step is V<sub>dc</sub>/2, so L is half that of a two-level rectifier.</p><p><b>Sign rule:</b> an open leg follows its current. A reference with the other sign cannot be made and distorts the zero crossing.</p><p>The author’s own deck: <a href="original.html">original.html</a>.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

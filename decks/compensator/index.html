@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller Design — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Controller Design" data-author="Mohammad Derogarian Miandoab" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Controller Design</div>
+    <div class="sub">A 12 V to 24 V boost converter, from the plant to the resistor values</div>
+    <div class="src">Interactive version of the slides by Mohammad Derogarian Miandoab</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> One case study from start to end: a boost converter, 12 V to 24 V, 2 A, 48 kHz. First with voltage-mode control, analog and digital, then with the UC3843 current-mode controller.</p>
+    <p>After this module you should be able to choose the compensator type for a plant, place its poles and zeros, turn them into R and C values, and calculate a slope-compensation ramp. All plots are computed in the browser from the equations on the slides.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="plant" data-min="1.5" data-title="The loop">
+  <div class="sh"><div><div class="kicker"><b>Plant</b></div><h2>One loop, four blocks: only the controller is free</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="blk" data-config='{"b":"sys"}'></div>
+    <div class="strip">
+      <div class="callout" data-step="1"><b>Power stage:</b> fixed by L, C, the load and D</div>
+      <div class="callout" data-step="2"><b>Controller:</b> we choose its poles, zeros and gain</div>
+      <div class="callout" data-step="3"><b>PWM and sensor:</b> gains, taken as 1 here</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Loop gain</small><span class="eq">T(s) = G<sub>c</sub>(s) · <span class="fr"><i>1</i><i>V<sub>M</sub></i></span> · G<sub>vd</sub>(s) · H</span></div><div class="fxc"><small>In this case study</small><span class="eq">V<sub>M</sub> = 1 V, H = 1</span></div><div class="fxc"><small>Error that remains</small><span class="eq"><span class="fr"><i>v<sub>err</sub></i><i>v<sub>ref</sub></i></span> = <span class="fr"><i>1</i><i>1 + T</i></span></span></div><div class="fxc"><small>Characteristic equation</small><span class="eq">1 + T(s) = 0</span></div></div></div>
+  <aside class="notes"><p>The red point follows the signal around the loop.</p><ul><li>Click 1: the power stage is given. Its poles and zeros depend on the parts, the load and the duty cycle.</li><li>Click 2: the controller is the only block with free poles, zeros and gain.</li><li>Click 3: the modulator turns the control voltage into a duty cycle. With a ramp of 1 V, a control voltage of 1 V means d = 1. A ramp of amplitude V<sub>M</sub> divides the loop gain by V<sub>M</sub>.</li></ul><p>The output voltage reaches the error amplifier through R<sub>1</sub>. For small signals this node is a virtual ground, so the lower divider resistor R<sub>low</sub> carries no ac current and does not change the loop gain.</p></aside>
+</section>
+
+<section class="slide p1" data-section="plant" data-min="3" data-title="The plant">
+  <div class="sh"><div><div class="kicker"><b>Plant</b></div><h2>The boost converter in four numbers</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 600px; gap:40px; align-items:center">
+    <div class="stack" style="gap:10px; height:100%">
+      <div data-sim="circ" data-config='{"c":"plant","state":"on","steps":{"1":"off"}}' style="flex:1; min-height:0"></div>
+      <span class="eq" style="align-self:center"><span class="m">G</span><sub>vd</sub>(<span class="m">s</span>) = <span class="fr"><i><span class="m">V</span><sub>o</sub></i><i>1 − <span class="m">D</span></i></span> <span class="fr"><i>1 − <span class="m">s</span>/<span class="m">ω</span><sub>z</sub></i><i>1 + <span class="m">s</span>/(<span class="m">Qω</span><sub>0</sub>) + (<span class="m">s</span>/<span class="m">ω</span><sub>0</sub>)²</i></span></span>
+    </div>
+    <div class="nums" style="gap:26px">
+      <div><b>48 V</b><span>DC gain, V<sub>in</sub>/(1 − D)² (33.6 dB)</span></div>
+      <div><b>305 Hz</b><span>LC double pole, ω<sub>0</sub> = (1 − D)/√(LC)</span></div>
+      <div><b>15.6</b><span>quality factor, Q = (1 − D)R√(C/L)</span></div>
+      <div data-step="1"><b>4.78 kHz</b><span>RHP zero, ω<sub>z</sub> = R(1 − D)²/L</span></div>
+      <div class="callout" data-step="2" style="display:block; font-size:25px">G<sub>vd</sub> = (−5882 s + 1.765·10<sup>8</sup>) / (s² + 122.5 s + 3.676·10<sup>6</sup>)</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "plant", "head": "Interval", "rows": [{"st": "on", "t": "S on", "eq": "v<sub>L</sub> = V<sub>in</sub>, i<sub>C</sub> = −V<sub>o</sub>/R", "k": 0}, {"st": "off", "t": "S off", "eq": "v<sub>L</sub> = V<sub>in</sub> − V<sub>o</sub>, i<sub>C</sub> = i<sub>L</sub> − V<sub>o</sub>/R", "k": 1}]}'></div><div class="fxr"><div class="fxc"><small>Operating point</small><span class="eq">I<sub>L</sub> = <span class="fr"><i>V<sub>o</sub></i><i>R(1 − D)</i></span> = 4 A</span></div><div class="fxc"><small>Numerator</small><span class="eq"><span class="fr"><i>I<sub>L</sub></i><i>C</i></span> = 5882, <span class="fr"><i>V<sub>o</sub>(1 − D)</i><i>LC</i></span> = 1.765 · 10<sup>8</sup></span></div><div class="fxc"><small>Denominator</small><span class="eq"><span class="fr"><i>1</i><i>RC</i></span> = 122.5, <span class="fr"><i>(1 − D)²</i><i>LC</i></span> = 3.676 · 10<sup>6</sup></span></div></div></div>
+  <aside class="notes"><p>Continuous conduction, D = 0.5, R = 12 Ω for 2 A at 24 V. The input of the model is the duty cycle, the output is V<sub>o</sub>. It is the averaged and linearised boost converter with ideal parts. The load is the only damping, so Q is high.</p><ul><li>Click 0: S conducts. The inductor takes energy from the source, and C alone feeds the load.</li><li>Click 1: the inductor feeds the output. A longer on-time shortens this interval first, and the output falls before it rises. This is the right-half-plane (RHP) zero.</li><li>Click 2: the same function with numbers. In MATLAB: <code>plant = [0 1]*inv(s*eye(2) - A)*B1</code>.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="plant" data-min="2.5" data-title="Bode plot of the plant">
+  <div class="sh"><div><div class="kicker"><b>Plant</b></div><h2>The RHP zero raises the gain and lowers the phase</h2></div></div>
+  <div class="body" style="grid-template-columns: 1010px 1fr; gap:34px">
+    <div data-sim="cplant" data-config='{"h":780}'></div>
+    <div class="stack" style="gap:22px; justify-content:center">
+      <div class="callout"><b>Resonance:</b> the phase falls by 180° in a narrow band</div>
+      <div class="callout" data-step="1"><b>RHP zero:</b> +20 dB per decade, but −90°</div>
+      <div class="callout" data-step="2"><b>Choice: f<sub>c</sub> = 1 kHz.</b> Above the resonance, a factor of 4.8 below the RHP zero</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Gain above the resonance</small><span class="eq">|G| ≈ G<sub>0</sub> <span class="fr"><i>f<sub>0</sub>²</i><i>f²</i></span></span></div><div class="fxc"><small>Phase above the resonance</small><span class="eq">∠G ≈ −180° − atan <span class="fr"><i>f</i><i>f<sub>z</sub></i></span></span></div><div class="fxc" data-step="2"><small>At 1 kHz</small><span class="eq">|G| = 5.0 (14 dB), ∠G = −191°</span></div><div class="fxc key" data-step="2"><small>Phase needed for PM = 45°</small><span class="eq">∠G<sub>c</sub> = 45° − 180° + 191° = +56°</span></div></div></div>
+  <aside class="notes"><p>The red point sweeps the frequency in both plots.</p><ul><li>Click 0: At 305 Hz the gain has a peak and the phase drops to about −180°.</li><li>Click 1: A zero in the left half plane would raise the phase. The RHP zero has the same gain and the opposite phase: the total goes to −270°.</li><li>Click 2: At 1 kHz the gain is +14 dB and the phase −191°. The controller has to lower the gain by 14 dB and to add a positive phase.</li></ul><p>With a controller gain of 1, the loop would cross 0 dB at 2.24 kHz with a negative phase margin.</p></aside>
+</section>
+
+<section class="slide p1" data-section="compensators" data-min="2" data-title="Type I">
+  <div class="sh"><div><div class="kicker"><b>Compensators</b></div><h2>Type I: an integrator, accurate but slow</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 640px; gap:34px">
+    <div class="stack" style="gap:16px">
+      <div data-sim="cx" data-config='{"c":"t1"}' style="flex:1; min-height:0"></div>
+      <span class="eq big" style="align-self:center"><span class="m">G</span><sub>c</sub>(<span class="m">s</span>) = <span class="fr"><i>1</i><i><span class="m">sR</span><sub>1</sub><span class="m">C</span><sub>1</sub></i></span></span>
+      <div class="callout">High DC gain, so no steady-state error. Phase −90°, <b>no phase boost</b></div>
+    </div>
+    <div data-sim="ctype" data-config='{"t":1,"h":760}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Virtual ground at the − input</small><span class="eq"><span class="fr"><i>v<sub>o</sub></i><i>R<sub>1</sub></i></span> = −C<sub>1</sub> <span class="fr"><i>dv<sub>c</sub></i><i>dt</i></span></span></div><div class="fxc key"><small>Gain</small><span class="eq">|G<sub>c</sub>| = <span class="fr"><i>1</i><i>2πf R<sub>1</sub> C<sub>1</sub></i></span></span></div><div class="fxc"><small>Gain of 1 at</small><span class="eq">f = <span class="fr"><i>1</i><i>2πR<sub>1</sub> C<sub>1</sub></i></span> = 15.9 Hz</span></div><div class="fxc"><small>DC output</small><span class="eq">V<sub>o</sub> = V<sub>ref</sub> (1 + <span class="fr"><i>R<sub>1</sub></i><i>R<sub>low</sub></i></span>)</span></div></div></div>
+  <aside class="notes"><p>One capacitor in the feedback path, one resistor at the input. The plot uses R<sub>1</sub> = 10 kΩ and C<sub>1</sub> = 1 µF, the values of the final design.</p><p>The gain falls with 20 dB per decade at all frequencies. It is very large at low frequency, so the DC error goes to zero. The phase is −90° everywhere.</p><p>All three amplifiers invert. This minus sign is the minus sign of the feedback loop, so it is left out of G<sub>c</sub>(s) and of the phase plots.</p></aside>
+</section>
+
+<section class="slide p1" data-section="compensators" data-min="2" data-title="Type II">
+  <div class="sh"><div><div class="kicker"><b>Compensators</b></div><h2>Type II: one zero gives up to 90° back</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 640px; gap:34px">
+    <div class="stack" style="gap:14px">
+      <div data-sim="cx" data-config='{"c":"t2"}' style="flex:1; min-height:0"></div>
+      <span class="eq" style="align-self:center"><span class="m">G</span><sub>c</sub> = <span class="fr"><i>1 + <span class="m">sR</span><sub>2</sub><span class="m">C</span><sub>1</sub></i><i><span class="m">sR</span><sub>1</sub>(<span class="m">C</span><sub>1</sub> + <span class="m">C</span><sub>2</sub>)(1 + <span class="m">sR</span><sub>2</sub><span class="m">C</span><sub>12</sub>)</i></span> ≈ <span class="fr"><i>1 + <span class="m">sR</span><sub>2</sub><span class="m">C</span><sub>1</sub></i><i><span class="m">sR</span><sub>1</sub><span class="m">C</span><sub>1</sub>(1 + <span class="m">sR</span><sub>2</sub><span class="m">C</span><sub>2</sub>)</i></span></span>
+      <div class="callout">Integrator, 1 zero, 1 pole. Enough for <b>current-mode control</b></div>
+    </div>
+    <div data-sim="ctype" data-config='{"t":2,"h":760}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Zero</small><span class="eq">f<sub>z</sub> = <span class="fr"><i>1</i><i>2πR<sub>2</sub> C<sub>1</sub></i></span> = 312 Hz</span></div><div class="fxc"><small>Pole</small><span class="eq">f<sub>p</sub> = <span class="fr"><i>1</i><i>2πR<sub>2</sub> C<sub>12</sub></i></span> = 4.9 kHz</span></div><div class="fxc key"><small>Largest boost, at f = √(f<sub>z</sub> f<sub>p</sub>)</small><span class="eq">φ = 2 atan √(f<sub>p</sub>/f<sub>z</sub>) − 90° = 62°</span></div><div class="fxc"><small>Series capacitance</small><span class="eq">C<sub>12</sub> = <span class="fr"><i>C<sub>1</sub> C<sub>2</sub></i><i>C<sub>1</sub> + C<sub>2</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>R<sub>2</sub> stops C<sub>1</sub> from integrating above f<sub>z</sub>: the gain becomes flat and the phase rises. The small capacitor C<sub>2</sub> makes the gain fall again above f<sub>p</sub>.</p><p>The approximation on the right of the equation holds for C<sub>2</sub> ≪ C<sub>1</sub>.</p><p>The phase starts at −90°, rises between the zero and the pole and returns to −90°. The boost approaches 90° only if zero and pole are far apart. Here it is 62°.</p><p>With current-mode control the plant has one dominant pole, and this is enough.</p></aside>
+</section>
+
+<section class="slide p1" data-section="compensators" data-min="2" data-title="Type III">
+  <div class="sh"><div><div class="kicker"><b>Compensators</b></div><h2>Type III: two zeros give up to 180° back</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 640px; gap:34px">
+    <div class="stack" style="gap:14px">
+      <div data-sim="cx" data-config='{"c":"t3"}' style="flex:1; min-height:0"></div>
+      <span class="eq" style="align-self:center"><span class="m">G</span><sub>c</sub> ≈ <span class="fr"><i>1</i><i><span class="m">sR</span><sub>1</sub><span class="m">C</span><sub>1</sub></i></span> · <span class="fr"><i>(1 + <span class="m">sR</span><sub>2</sub><span class="m">C</span><sub>1</sub>)(1 + <span class="m">sR</span><sub>1</sub><span class="m">C</span><sub>3</sub>)</i><i>(1 + <span class="m">sR</span><sub>2</sub><span class="m">C</span><sub>2</sub>)(1 + <span class="m">sR</span><sub>3</sub><span class="m">C</span><sub>3</sub>)</i></span></span>
+      <div class="callout">Integrator, 2 zeros, 2 poles. Needed for a <b>voltage-mode boost</b></div>
+    </div>
+    <div data-sim="ctype" data-config='{"t":3,"h":760}'></div>
+  </div>
+  <div class="fx"><div class="fxr tight"><div class="fxc"><small>Zero 1</small><span class="eq">f<sub>z1</sub> = <span class="fr"><i>1</i><i>2πR<sub>2</sub> C<sub>1</sub></i></span></span></div><div class="fxc"><small>Zero 2</small><span class="eq">f<sub>z2</sub> = <span class="fr"><i>1</i><i>2π(R<sub>1</sub> + R<sub>3</sub>)C<sub>3</sub></i></span></span></div><div class="fxc"><small>Pole 1</small><span class="eq">f<sub>p1</sub> = <span class="fr"><i>1</i><i>2πR<sub>2</sub> C<sub>12</sub></i></span></span></div><div class="fxc"><small>Pole 2</small><span class="eq">f<sub>p2</sub> = <span class="fr"><i>1</i><i>2πR<sub>3</sub> C<sub>3</sub></i></span></span></div><div class="fxc key"><small>Phase</small><span class="eq">∠G<sub>c</sub> = −90° + Σ atan <span class="fr"><i>f</i><i>f<sub>z</sub></i></span> − Σ atan <span class="fr"><i>f</i><i>f<sub>p</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>The branch R<sub>3</sub>, C<sub>3</sub> across R<sub>1</sub> adds a second zero and a second pole. The approximation holds for C<sub>2</sub> ≪ C<sub>1</sub> and R<sub>3</sub> ≪ R<sub>1</sub>.</p><p>At the crossover the plant phase is already below −180°, because of the LC double pole and the RHP zero. The integrator adds −90°. For a positive margin the zeros have to give back more than 90°, so one zero cannot be enough.</p><p>Green lines: the two zeros at 281 and 312 Hz. Red lines: the two poles at 4.9 and 23.7 kHz, with the final part values. C<sub>12</sub> is C<sub>1</sub> in series with C<sub>2</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="compensators" data-min="4" data-title="Try it: three compensators">
+  <div class="sh"><div><div class="kicker"><b>Compensators</b></div><h2>Same plant, three compensators: only Type III reaches 1 kHz</h2></div></div>
+  <div class="body"><div data-sim="cthree" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Type I: the peak stays below 0 dB if</small><span class="eq">K &lt; <span class="fr"><i>ω<sub>0</sub></i><i>G<sub>0</sub> Q</i></span> = 2.55</span></div><div class="fxc"><small>Type I: crossover</small><span class="eq">f<sub>c</sub> ≈ <span class="fr"><i>K G<sub>0</sub></i><i>2π</i></span> = 15 Hz at K = 2</span></div><div class="fxc key"><small>Phase needed at 1 kHz</small><span class="eq">∠G<sub>c</sub> &gt; +11° for PM &gt; 0</span></div><div class="fxc"><small>Response to a load step</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>o</sub></i></span> = −<span class="fr"><i>Z<sub>o</sub></i><i>1 + T</i></span></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: Type I with K = 2. The crossover is only 15 Hz. With more gain the resonance peak would cross 0 dB at a phase of −180°. The slow loop does not damp the resonance, so the output rings.</li><li>Click 1: Type I with K = 105 is unstable.</li><li>Click 2: Type II with the zero at 300 Hz and the pole at 4.7 kHz. The phase margin is −38°: still unstable.</li><li>Click 3: Type III. The crossover is 1 kHz, the phase margin 32° and the gain margin 12 dB. The output recovers in about 2 ms.</li></ul><p>The plant phase at 1 kHz is −191°. The compensator needs a phase above +11° there. Type II stays below 0° at every frequency.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="4" data-title="Placing the poles and zeros">
+  <div class="sh"><div><div class="kicker"><b>Design</b> · the steps of a SISOTOOL session</div><h2>K ≈ 105, zeros at 300 Hz, poles at 4.7 and 24 kHz</h2></div></div>
+  <div class="body"><div data-sim="cdes" data-config='{"h":700}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Controller</small><span class="eq">G<sub>c</sub>(s) = <span class="fr"><i>K (1 + s/ω<sub>z</sub>)²</i><i>s (1 + s/ω<sub>p1</sub>)(1 + s/ω<sub>p2</sub>)</i></span></span></div><div class="fxc"><small>Gain</small><span class="eq">|G<sub>c</sub>(jω<sub>c</sub>)| · |G<sub>vd</sub>(jω<sub>c</sub>)| = 1 → K = 105</span></div></div><div class="fxr"><div class="fxc" data-step="3"><small>Compensator phase at 1 kHz</small><span class="eq">−90° + 2 · 73.3° − 12.0° − 2.4° = 42.2°</span></div><div class="fxc key" data-step="3"><small>Phase margin</small><span class="eq">PM = 180° + 42.2° − 190.6° = 32°</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: integrator only. After the resonance the phase is far below −180°.</li><li>Click 1: A double zero at 300 Hz, on the resonance. The margin is 46°, but the gain no longer falls at high frequency.</li><li>Click 2: pole 1 at 4.7 kHz, the frequency of the RHP zero. It cancels the rise of the gain, not the phase: both lower the phase. This costs 12°.</li><li>Click 3: pole 2 at 24 kHz, half of f<sub>s</sub>, against the ripple. The final controller has f<sub>c</sub> = 1.0 kHz, PM = 32° and GM = 12 dB.</li><li>Click 4: An alternative with zeros at 200 Hz, pole 1 at 15 kHz and K = 50. Same crossover, PM = 51°.</li></ul><p>32° is below the usual 45° to 60°. The ESR of a real capacitor adds about 12°; the delay of a digital controller takes some away.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="3" data-title="From poles and zeros to parts">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Choose R<sub>1</sub> = 10 kΩ, then every other part follows</h2></div></div>
+  <div class="body" style="grid-template-columns: 800px 1fr; gap:34px">
+    <div data-sim="cx" data-config='{"c":"t3v"}'></div>
+    <div class="stack" style="gap:20px; justify-content:center">
+      <div data-sim="cmatch"></div>
+      <div class="callout" data-step="1">C<sub>1</sub> → R<sub>2</sub>, C<sub>3</sub> → C<sub>2</sub>, R<sub>3</sub>, then round to standard values</div>
+      <div class="callout" data-step="2"><b>R<sub>low</sub> = 1.15 kΩ:</b> 2.5 V · (1 + 10/1.15) = 24.2 V</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr tight"><div class="fxc" data-step="1"><small>From K</small><span class="eq">C<sub>1</sub> = <span class="fr"><i>1</i><i>K R<sub>1</sub></i></span> = 0.95 µF</span></div><div class="fxc" data-step="1"><small>From the zeros</small><span class="eq">R<sub>2</sub> = <span class="fr"><i>1</i><i>2πf<sub>z</sub> C<sub>1</sub></i></span> = 531 Ω</span></div><div class="fxc" data-step="1"><small>From the zeros</small><span class="eq">C<sub>3</sub> = <span class="fr"><i>1</i><i>2πf<sub>z</sub> R<sub>1</sub></i></span> = 53 nF</span></div><div class="fxc" data-step="1"><small>From the poles</small><span class="eq">C<sub>2</sub> = <span class="fr"><i>1</i><i>2πf<sub>p1</sub> R<sub>2</sub></i></span> = 66 nF</span></div><div class="fxc" data-step="1"><small>From the poles</small><span class="eq">R<sub>3</sub> = <span class="fr"><i>1</i><i>2πf<sub>p2</sub> C<sub>3</sub></i></span> = 118 Ω</span></div></div></div>
+  <aside class="notes"><ul><li>Click 1: R<sub>1</sub> is free. The gain K then gives C<sub>1</sub>, the zeros give R<sub>2</sub> and C<sub>3</sub>, and the poles give C<sub>2</sub> and R<sub>3</sub>.</li><li>Click 2: R<sub>low</sub> sets the output voltage. 1.163 kΩ would give exactly 24 V. The standard value 1.15 kΩ gives 24.2 V, 1 % high.</li></ul><p>The table compares the wanted values with those of the rounded parts. The column "exact" uses the full network without the approximations. All values are within 11 % of the target.</p><p>With these parts the loop crosses 0 dB at 936 Hz with a phase margin of 32°.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="3" data-title="Try it: component values">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Each part moves one pole or zero, and some move two</h2></div></div>
+  <div class="body"><div data-sim="crc" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Gain</small><span class="eq">K = <span class="fr"><i>1</i><i>R<sub>1</sub>(C<sub>1</sub> + C<sub>2</sub>)</i></span></span></div><div class="fxc"><small>Zero 1, zero 2</small><span class="eq"><span class="fr"><i>1</i><i>2πR<sub>2</sub> C<sub>1</sub></i></span>, <span class="fr"><i>1</i><i>2π(R<sub>1</sub> + R<sub>3</sub>)C<sub>3</sub></i></span></span></div><div class="fxc"><small>Pole 1</small><span class="eq">f<sub>p1</sub> = <span class="fr"><i>C<sub>1</sub> + C<sub>2</sub></i><i>2πR<sub>2</sub> C<sub>1</sub> C<sub>2</sub></i></span></span></div><div class="fxc"><small>Pole 2</small><span class="eq">f<sub>p2</sub> = <span class="fr"><i>1</i><i>2πR<sub>3</sub> C<sub>3</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Exact network with R<sub>1</sub> = 10 kΩ. Orange: the loop with the wanted controller. Black: the loop with the parts on the left.</p><ul><li>Click 0: the values of the design.</li><li>Click 1: C<sub>1</sub> = 2 µF halves K and the first zero. Above the zero the two effects cancel, so the crossover stays at 930 Hz. The margin rises to 41°, because the zero acts earlier. The price is less gain at low frequency.</li><li>Click 2: C<sub>2</sub> = 20 nF moves pole 1 from 4.9 to 15.9 kHz. The margin rises to 40°, with more gain at f<sub>s</sub>.</li></ul><p>R<sub>2</sub> moves zero 1 and pole 1 together, C<sub>3</sub> moves zero 2 and pole 2. R<sub>3</sub> moves mainly pole 2, C<sub>2</sub> mainly pole 1.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="4" data-title="Digital implementation">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>In a microcontroller: sample, compute, update</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="cdig" data-config='{"h":630}'></div>
+    <div class="strip" style="grid-template-columns: 330px 1fr">
+      <div class="callout">Tustin: s → <span class="eq sm"><span class="fr"><i>2</i><i><span class="m">T</span><sub>s</sub></i></span> <span class="fr"><i><span class="m">z</span> − 1</i><i><span class="m">z</span> + 1</i></span></span></div>
+      <div class="callout" style="display:grid; align-items:center"><span>u[k] = b<sub>0</sub>e[k] + b<sub>1</sub>e[k−1] + b<sub>2</sub>e[k−2] + b<sub>3</sub>e[k−3] − a<sub>1</sub>u[k−1] − a<sub>2</sub>u[k−2] − a<sub>3</sub>u[k−3]</span></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr tight"><div class="fxc"><small>Digital controller</small><span class="eq">G<sub>c</sub>(z) = <span class="fr"><i>b<sub>0</sub> + b<sub>1</sub> z<sup>−1</sup> + b<sub>2</sub> z<sup>−2</sup> + b<sub>3</sub> z<sup>−3</sup></i><i>1 + a<sub>1</sub> z<sup>−1</sup> + a<sub>2</sub> z<sup>−2</sup> + a<sub>3</sub> z<sup>−3</sup></i></span></span></div><div class="fxc key" data-step="1"><small>Phase lost by the delay</small><span class="eq">Δφ = 360° · f<sub>c</sub> · 1.5 T<sub>s</sub> = 11°</span></div><div class="fxc"><small>Integrator, pole at z = 1</small><span class="eq">1 + a<sub>1</sub> + a<sub>2</sub> + a<sub>3</sub> = 0</span></div></div></div>
+  <aside class="notes"><p>In every period the ADC samples V<sub>o</sub>, the difference equation gives the new duty cycle, and the PWM applies it. In MATLAB: <code>c2d(Gc, 1/fsw, 'tustin')</code>.</p><p>Red points: samples. Blue: duty cycle, held for one period. Dashed: analog loop.</p><ul><li>Click 0: 48 kHz, new value used at once. The hold alone delays by T<sub>s</sub>/2: the margin falls from 32° to 28°.</li><li>Click 1: new value used one period later, the normal case. The total delay is 1.5T<sub>s</sub> and the margin 20°.</li><li>Click 2: At 24 kHz only 9° are left.</li></ul><p>A digital design needs 10° to 20° more margin at the start, a lower crossover or a faster update. The a coefficients need enough digits, or the integrator leaks.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="3" data-title="The effect of the ESR">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>The ESR zero returns the phase that the RHP zero takes</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="cesr" data-config='{"h":655}'></div>
+    <div class="strip">
+      <div class="callout">G ≈ G<sub>ideal</sub>(1 + s/ω<sub>esr</sub>), ω<sub>esr</sub> = 1/(r<sub>C</sub>C)</div>
+      <div class="callout" data-step="1"><b>50 mΩ:</b> 4.68 kHz. −270° becomes −180°, PM +12°</div>
+      <div class="callout" data-step="2"><b>The price:</b> more ripple, and the gain stops falling</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr tight"><div class="fxc" data-step="1"><small>The two phases cancel</small><span class="eq">atan <span class="fr"><i>f</i><i>f<sub>esr</sub></i></span> − atan <span class="fr"><i>f</i><i>f<sub>z</sub></i></span> ≈ 0</span></div><div class="fxc" data-step="1"><small>The two gains add</small><span class="eq">|G| → <span class="fr"><i>G<sub>0</sub> f<sub>0</sub>²</i><i>f<sub>z</sub> f<sub>esr</sub></i></span> = 0.2 (−14 dB)</span></div><div class="fxc"><small>Ripple of the ideal capacitor</small><span class="eq">ΔV<sub>C</sub> = <span class="fr"><i>I<sub>o</sub> D</i><i>C f<sub>s</sub></i></span> = 31 mV</span></div><div class="fxc key" data-step="1"><small>Ripple with ESR</small><span class="eq">ΔV<sub>o</sub> ≈ r<sub>C</sub> I<sub>L,pk</sub> = 231 mV</span></div></div></div>
+  <aside class="notes"><p>A real capacitor has a series resistance r<sub>C</sub>. It adds a zero in the left half plane.</p><ul><li>Click 0: ideal capacitor. PM = 32°, ripple 31 mV peak to peak.</li><li>Click 1: with 50 mΩ the ESR zero is almost on top of the RHP zero. Their phases cancel, but both raise the gain, which stays flat above 5 kHz. PM = 44°. The ripple is 0.23 V, because the diode current jumps from 0 to 4.6 A when S turns off.</li><li>Click 2: 100 mΩ. More phase, and 0.46 V of ripple.</li></ul><p>The ESR changes with temperature and age, and ceramic capacitors have very little of it. The stability of a design should not depend on it.</p></aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="3" data-title="From voltage mode to current mode">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b> · UC3843</div><h2>With a current loop the double pole is gone</h2></div></div>
+  <div class="body" style="grid-template-columns: 800px 1fr; gap:34px">
+    <div data-sim="cvmcm" data-config='{"w":800,"h":780}'></div>
+    <div class="stack" style="gap:22px; justify-content:center">
+      <div class="tcard" style="border-top:4px solid var(--s1)"><h3>Voltage mode</h3><p>One loop. V<sub>o</sub> sets the duty cycle against a fixed ramp. Type III.</p></div>
+      <div class="tcard" style="border-top:4px solid var(--accent)" data-step="1"><h3>Current mode (UC3843)</h3><p>The inductor current is the ramp. One dominant pole at 39 Hz. <b>Type II is enough.</b> Needs slope compensation for D &gt; 0.5.</p></div>
+      <div class="callout" data-step="1">The <b>RHP zero stays</b> at 4.78 kHz in both</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage mode</small><span class="eq">G<sub>vd</sub> = G<sub>0</sub> <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + s/(Qω<sub>0</sub>) + s²/ω<sub>0</sub>²</i></span></span></div><div class="fxc key" data-step="1"><small>Current mode, ideal current loop</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>L</sub></i></span> = <span class="fr"><i>R(1 − D)</i><i>2</i></span> · <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + sRC/2</i></span></span></div><div class="fxc" data-step="1"><small>Its pole</small><span class="eq">f<sub>p</sub> = <span class="fr"><i>1</i><i>πRC</i></span> = 39 Hz</span></div><div class="fxc" data-step="1"><small>Phase at 1 kHz</small><span class="eq">−100° instead of −191°</span></div></div></div>
+  <aside class="notes"><p>The UC3843 is a peak-current-mode controller. It compares the sensed inductor current with the output of the error amplifier. Both curves are scaled to 0 dB at DC.</p><ul><li>Click 0: with the duty cycle as input, the plant has a double pole and a resonance peak.</li><li>Click 1: with the current as input, the inductor is no longer a free state. One pole at 39 Hz remains, without a peak, and one zero in the compensator is enough.</li></ul><p>The RHP zero belongs to the power stage. It still limits the crossover frequency.</p><p>The model assumes an ideal current loop and is valid well below f<sub>s</sub>/2.</p></aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="3" data-title="Inside the UC3843">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b> · UC3843</div><h2>The clock turns the switch on, the current turns it off</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="blk" data-config='{"b":"uc"}'></div>
+    <div class="strip n4">
+      <div class="callout" data-step="1"><b>R<sub>T</sub>, C<sub>T</sub></b> set the switching frequency</div>
+      <div class="callout" data-step="2"><b>Error amplifier:</b> 2.5 V reference, Type II</div>
+      <div class="callout" data-step="3"><b>Comparator:</b> the 1 V clamp limits the current</div>
+      <div class="callout" data-step="4"><b>Latch and driver:</b> one pulse per period</div>
+    </div>
+  </div>
+  <div class="fx"><table class="states"><tr><th>Latch</th><th class="c">S</th><th class="c">R</th><th class="c">OUT</th><th>What happens</th></tr><tr><td class="st">Clock pulse</td><td class="c g1">1</td><td class="c g0">0</td><td class="c g1">1</td><td class="rel">the switch turns on, i<sub>L</sub> rises</td></tr><tr><td class="st">On-time</td><td class="c g0">0</td><td class="c g0">0</td><td class="c g1">1</td><td class="rel">v<sub>CS</sub> &lt; limit, the latch keeps its state</td></tr><tr><td class="st">Peak reached</td><td class="c g0">0</td><td class="c g1">1</td><td class="c g0">0</td><td class="rel">v<sub>CS</sub> = limit, the switch turns off</td></tr><tr><td class="st">Rest of the period</td><td class="c g0">0</td><td class="c g0">0</td><td class="c g0">0</td><td class="rel">the latch keeps OUT low until the next clock pulse</td></tr></table><div class="fxr"><div class="fxc" data-step="2"><small>Output voltage</small><span class="eq">V<sub>o</sub> = 2.5 V · (1 + <span class="fr"><i>R<sub>1</sub></i><i>R<sub>low</sub></i></span>)</span></div><div class="fxc" data-step="3"><small>Limit in this period</small><span class="eq">v<sub>limit</sub> = <span class="fr"><i>V<sub>COMP</sub> − 2V<sub>D</sub></i><i>3</i></span> ≤ 1 V</span></div><div class="fxc key" data-step="3"><small>Largest peak current</small><span class="eq">I<sub>pk,max</sub> = <span class="fr"><i>1 V</i><i>R<sub>cs</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Simplified from the block diagram in the Texas Instruments data sheet.</p><ul><li>Click 1: the oscillator sets the latch at the start of each period (blue point).</li><li>Click 2: the error amplifier compares the divided output voltage with 2.5 V. The compensation network is connected between COMP and V<sub>FB</sub>.</li><li>Click 3: the amplifier output, minus two diode drops and divided by three, is the current limit of this period. When the CS voltage reaches it, the latch is reset (red point). The clamp at 1 V is the overcurrent protection.</li><li>Click 4: the latch allows only one pulse per period, also when the CS signal is noisy.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="2" data-title="Oscillator">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b> · UC3843</div><h2>18 kΩ and 2 nF give 47.8 kHz</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="cosc" data-config='{"h":660}'></div>
+    <div class="strip n2">
+      <div class="callout">C<sub>T</sub> charges from V<sub>ref</sub> = 5 V through R<sub>T</sub>, then discharges quickly inside the IC</div>
+      <div class="callout" data-step="1">Twice R<sub>T</sub>: <b>half the frequency</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Frequency, R<sub>T</sub> &gt; 5 kΩ</small><span class="eq">f<sub>osc</sub> = <span class="fr"><i>1.72</i><i>R<sub>T</sub> C<sub>T</sub></i></span></span></div><div class="fxc"><small>Charging of C<sub>T</sub></small><span class="eq">C<sub>T</sub> <span class="fr"><i>dv</i><i>dt</i></span> = <span class="fr"><i>V<sub>ref</sub> − v</i><i>R<sub>T</sub></i></span></span></div><div class="fxc"><small>Period</small><span class="eq">T<sub>s</sub> = <span class="fr"><i>1</i><i>47.8 kHz</i></span> = 20.9 µs</span></div><div class="fxc"><small>Duty cycle, UC3843</small><span class="eq">d = t<sub>on</sub> f<sub>osc</sub></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: C<sub>T</sub> charges through R<sub>T</sub> and is discharged quickly inside the IC. The discharge gives the clock pulse. For 48 kHz and 2 nF the formula gives 17.9 kΩ. The standard value is 18 kΩ.</li><li>Click 1: with 36 kΩ the charging takes twice as long.</li></ul><p>On the UC3842 and UC3843 the output frequency equals f<sub>osc</sub>. The UC3844 and UC3845 divide it by two and limit the duty cycle to below 50 %, so they cannot be used where D reaches 0.5.</p><p>The discharge time is drawn as 5 % of the period.</p></aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="3.5" data-title="Current sensing">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b> · UC3843</div><h2>A small sense resistor and a pull-up: less loss, same 1 V peak</h2></div></div>
+  <div class="body" style="grid-template-columns: 620px 1fr; gap:30px">
+    <div class="stack" style="gap:14px">
+      <div data-sim="cx" data-config='{"c":"ucp","state":"sense","steps":{"2":"off"}}' style="flex:1; min-height:0"></div>
+      <div class="callout"><b>R<sub>f</sub>, C<sub>f</sub></b> remove the turn-on spike: f = 5f<sub>s</sub>, C<sub>f</sub> = 1/(2πR<sub>f</sub> · 5f<sub>s</sub>)</div>
+      <div class="callout" data-step="2">V<sub>off</sub> = V<sub>ref</sub> R<sub>f</sub>/(R<sub>f</sub> + R<sub>p</sub>), &nbsp;I<sub>lim</sub> = (1 V − V<sub>off</sub>)/R<sub>cs</sub></div>
+    </div>
+    <div data-sim="csense" data-config='{"side":340,"w":448,"h":640}'></div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "ucp", "head": "Interval", "rows": [{"st": "sense", "t": "S on", "eq": "v<sub>CS</sub> = R<sub>cs</sub> i<sub>L</sub> (R<sub>p</sub> not used)", "k": 0}, {"st": "off", "t": "S on, with R<sub>p</sub>", "eq": "v<sub>CS</sub> = V<sub>off</sub> + R<sub>cs</sub> i<sub>L</sub>", "k": 2}, {"st": "idle", "t": "S off, with R<sub>p</sub>", "eq": "v<sub>CS</sub> = V<sub>off</sub>"}]}'></div><div class="fxr"><div class="fxc key"><small>Voltage at the CS pin, R<sub>p</sub> ≫ R<sub>f</sub></small><span class="eq">v<sub>CS</sub> ≈ V<sub>off</sub> + R<sub>cs</sub> i<sub>L</sub></span></div><div class="fxc"><small>RMS current of the switch</small><span class="eq">I<sub>rms</sub> = √(D (I<sub>L</sub>² + Δi<sub>L</sub>²/12)) = 2.84 A</span></div><div class="fxc"><small>Loss</small><span class="eq">P = R<sub>cs</sub> I<sub>rms</sub>² = 0.81 W at 0.1 Ω</span></div></div></div>
+  <aside class="notes"><p>The IC ends the pulse at 1 V at the latest. At 2 A of load the inductor current peaks at 4.63 A.</p><ul><li>Click 0: R<sub>cs</sub> = 0.216 Ω gives a peak of 1 V, but 1.7 W of loss.</li><li>Click 1: 0.1 Ω more than halves the loss. The peak is only 0.46 V, so the current limit would be 10 A.</li><li>Click 2: the pull-up R<sub>p</sub> adds an offset of 0.54 V. The peak is at 1 V again.</li></ul><p>For R<sub>f</sub> = 1 kΩ, C<sub>f</sub> = 663 pF. R<sub>p</sub> also reduces the current signal by R<sub>p</sub>/(R<sub>f</sub> + R<sub>p</sub>), here 11 %, which raises the real limit a little.</p><p>In practice the limit is set above the highest normal peak, so that load steps and tolerances do not trip it.</p></aside>
+</section>
+
+<section class="slide p1" data-section="slope compensation" data-min="4" data-title="How much ramp">
+  <div class="sh"><div><div class="kicker"><b>Slope compensation</b></div><h2>How much ramp? At D = 0.5, 64 % of the current slope</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="cslope" data-config='{"h":650}'></div>
+    <div class="strip">
+      <div class="callout" style="padding:6px 18px">1. &nbsp;<span class="eq sm"><span class="m">M</span><sub>ideal</sub> = <span class="fr"><i>1/π + 0.5</i><i>1 − <span class="m">D</span></i></span></span></div>
+      <div class="callout" style="padding:6px 18px">2. &nbsp;<span class="eq sm"><span class="m">S</span><sub>n</sub> = <span class="fr"><i><span class="m">V</span><sub>in</sub></i><i><span class="m">L</span></i></span> <span class="m">R</span><sub>cs</sub></span></div>
+      <div class="callout" style="padding:6px 18px; display:grid; align-items:center"><span>3. &nbsp;<span class="eq sm"><span class="m">S</span><sub>e</sub> = (<span class="m">M</span><sub>ideal</sub> − 1) <span class="m">S</span><sub>n</sub></span></span></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Falling slope at the CS pin</small><span class="eq">S<sub>f</sub> = <span class="fr"><i>V<sub>o</sub> − V<sub>in</sub></i><i>L</i></span> R<sub>cs</sub></span></div><div class="fxc key"><small>Error after one period</small><span class="eq">Δ<sub>n+1</sub> = −<span class="fr"><i>S<sub>f</sub> − S<sub>e</sub></i><i>S<sub>n</sub> + S<sub>e</sub></i></span> Δ<sub>n</sub></span></div><div class="fxc"><small>Double pole at f<sub>s</sub>/2</small><span class="eq">Q = <span class="fr"><i>1</i><i>π(M(1 − D) − 0.5)</i></span></span></div><div class="fxc" data-step="3"><small>At 12 V</small><span class="eq">S<sub>e</sub> = 0.64 · 12 = 7.6 mV/µs</span></div></div></div>
+  <aside class="notes"><p>S<sub>n</sub>: rising slope of the sensed current. S<sub>e</sub>: slope of the ramp. M = 1 + S<sub>e</sub>/S<sub>n</sub>.</p><ul><li>Click 0: 12 V input, D = 0.5, no ramp. The error neither dies out nor grows: the exact limit.</li><li>Click 1: At 9 V, D = 0.625 and the error grows. This converter needs the ramp.</li><li>Click 2: the ideal ramp at 9 V, M = 2.18 and S<sub>e</sub> = 10.6 mV/µs.</li><li>Click 3: At 12 V, M = 1.64 and S<sub>e</sub> = 7.6 mV/µs.</li></ul><p>Sampling in the current loop gives a double pole at f<sub>s</sub>/2. M<sub>ideal</sub> is the value for Q = 1. It agrees with the rule of 0.5 to 1 times the falling slope.</p><p>The lowest input voltage needs the largest ramp.</p></aside>
+</section>
+
+<section class="slide p1" data-section="slope compensation" data-min="3" data-title="Two ways that disturb the clock">
+  <div class="sh"><div><div class="kicker"><b>Slope compensation</b></div><h2>The clock has a ramp, but loading it disturbs the frequency</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 1fr; gap:30px">
+    <div class="tcard cost" style="padding:14px 18px"><h3>From the RT/CT pin <span style="color:var(--bad); float:right">not used</span></h3><div data-sim="cx" data-config='{"c":"ucr","state":"load"}' style="flex:1; min-height:0"></div><p>R<sub>se</sub> takes current from R<sub>T</sub> and C<sub>T</sub>: the <b>frequency changes</b>.</p></div>
+    <div class="tcard cost" data-step="1" style="padding:14px 18px"><h3>Through an emitter follower <span style="color:var(--bad); float:right">not used</span></h3><div data-sim="cx" data-config='{"c":"uce","state":"load"}' style="flex:1; min-height:0"></div><p>Loads the pin with I<sub>C</sub>/100 only, but <b>noise</b> reaches the timing node.</p></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Timing node without a load</small><span class="eq">C<sub>T</sub> <span class="fr"><i>dv</i><i>dt</i></span> = <span class="fr"><i>V<sub>ref</sub> − v</i><i>R<sub>T</sub></i></span></span></div><div class="fxc key"><small>With R<sub>se</sub> connected</small><span class="eq">C<sub>T</sub> <span class="fr"><i>dv</i><i>dt</i></span> = <span class="fr"><i>V<sub>ref</sub> − v</i><i>R<sub>T</sub></i></span> − <span class="fr"><i>v − v<sub>CS</sub></i><i>R<sub>se</sub></i></span></span></div><div class="fxc" data-step="1"><small>With the follower</small><span class="eq">load current i<sub>B</sub> ≈ <span class="fr"><i>i<sub>C</sub></i><i>100</i></span></span></div></div></div>
+  <aside class="notes"><p>Blue: the current that makes the ramp at the CS pin.</p><ul><li>Click 0: the sawtooth of C<sub>T</sub> goes to the CS pin through R<sub>se</sub>. R<sub>se</sub> takes current from the timing capacitor, so the charging and the frequency change.</li><li>Click 1: An NPN emitter follower takes the current from V<sub>ref</sub>. Only the base current, about one hundredth, loads the timing pin. But noise of the collector and emitter current still reaches the base and disturbs the ramp and the oscillation.</li></ul><p>Both circuits work, and the emitter follower is common in practice. This design avoids them because the timing pin is sensitive.</p></aside>
+</section>
+
+<section class="slide p1" data-section="slope compensation" data-min="3.5" data-title="Ramp from the gate drive">
+  <div class="sh"><div><div class="kicker"><b>Slope compensation</b></div><h2>The solution used: make the ramp from the gate-drive signal</h2></div></div>
+  <div class="body" style="grid-template-columns: 860px 1fr; gap:34px">
+    <div data-sim="cx" data-config='{"c":"ucg","state":"charge","steps":{"1":"inject","2":"reset"}}'></div>
+    <div class="stack" style="gap:18px; justify-content:center">
+      <span class="eq sm"><span class="m">V</span><sub>p</sub> = <span class="m">V</span><sub>1</sub>(1 − e<sup>−t<sub>on</sub>/τ</sup>), &nbsp; <span class="m">τ</span> = <span class="m">R</span><sub>r</sub><span class="m">C</span><sub>r</sub></span>
+      <div class="callout"><b>On-time:</b> R<sub>r</sub> charges C<sub>r</sub> from OUT. S<sub>ramp</sub> = V<sub>p</sub>/t<sub>on</sub></div>
+      <div class="callout" data-step="1"><b>R<sub>se</sub> and R<sub>f</sub></b> divide the ramp and add it to the current signal</div>
+      <span class="eq box" data-step="1" style="align-self:flex-start"><span class="m">R</span><sub>se</sub> = <span class="m">R</span><sub>f</sub> (<span class="fr"><i><span class="m">S</span><sub>ramp</sub></i><i><span class="m">S</span><sub>e</sub></i></span> − 1)</span>
+      <div class="callout" data-step="2"><b>Off-time:</b> OUT is low, the diode empties C<sub>r</sub> at once</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "ucg", "head": "Interval", "rows": [{"st": "charge", "t": "On-time: ramp rises", "eq": "C<sub>r</sub> dv/dt = (V<sub>1</sub> − v)/R<sub>r</sub>", "k": 0}, {"st": "inject", "t": "On-time: ramp is added", "eq": "i = (v<sub>ramp</sub> − v<sub>CS</sub>)/R<sub>se</sub>", "k": 1}, {"st": "reset", "t": "Off-time: reset", "eq": "v<sub>ramp</sub> → 0 through D<sub>r</sub>", "k": 2}]}'></div><div class="fxr"><div class="fxc key"><small>Superposition at the CS pin</small><span class="eq">v<sub>CS</sub> = <span class="fr"><i>R<sub>se</sub> · R<sub>cs</sub> i<sub>L</sub> + R<sub>f</sub> · v<sub>ramp</sub></i><i>R<sub>se</sub> + R<sub>f</sub></i></span></span></div><div class="fxc" data-step="1"><small>Condition for the ramp part</small><span class="eq">S<sub>ramp</sub> <span class="fr"><i>R<sub>f</sub></i><i>R<sub>se</sub> + R<sub>f</sub></i></span> = S<sub>e</sub></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: OUT is at about V<sub>1</sub> = 12 V during the on-time and charges C<sub>r</sub> through R<sub>r</sub>. R<sub>g</sub> is the normal gate resistor.</li><li>Click 1: the ramp reaches the CS pin through R<sub>se</sub> and adds to the current signal.</li><li>Click 2: the diode points from C<sub>r</sub> to OUT and resets the ramp before the next period.</li></ul><p>The oscillator is not touched, so the frequency stays as set.</p><p>The divider also reduces the current signal by R<sub>se</sub>/(R<sub>se</sub> + R<sub>f</sub>). The formula for R<sub>se</sub> ignores this and gives slightly more ramp, which is on the safe side. In the source slides R<sub>r</sub> and C<sub>r</sub> are called R<sub>1</sub> and C<sub>1</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="slope compensation" data-min="2.5" data-title="Try it: ramp values">
+  <div class="sh"><div><div class="kicker"><b>Slope compensation</b></div><h2>Make τ several times the on-time, or the ramp bends</h2></div></div>
+  <div class="body"><div data-sim="cramp" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>On-time</small><span class="eq">t<sub>on</sub> = <span class="fr"><i>D</i><i>f<sub>s</sub></i></span> = 10.4 µs</span></div><div class="fxc key"><small>Straight ramp</small><span class="eq">τ = R<sub>r</sub> C<sub>r</sub> ≥ 4 t<sub>on</sub></span></div><div class="fxc"><small>Peak</small><span class="eq">V<sub>p</sub> = V<sub>1</sub> (1 − e<sup>−t<sub>on</sub>/τ</sup>) = 2.4 V</span></div><div class="fxc"><small>Series resistor</small><span class="eq">R<sub>se</sub> = 1 kΩ · (<span class="fr"><i>229</i><i>7.6</i></span> − 1) = 29 kΩ</span></div></div></div>
+  <aside class="notes"><p>An example with V<sub>1</sub> = 12 V, R<sub>f</sub> = 1 kΩ, R<sub>cs</sub> = 0.1 Ω and D = 0.5.</p><ul><li>Click 0: 10 kΩ and 4.7 nF give τ = 47 µs. The ramp reaches 2.4 V, its mean slope is 0.23 V/µs, and it is close to the dashed straight line.</li><li>Click 1: with 2 kΩ, τ is shorter than the on-time. The ramp is steep at the start and flat at the end, where the slope is needed.</li></ul><p>Third trace: the CS voltage, the sensed current plus the ramp. The filter C<sub>f</sub> and the load of R<sub>se</sub> on C<sub>r</sub> are neglected.</p></aside>
+</section>
+
+<section class="slide p1" data-section="summary" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Plant first</h3><p>f<sub>0</sub>, Q and the RHP zero decide the crossover: 305 Hz &lt; 1 kHz &lt; 4.78 kHz.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Choose the type</h3><p>Voltage-mode boost: Type III. Current mode: Type II.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Recalculate</h3><p>Rounded parts, ESR and digital delay all move the phase margin.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Add the ramp</h3><p>S<sub>e</sub> = (M<sub>ideal</sub> − 1)S<sub>n</sub>, taken from the gate drive, not from the clock.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p><b>Question:</b> why can a pole at 4.7 kHz not cancel the right-half-plane zero at 4.78 kHz?</p><p><b>Answer:</b> it cancels the rise of the gain, but both of them lower the phase.</p><p><b>Exercise:</b> repeat the design for 9 V input. D becomes 0.625, the RHP zero falls to 2.7 kHz, and the crossover has to follow.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

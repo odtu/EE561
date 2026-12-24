@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High Voltage Waveform Generation, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.p1 .strip .callout .eq { font-size: 28px; padding: 0; }</style>
+</head>
+<body data-topic="High Voltage Waveform Generation" data-author="after Esma Duman" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="The HV amplifier">
+  <div class="sh"><div><div class="kicker"><b>HV waveforms in eight slides</b></div><h2>An HV amplifier: rails, an output stage, a divider in the loop</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvbd" data-config='{"d":"anatomy","hl":[["div"]]}'></div>
+    <div class="strip">
+      <div class="callout"><b>Why:</b> converter-like stress, 0.1 Hz cable tests</div>
+      <div class="callout"><b>Linear</b> stage: clean, hot. <b>Switched</b>: recovers energy, ripple</div>
+      <div class="callout">Capacitive load: <b>four quadrants</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Reactive power of a cable</small><span class="eq">Q = ωC V<sub>rms</sub>²</span></div><div class="fxc" style="flex:1.3"><small>0.6 µF, 30 kV rms</small><span class="eq">170 kVA at 50 Hz, 340 VA at 0.1 Hz</span></div><div class="fxc key"><small>Output</small><span class="eq">v<sub>out</sub> ≈ <span class="fr"><i>v*</i><i>H</i></span></span></div><div class="fxc"><small>Loop gain</small><span class="eq">T = C P H</span></div></div></div>
+  <aside class="notes">
+    <p>The rails are a DC link at kilovolts. The waveform is set at low voltage, in v*(t), and the output stage follows it with a gain of about 1000.</p>
+    <p>Four parts set four limits: rails the amplitude, current the slew rate, loop the speed, divider the accuracy.</p>
+    <p>A linear stage burns the energy that the load returns. A switched stage sends it back to the rail.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="The rails">
+  <div class="sh"><div><h2>Rails: ripple and drop go with I/(fC), so raise f</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvcwlab" data-config='{"h":720}'></div>
+    <div class="strip">
+      <div class="callout"><span class="eq"><span class="m">δV</span><sub>pp</sub> = (<span class="m">I</span>/<span class="m">fC</span>) · <span class="m">n</span>(<span class="m">n</span> + 1)/2</span></div>
+      <div class="callout"><span class="eq"><span class="m">ΔV</span> ≈ (<span class="m">I</span>/<span class="m">fC</span>) · 2<span class="m">n</span>³/3</span></div>
+      <div class="callout"><span class="eq"><span class="m">n</span><sub>opt</sub> ≈ √<span class="rt"><span class="m">V</span><sub>pk</sub> <span class="m">f C</span> / <span class="m">I</span></span></span></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>No load, V<sub>pk</sub> = 2 kV, n = 3</small><span class="eq">2n V<sub>pk</sub> = 12 kV</span></div><div class="fxc" style="flex:1.4"><small>Full drop, used in the plot</small><span class="eq">ΔV = <span class="fr"><i>I</i><i>fC</i></span> (<span class="fr"><i>2n³</i><i>3</i></span> + <span class="fr"><i>n²</i><i>2</i></span> − <span class="fr"><i>n</i><i>6</i></span>)</span></div><div class="fxc key" style="flex:1.2"><small>10 mA, 50 kHz, 10 nF</small><span class="eq"><span class="fr"><i>I</i><i>fC</i></span> = 20 V → 120 V, 440 V</span></div></div></div>
+  <aside class="notes">
+    <p>Cockcroft–Walton multiplier: each stage adds up to 2V<sub>pk</sub>. The load takes a charge I/f per cycle, so ripple and drop scale with I/(fC). Lower stages carry the charge of all upper ones, hence n² and n³.</p>
+    <ul><li>Click 2: At 50 Hz the multiplier cannot deliver 10 mA.</li><li>Click 3: Too many stages reduce the output.</li></ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Capacitive load">
+  <div class="sh"><div><h2>Into a capacitor, the peak current sets the limits</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvcap" data-config='{"h":720}'></div>
+    <div class="strip">
+      <div class="callout"><span class="eq">d<span class="m">v</span>/d<span class="m">t</span> = <span class="m">I</span><sub>pk</sub> / <span class="m">C</span></span></div>
+      <div class="callout"><span class="eq"><span class="m">f</span><sub>max</sub> = <span class="m">I</span><sub>pk</sub> / (2π<span class="m">C V</span><sub>pk</sub>)</span></div>
+      <div class="callout"><span class="eq"><span class="m">P</span> ≈ 2<span class="m">V</span><sub>rail</sub><span class="m">I</span><sub>pk</sub> / π</span>, all heat</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>10/10B-HS into 1 nF</small><span class="eq">40 V/µs, 637 Hz, 255 W</span></div><div class="fxc key"><small>Heat at any frequency</small><span class="eq">P = 4 f C V<sub>rail</sub> V<sub>pk</sub></span></div><div class="fxc"><small>Power swing</small><span class="eq">p = ½ V<sub>pk</sub> I<sub>pk</sub> sin 2ωt</span></div><div class="fxc"><small>Energy returned</small><span class="eq">½ C V<sub>pk</sub>² = 50 mJ</span></div></div></div>
+  <aside class="notes">
+    <p>Red: the largest sine the output current allows. Dashed: the catalogue bandwidth. The catalogue slew rate and bandwidth hold only for a light load.</p>
+    <p>A capacitor takes no real power, so a linear stage turns all rail power into heat.</p>
+    <p>40 mA is a 1 ms peak rating; 10 mA is continuous.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Output follows 1/H">
+  <div class="sh"><div><h2>In closed loop, the output follows 1/H</h2></div></div>
+  <div class="body" style="grid-template-rows: 330px 1fr; gap:26px">
+    <div data-sim="hvbd" data-config='{"d":"loop","hl":[["h"]]}' style="height:330px"></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:44px; align-items:center">
+      <div class="eqs" style="align-items:center; gap:18px"><span class="eq box"><span class="m">v</span><sub>out</sub> = <span class="fr"><i><span class="m">CP</span></i><i>1 + <span class="m">CPH</span></i></span> <span class="m">v</span>* &nbsp;→&nbsp; <span class="fr"><i><span class="m">v</span>*</i><i><span class="m">H</span>(<span class="m">s</span>)</i></span></span></div>
+      <div class="stack" style="gap:18px"><div class="callout">The loop corrects the <b>reading</b>, not the voltage</div><div class="callout">Zeros of H become <b>poles</b> of the output</div></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Loop gain</small><span class="eq">T = C P H</span></div><div class="fxc key"><small>Written with T</small><span class="eq"><span class="fr"><i>v<sub>out</sub></i><i>v*</i></span> = <span class="fr"><i>1</i><i>H</i></span> · <span class="fr"><i>T</i><i>1 + T</i></span></span></div><div class="fxc"><small>H reads 5 % high</small><span class="eq">v<sub>out</sub>: −4.8 %</span></div></div></div>
+  <aside class="notes">
+    <p>Valid below crossover, where |T| ≫ 1. The loop needs DC, so the divider is resistive or RC. A resistive divider is an RC divider whose capacitors are only strays.</p>
+    <p>A divider that reads edges too high makes the real output too low.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="The divider">
+  <div class="sh"><div><h2>Match both arms: R<sub>HV</sub>C<sub>HV</sub> = R<sub>LV</sub>C<sub>LV</sub></h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvdiv" data-config='{"h":720}'></div>
+    <div class="strip">
+      <div class="callout">DC: <b>resistor</b> ratio</div>
+      <div class="callout">Edges: <b>capacitor</b> ratio</div>
+      <div class="callout"><span class="eq"><span class="m">H</span> = <span class="m">K</span> (1 + <span class="m">sτ</span><sub>z</sub>) / (1 + <span class="m">sτ</span><sub>p</sub>)</span></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Zero, HV arm</small><span class="eq">τ<sub>z</sub> = R<sub>HV</sub> C<sub>HV</sub></span></div><div class="fxc" style="flex:1.5"><small>Pole, both arms</small><span class="eq">τ<sub>p</sub> = (R<sub>HV</sub> ∥ R<sub>LV</sub>)(C<sub>HV</sub> + C<sub>LV</sub>)</span></div><div class="fxc key" style="flex:1.4"><small>Step response</small><span class="eq"><span class="fr"><i>y</i><i>y<sub>∞</sub></i></span> = 1 + (<span class="fr"><i>τ<sub>z</sub></i><i>τ<sub>p</sub></i></span> − 1) e<sup>−t/τ<sub>p</sub></sup></span></div></div></div>
+  <aside class="notes">
+    <p>A generic 1000 : 1 divider. The yellow bar is the reading error.</p>
+    <ul><li><b>τ<sub>z</sub> &gt; τ<sub>p</sub>:</b> spike, a lead network.</li><li>Click 1: Matched, flat at every frequency.</li><li>Click 2: τ<sub>z</sub> &lt; τ<sub>p</sub>. The response dips, a lag network.</li></ul>
+    <p>A DC calibration shows no difference. A step does.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Loop gain">
+  <div class="sh"><div><h2>A leading divider: higher crossover, less phase margin</h2></div></div>
+  <div class="body"><div data-sim="hvloop" data-config='{"h":800}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1.4"><small>Loop gain: tuned at ω<sub>0</sub>, poles at 15.9 and 200 kHz</small><span class="eq">T = <span class="fr"><i>ω<sub>0</sub></i><i>s</i></span> · <span class="fr"><i>1</i><i>(1 + s/ω<sub>1</sub>)(1 + s/ω<sub>2</sub>)</i></span> · <span class="fr"><i>H(s)</i><i>H(0)</i></span></span></div><div class="fxc"><small>Ideal divider, 4.8 kHz</small><span class="eq">PM = 90° − 16.7° − 1.4° = 72°</span></div><div class="fxc" style="flex:0.8"><small>Rise at high frequency</small><span class="eq">20 log 5.7 = 15 dB</span></div></div></div>
+  <aside class="notes">
+    <p>Illustrative amplifier. The lab divider has 5.7 times its DC gain at high frequency.</p>
+    <ul><li>Click 1: Crossover 21.8 kHz, margin 24°.</li><li>Click 2: Tuned for 8 kHz, only 14°.</li><li>Click 3: With 4.23 nF the model predicts 64°.</li></ul>
+    <p>The red curve is a reconstruction: the pole weights were recovered from the author's published model curve.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Monitor and real output">
+  <div class="sh"><div><h2>The monitor looks right, the real output does not</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="hvcl" data-config='{"h":720}'></div>
+    <div class="callout">Spiking divider: the output <b>sags and creeps</b>. Dipping divider: it <b>overshoots</b></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Monitor</small><span class="eq">H v<sub>out</sub> = <span class="fr"><i>T</i><i>1 + T</i></span> v* ≈ v*</span></div><div class="fxc key" style="flex:1.4"><small>Real output, one-pole view</small><span class="eq"><span class="fr"><i>v<sub>out</sub></i><i>v<sub>∞</sub></i></span> ≈ 1 − (1 − <span class="fr"><i>τ<sub>p</sub></i><i>τ<sub>z</sub></i></span>) e<sup>−t/τ<sub>z</sub></sup></span></div><div class="fxc"><small>Lab divider</small><span class="eq">τ<sub>z</sub> = 573 µs, &nbsp;τ<sub>p</sub> = 75 µs</span></div></div></div>
+  <aside class="notes">
+    <p>A simulation with divider models, not a measurement.</p>
+    <ul><li>Click 1: The monitor settles, but the load gets 60 % after 0.5 ms.</li><li>Click 2: 6.5 nF. The load overshoots by 29 %.</li><li>Click 3: One added capacitor does not fix the lab divider completely, most likely because its HV column is a distributed ladder. This case is a prediction.</li></ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 560px; gap:50px; align-items:center">
+    <ol style="gap:18px">
+      <li><b>Load:</b> I<sub>pk</sub> ≥ C·dv/dt and ≥ 2πfC·V<sub>pk</sub>, with four quadrants</li>
+      <li><b>Heat:</b> 4fC·V<sub>rail</sub>V<sub>pk</sub> in a linear stage; if too high, switch</li>
+      <li><b>Rails:</b> pick f and n for the ripple and the drop</li>
+      <li><b>Divider:</b> C<sub>LV</sub> = R<sub>HV</sub>C<sub>HV</sub>/R<sub>LV</sub>, cable and input included</li>
+      <li><b>Start slightly over-compensated</b>, trim with a step</li>
+      <li><b>Loop:</b> check the margin with the identified H(s), up to a decade above crossover</li>
+      <li><b>Verify</b> at the load with an independent divider</li>
+    </ol>
+    <table class="tb md">
+      <tr><th>Divider step</th><th>spike</th><th>dip</th></tr>
+      <tr><td><b>C<sub>LV</sub></b></td><td>too small</td><td>too large</td></tr>
+      <tr><td><b>Real output</b></td><td class="r">sags, creeps</td><td class="r">overshoots</td></tr>
+      <tr><td><b>Crossover</b></td><td class="r">up</td><td>down</td></tr>
+      <tr><td><b>Margin</b></td><td class="r">drops</td><td>about as designed</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1.3"><small>Lab divider</small><span class="eq">C<sub>LV</sub> = <span class="fr"><i>140 MΩ · 4.1 pF</i><i>118 kΩ</i></span> ≈ 4.9 nF</span></div><div class="fxc"><small>Current</small><span class="eq">I<sub>pk</sub> = 2πf C V<sub>pk</sub></span></div><div class="fxc"><small>1 kHz, 10 kV, 1 nF</small><span class="eq">I<sub>pk</sub> = 63 mA, &nbsp;P = 400 W</span></div></div></div>
+  <aside class="notes">
+    <p>Lab divider example: 4.9 nF are needed in total and 0.64 nF are present, so about 4.2 nF are added. The measured peak falls from 7 times the final value to 1.11 times.</p>
+    <p>The rest needs a fix on the HV side: a shield ring or a larger built-in capacitance.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

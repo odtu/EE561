@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic Design, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Magnetic Design" data-author="after Elif Çağla Kılınç" data-kind="short" data-alt="https://elifcaglakilinc.github.io/EE561_magneticdesign_presentation/">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="Two limits">
+  <div class="sh"><div><div class="kicker"><b>Magnetic design in nine slides</b></div><h2>Saturation limits the inductor, loss limits the transformer</h2></div></div>
+  <div class="body"><div data-sim="mgbh" data-config='{"h":740}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Saturation</small><span class="eq">B<sub>dc</sub> + ΔB ≤ B<sub>max</sub></span></div><div class="fxc key"><small>Core loss per volume</small><span class="eq">P<sub>v</sub> = K<sub>fe</sub> ΔB<sup>β</sup></span></div><div class="fxc" style="flex-grow:1.3"><small>ΔB = 0.12 T, 200 kHz</small><span class="eq">24.7 · 0.12<sup>2.6</sup> = 0.10 W/cm³</span></div></div></div>
+  <aside class="notes"><p>ΔB is the peak of the AC part, half the peak-to-peak swing. The point runs around the loop once per period.</p><ul><li>Inductor: large B<sub>dc</sub>, small ripple. Fix B<sub>max</sub>, use <b>K<sub>g</sub></b></li><li>Click 1: transformer, B swings both ways. Choose ΔB for least loss, use <b>K<sub>gfe</sub></b></li><li>Click 2: both limits are broken</li></ul><p>100 mW/cm³ is a common first value. The real limit is the temperature rise.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Air gap">
+  <div class="sh"><div><h2>The gap stores the energy and moves saturation away</h2></div></div>
+  <div class="body"><div data-sim="mggap" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Inductance</small><span class="eq">L = <span class="fr"><i>µ<sub>0</sub>A<sub>c</sub>n²</i><i>ℓ<sub>g</sub> + ℓ<sub>m</sub>/µ<sub>r</sub></i></span></span></div><div class="fxc"><small>Flux density</small><span class="eq">B = <span class="fr"><i>L I</i><i>n A<sub>c</sub></i></span></span></div><div class="fxc" style="flex-grow:1.5"><small>Stored energy</small><span class="eq">½LI² = <span class="fr"><i>B²</i><i>2µ<sub>0</sub></i></span> A<sub>c</sub>(ℓ<sub>g</sub> + ℓ<sub>m</sub>/µ<sub>r</sub>)</span></div><div class="fxc" style="flex-grow:1.2"><small>0.44 mm</small><span class="eq">1.02 mH, &nbsp;2.2 A, &nbsp;2.5 mJ</span></div></div></div>
+  <aside class="notes"><p>The current rises to I and falls back; B and the flux follow.</p><ul><li>No gap: saturated at 0.14 A</li><li>Click 1: 0.44 mm gap, 94 % of the energy is in the gap</li><li>Click 2: more gap, less L, more current</li></ul><p>L falls as 1/ℓ<sub>g</sub> and I<sub>sat</sub> rises with ℓ<sub>g</sub>, so ½LI² grows. The gap sets L, not the ferrite.</p><p>A transformer should store little energy: no gap.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Inductor: Kg">
+  <div class="sh"><div><h2>Inductor: K<sub>g</sub> picks the core in one step</h2></div></div>
+  <div class="body"><div data-sim="mgkg" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Core</small><span class="eq"><span class="fr"><i>A<sub>c</sub>²W<sub>A</sub></i><i>MLT</i></span> ≥ <span class="fr"><i>ρL²I<sub>max</sub>²</i><i>B<sub>max</sub>²R K<sub>u</sub></i></span></span></div><div class="fxc"><small>Turns</small><span class="eq">n = <span class="fr"><i>L I<sub>max</sub></i><i>B<sub>max</sub>A<sub>c</sub></i></span></span></div><div class="fxc"><small>Gap</small><span class="eq">ℓ<sub>g</sub> = <span class="fr"><i>µ<sub>0</sub>A<sub>c</sub>n²</i><i>L</i></span></span></div><div class="fxc"><small>Wire area</small><span class="eq">A<sub>w</sub> = <span class="fr"><i>K<sub>u</sub>W<sub>A</sub></i><i>n</i></span></span></div><div class="fxc" style="flex-grow:1.4"><small>5 A, EE40</small><span class="eq"><span class="fr"><i>200 µH · 5.5 A</i><i>0.25 T · 1.27 cm²</i></span> → 35</span></div></div></div>
+  <aside class="notes"><p>Left of ≥: core geometry, from the catalogue. Right: circuit data. R = P<sub>cu</sub>/I<sub>rms</sub>².</p><ul><li>Click 1: twice the current needs 16 times the K<sub>g</sub></li><li>Click 2: B<sub>max</sub> = 0.35 T saves one core size</li></ul><p>K<sub>u</sub> = 0.5, copper at 25 °C. Turns are rounded up, so the copper loss can end slightly above the budget.</p><p>Core loss is ignored: check it afterwards.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Optimum flux swing">
+  <div class="sh"><div><h2>Transformer: at the best ΔB, P<sub>cu</sub> = (β/2) P<sub>fe</sub></h2></div></div>
+  <div class="body"><div data-sim="mgopt" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Flux swing</small><span class="eq">ΔB = <span class="fr"><i>λ<sub>1</sub></i><i>2n<sub>1</sub>A<sub>c</sub></i></span></span></div><div class="fxc"><small>Core loss</small><span class="eq">P<sub>fe</sub> = K<sub>fe</sub>ΔB<sup>β</sup>A<sub>c</sub>ℓ<sub>m</sub></span></div><div class="fxc"><small>Copper loss</small><span class="eq">P<sub>cu</sub> = <span class="fr"><i>ρλ<sub>1</sub>²I<sub>tot</sub>²MLT</i><i>4K<sub>u</sub>W<sub>A</sub>A<sub>c</sub>²ΔB²</i></span></span></div><div class="fxc" style="flex-grow:1.2"><small>n<sub>1</sub> = 5</small><span class="eq"><span class="fr"><i>62.5 µVs</i><i>2 · 5 · 0.635 cm²</i></span> = 0.098 T</span></div></div></div>
+  <aside class="notes"><ul><li>3 turns: B is large, core loss dominates</li><li>Click 1: 12 turns, copper loss dominates</li><li>Click 2: 5 turns, close to the optimum</li></ul><p>d(P<sub>fe</sub> + P<sub>cu</sub>)/dΔB = 0 gives the ratio β/2. The minimum is flat, so whole turns cost only 5 % here.</p><p>Isolated Ćuk transformer, 25 V to 5 V, 20 A (Erickson, Sec. 12.3.1). The optimum is 5.7 turns; the 5 : 1 ratio asks for 5.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Transformer: Kgfe">
+  <div class="sh"><div><h2>Transformer: K<sub>gfe</sub> picks the core for a loss budget</h2></div></div>
+  <div class="body"><div data-sim="mgkgfe" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Core</small><span class="eq">K<sub>gfe</sub> ≥ <span class="fr"><i>ρλ<sub>1</sub>²I<sub>tot</sub>²K<sub>fe</sub><sup>2/β</sup></i><i>4K<sub>u</sub>P<sub>tot</sub><sup>(β+2)/β</sup></i></span></span></div><div class="fxc"><small>Geometry</small><span class="eq">K<sub>gfe</sub> = <span class="fr"><i>W<sub>A</sub>A<sub>c</sub><sup>2(β−1)/β</sup></i><i>MLT ℓ<sub>m</sub><sup>2/β</sup></i></span> u(β)</span></div><div class="fxc"><small>Best ΔB</small><span class="eq">ΔB<sup>β+2</sup> = <span class="fr"><i>ρλ<sub>1</sub>²I<sub>tot</sub>²MLT</i><i>2K<sub>u</sub>W<sub>A</sub>A<sub>c</sub>³ℓ<sub>m</sub>βK<sub>fe</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>u(β) ≈ 0.30 for ferrite. K<sub>u</sub> = 0.5.</p><ul><li>62.5 V·µs, 0.25 W: K<sub>gfe</sub> ≥ 0.0030, core 2213</li><li>Click 1: twice the volt-seconds needs 4 times the K<sub>gfe</sub></li><li>Click 2: twice the loss budget cuts it by 3.4</li></ul><p>Higher f<sub>s</sub>: λ<sub>1</sub> falls but K<sub>fe</sub> rises, so a <b>best frequency</b> exists. In Erickson’s 100 W example it is 250 to 400 kHz.</p><p>Check B<sub>dc</sub> + ΔB &lt; B<sub>sat</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="PWM core loss">
+  <div class="sh"><div><h2>A narrow pulse costs more core loss at the same ΔB</h2></div></div>
+  <div class="body"><div data-sim="mgigse" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage sets the slope</small><span class="eq"><span class="fr"><i>dB</i><i>dt</i></span> = <span class="fr"><i>v</i><i>n A<sub>c</sub></i></span></span></div><div class="fxc key" style="flex-grow:1.6"><small>iGSE</small><span class="eq">P<sub>v</sub> = <span class="fr"><i>1</i><i>T</i></span> ∫ k<sub>i</sub> |dB/dt|<sup>α</sup> ΔB<sub>pp</sub><sup>β−α</sup> dt</span></div><div class="fxc"><small>Relative to D = 0.5</small><span class="eq"><span class="fr"><i>D<sup>1−α</sup> + (1−D)<sup>1−α</sup></i><i>2<sup>α</sup></i></span></span></div><div class="fxc"><small>α = 1.5, D = 0.2</small><span class="eq">1.19 times</span></div></div></div>
+  <aside class="notes"><p>Same ΔB, same f<sub>s</sub>, but a short pulse needs a steep dB/dt. The steep edge acts like a higher frequency.</p><ul><li>Click 1: D = 0.2, 19 % more loss</li><li>Click 2: D = 0.08, 62 % more loss</li></ul><p>Never add the core loss of Fourier components: core loss is <b>not linear</b>.</p><p>Not included: relaxation in zero-voltage intervals and DC bias. Measure when they matter.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Skin and proximity effect">
+  <div class="sh"><div><h2>Many layers: thicker copper can give more loss</h2></div></div>
+  <div class="body"><div data-sim="mgdowell" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Skin depth</small><span class="eq">δ = √(ρ/πfµ<sub>0</sub>)</span></div><div class="fxc key" style="flex-grow:3"><small>Dowell, m layers, Δ = h/δ</small><span class="eq"><span class="fr"><i>R<sub>ac</sub></i><i>R<sub>dc</sub></i></span> = Δ [<span class="fr"><i>sinh 2Δ + sin 2Δ</i><i>cosh 2Δ − cos 2Δ</i></span> + <span class="fr"><i>2(m² − 1)</i><i>3</i></span> · <span class="fr"><i>sinh Δ − sin Δ</i><i>cosh Δ + cos Δ</i></span>]</span></div><div class="fxc" style="flex-grow:1.1"><small>100 kHz, 0.2 mm, m = 4</small><span class="eq">R<sub>ac</sub> = 2.4 R<sub>dc</sub></span></div></div></div>
+  <aside class="notes"><p>The first term is skin effect, the second is proximity effect: it grows with <b>m²</b>. δ = 0.21 mm at 100 kHz. The green dot is the best thickness.</p><ul><li>Click 1: twice the copper, more than three times the loss</li><li>Click 2: interleaving halves m: 3.5 times less AC loss here</li></ul><p>Other fixes: litz wire, thin foil.</p><p>Valid for a sine current. Copper loss is linear: add the harmonics.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Gap fringing">
+  <div class="sh"><div><h2>Split the gap: less fringing, fewer hot turns</h2></div></div>
+  <div class="body"><div data-sim="mgfr" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex-grow:1.3"><small>Fringing factor per section, ℓ = ℓ<sub>g</sub>/k</small><span class="eq">F = 1 + <span class="fr"><i>ℓ</i><i>√A<sub>c</sub></i></span> ln <span class="fr"><i>2G</i><i>ℓ</i></span></span></div><div class="fxc"><small>Inductance</small><span class="eq">L = F · µ<sub>0</sub>A<sub>c</sub>n²/ℓ<sub>g</sub></span></div><div class="fxc"><small>One 2 mm gap</small><span class="eq">1 + <span class="fr"><i>2</i><i>15</i></span> ln 30 = 1.45</span></div><div class="fxc"><small>Four 0.5 mm gaps</small><span class="eq">1.16</span></div></div></div>
+  <aside class="notes"><p>Flux bulges out of the gap. It raises L by F and heats the turns nearby (red, sketch).</p><p>The strong field reaches about one gap length.</p><ul><li>Click 1: four gaps, the field stays close to the leg</li></ul><p>Keep turns away from the gap, and <b>no foil</b> next to it. Cores with a distributed gap are catalogue parts.</p><p>McLyman’s estimate: check a critical design with a 2D field solver.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; gap:26px; align-content:center">
+    <table class="tb gc">
+      <tr><th></th><th>Inductor: K<sub>g</sub></th><th>Transformer: K<sub>gfe</sub></th></tr>
+      <tr><td><b>1. Specify</b></td><td>L, I<sub>max</sub>, I<sub>rms</sub>, B<sub>max</sub>, P<sub>cu</sub></td><td>λ<sub>1</sub>, I<sub>tot</sub>, P<sub>tot</sub>, K<sub>fe</sub>, β</td></tr>
+      <tr><td><b>2. Core</b></td><td>smallest with enough K<sub>g</sub></td><td>smallest with enough K<sub>gfe</sub></td></tr>
+      <tr><td><b>3. Turns</b></td><td>LI<sub>max</sub>/(B<sub>max</sub>A<sub>c</sub>), round up</td><td>λ<sub>1</sub>/(2ΔB A<sub>c</sub>), then whole numbers</td></tr>
+      <tr><td><b>4. Gap</b></td><td>µ<sub>0</sub>A<sub>c</sub>n²/L, split if large</td><td>none (small for LLC)</td></tr>
+      <tr><td><b>5. Wire</b></td><td>K<sub>u</sub>W<sub>A</sub>/n</td><td>share the window by V·I</td></tr>
+      <tr><td><b>6. Check</b></td><td>core loss of the ripple</td><td>B<sub>dc</sub> + ΔB &lt; B<sub>sat</sub></td></tr>
+    </table>
+    <div class="callout">Then for both: AC resistance, fringing, temperature rise. <b>Iterate.</b></div>
+  </div>
+  <aside class="notes"><p>Change the method when the check fails:</p><ul><li>large ripple loss in an inductor: use K<sub>gfe</sub></li><li>best ΔB near B<sub>sat</sub>: use K<sub>g</sub></li></ul><p>Low-voltage windings reach one turn. The design then leaves the loss optimum and may need the next core size.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

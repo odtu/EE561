@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual Active Bridge, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Dual Active Bridge" data-author="after İlker Şahin" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="The converter">
+  <div class="sh"><div><div class="kicker"><b>DAB in seven slides</b></div><h2>Two bridges, one inductor, one angle</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 440px; gap:34px; align-items:center">
+    <div data-sim="circ" data-config='{"c":"dab","state":"II"}' style="height:100%"></div>
+    <div class="stack" style="gap:26px">
+      <p>Each bridge: a <b>50 % square wave</b></p>
+      <p>The <b>phase shift φ</b> between them moves power through L</p>
+      <p>φ &lt; 0: power <b>reverses</b></p>
+      <span class="eq box"><span class="m">P</span> = <span class="fr"><i><span class="m">nV</span><sub>1</sub><span class="m">V</span><sub>2</sub></i><i>2π²<span class="m">f</span><sub>s</sub><span class="m">L</span></i></span> <span class="m">φ</span>(π − <span class="m">φ</span>)</span>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Limit</small><span class="eq">P<sub>max</sub> = nV<sub>1</sub>V<sub>2</sub>/(8f<sub>s</sub>L)</span></div><div class="fxc"><small>Ratio</small><span class="eq">d = nV<sub>2</sub>/V<sub>1</sub></span></div><div class="fxc"><small>Sine approximation</small><span class="eq">P = <span class="fr"><i>V<sub>rms1</sub>V<sub>rms2</sub></i><i>2πf<sub>s</sub>L</i></span> sin φ</span></div></div></div>
+  <aside class="notes"><p>Fixed frequency, no output inductor. L can be the transformer leakage. Everything is referred to the primary: d = nV<sub>2</sub>/V<sub>1</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Current in half a period">
+  <div class="sh"><div><h2>Half a period, three pieces</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"dab","schW":860,"wh":430}'></div></div>
+  <aside class="notes"><p>Slope V<sub>1</sub> + nV<sub>2</sub> until the secondary switches, then V<sub>1</sub> − nV<sub>2</sub>. The shaded part is backflow: it returns energy to the source.</p>
+  <p>i(0) = −(V<sub>1</sub>/2ωL)[π(1 − d) + 2dφ]; i(φ) = (V<sub>1</sub>/2ωL)[2φ − π(1 − d)].</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Power limit">
+  <div class="sh"><div><h2>P<sub>max</sub> at 90°; design for 30° to 60°</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="dabp"></div>
+    <div class="callout">P<sub>max</sub> = nV<sub>1</sub>V<sub>2</sub>/(8f<sub>s</sub>L), so <b>L ≤ nV<sub>1</sub>V<sub>2</sub>/(8f<sub>s</sub>P<sub>max</sub>)</b> at the lowest voltages</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Phase shift for a power</small><span class="eq">φ = <span class="fr"><i>π</i><i>2</i></span>(1 − √(1 − P/P<sub>max</sub>))</span></div><div class="fxc"><small>Plant gain</small><span class="eq">dP/dφ ∝ π − 2φ</span></div></div></div>
+  <aside class="notes"><p>The gain dP/dφ falls to zero at 90°: use feed-forward or gain scheduling. The sine approximation is 3 % high at P<sub>max</sub>; do not use it for ZVS or RMS current.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Voltage mismatch">
+  <div class="sh"><div><h2>Keep d near 1: same power, three ratios</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="dabratio" data-config='{"h":510,"build":false}'></div>
+    <div class="strip">
+      <div class="callout">d &lt; 1: <b>secondary</b> switches hard</div>
+      <div class="callout">d = 1: lowest current, ZVS in both</div>
+      <div class="callout">d &gt; 1: <b>primary</b> switches hard</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Interval II slope</small><span class="eq">ωL·di/dθ = V<sub>1</sub>(1 − d)</span></div><div class="fxc"><small>Primary ZVS</small><span class="eq">i(0) &lt; 0</span></div><div class="fxc"><small>Secondary ZVS</small><span class="eq">i(φ) &gt; 0</span></div><div class="fxc"><small>Ideal, no circulating current</small><span class="eq">I<sub>rms</sub> = I<sub>dc</sub> = P/V<sub>1</sub></span></div></div></div>
+  <aside class="notes"><p>Green dots: ZVS. Red dots: hard. At 0.1 P<sub>max</sub> the RMS current is 2.5 times higher at d = 0.8 and 4.7 times at d = 0.6.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ZVS map">
+  <div class="sh"><div><h2>ZVS is lost at light load when d ≠ 1</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="dabzvs" data-config='{"h":545}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>Sign:</b> i(0) &lt; 0 and i(φ) &gt; 0</div>
+      <div class="callout"><b>Size:</b> |i<sub>sw</sub>| · t<sub>dead</sub> ≥ 2Q<sub>oss</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Secondary, d &lt; 1</small><span class="eq">φ &gt; <span class="fr"><i>π</i><i>2</i></span>(1 − d)</span></div><div class="fxc"><small>Primary, d &gt; 1</small><span class="eq">φ &gt; <span class="fr"><i>π</i><i>2</i></span>(1 − <span class="fr"><i>1</i><i>d</i></span>)</span></div><div class="fxc"><small>In power</small><span class="eq">p &gt; d(1 − d²), &nbsp;p &gt; (d² − 1)/d</span></div></div></div>
+  <aside class="notes"><p>Secondary: φ &gt; (π/2)(1 − d). Primary: φ &gt; (π/2)(1 − 1/d).</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Modulation">
+  <div class="sh"><div><h2>Wide voltage range: add zero intervals</h2></div></div>
+  <div class="body"><div data-sim="dabmod" data-config='{"h":640}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Zero interval on the higher-voltage bridge</small><span class="eq">cos β = nV<sub>2</sub>/V<sub>1</sub></span></div><div class="fxc"><small>Special cases of TPS</small><span class="eq">SPS: D<sub>1</sub> = D<sub>2</sub> = 0 &nbsp; DPS: D<sub>1</sub> = D<sub>2</sub></span></div></div></div>
+  <aside class="notes"><p>Rule for the zero interval 2β on the higher-voltage bridge: cos β = nV<sub>2</sub>/V<sub>1</sub>. It helps at light load. Near full load go back to SPS.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 560px 1fr; gap:40px; align-items:center">
+    <ol style="gap:18px">
+      <li><b>n</b>: d = 1 at the nominal point</li>
+      <li><b>φ</b> ≈ 45° at rated power</li>
+      <li><b>L</b> = nV<sub>1</sub>V<sub>2</sub>·φ(π − φ)/(2π²f<sub>s</sub>P)</li>
+      <li>P<sub>max</sub> at the <b>lowest</b> voltage</li>
+      <li>i(0), i(φ) at every corner → ZVS</li>
+      <li>Blocking capacitor or flux balance</li>
+    </ol>
+    <div class="stack" style="gap:18px"><p class="muted">800 V / 340–440 V, 10 kW, 100 kHz, n = 2, L = 60 µH</p><div data-sim="dabdesign"></div></div>
+  </div>
+  <aside class="notes"><p>Full load keeps ZVS over the whole battery range; at 1 kW it is lost at both ends.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

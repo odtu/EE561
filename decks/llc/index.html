@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLC Resonant Converter — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="LLC Resonant Converter" data-author="İlker Şahin, Muzaffer Barış Kılıç" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">LLC Resonant Converter</div>
+    <div class="sub">A resonant tank, regulated by frequency</div>
+    <div class="src">Interactive version of the course slides by İlker Şahin and the student presentation by Muzaffer Barış Kılıç</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> This deck merges the instructor's module with the student presentation of 4 November 2026. Every curve and waveform is computed in the browser.</p>
+    <p>After this module you should be able to derive the gain equation with the first harmonic approximation, explain the effect of Q and m, recognise the waveforms above, at and below resonance, check ZVS and the dead time, and carry out a first design.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack">
+      <h3>Read</h3>
+      <ul>
+        <li><a href="https://www.infineon.com/assets/row/public/documents/24/42/infineon-design-example-resonant-llc-converter-operation-and-design-applicationnotes-en.pdf">AN 2012-09</a>, resonant LLC converter: operation and design, application note, Infineon</li>
+        <li><a href="https://www.st.com/resource/en/application_note/an2450-llc-resonant-halfbridge-converter-design-guideline-stmicroelectronics.pdf">AN2450</a>, LLC resonant half-bridge converter design guideline, application note, ST</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>Go deeper</h3>
+      <ul>
+        <li>B. Yang, <a href="https://vtechworks.lib.vt.edu/items/522ecea5-ba18-4dba-a682-c1ef9660eeea"><i>Topology Investigation of Front End DC/DC Converter for Distributed Power System</i></a>, PhD thesis, Virginia Tech</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>The two application notes use different symbols for the same things.</p>
+    <ul>
+      <li><b>Infineon:</b> K for the gain, F<sub>x</sub> for the normalised frequency, m = (L<sub>r</sub> + L<sub>m</sub>)/L<sub>r</sub>.</li>
+      <li><b>ST:</b> M for the gain, f<sub>n</sub> for the normalised frequency, λ = L<sub>r</sub>/L<sub>m</sub>.</li>
+    </ul>
+    <p>This deck uses M, f<sub>n</sub>, Q and m. The conversion is λ = 1/(m − 1) and L<sub>m</sub>/L<sub>r</sub> = m − 1.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="Why LLC">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Why LLC: soft switching on both sides of the transformer</h2></div></div>
+  <div class="body cols-2" style="gap:60px">
+    <div class="ledger plain gain">
+      <div class="lh">Gain</div>
+      <div class="li"><span><b>ZVS</b> in the primary switches</span></div>
+      <div class="li"><span><b>ZCS</b> in the rectifier, at and below resonance</span></div>
+      <div class="li"><span><b>High frequency</b>, small magnetics</span></div>
+      <div class="li"><span><b>Isolation</b>; L<sub>r</sub> and L<sub>m</sub> can sit in the transformer</span></div>
+      <div class="li"><span><b>No output inductor</b></span></div>
+    </div>
+    <div class="ledger plain cost" data-step="1">
+      <div class="lh">Pay</div>
+      <div class="li"><span><b>Variable frequency</b>: filter and EMI design</span></div>
+      <div class="li"><span><b>Circulating current</b> in L<sub>m</sub>, also at no load</span></div>
+      <div class="li"><span><b>Best near one point</b>: a wide range costs efficiency</span></div>
+      <div class="li"><span><b>High voltage on C<sub>r</sub></b></span></div>
+      <div class="li"><span><b>Ripple current</b> in the output capacitor</span></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Typical applications are isolated DC/DC stages in EV on-board chargers and high-efficiency industrial power supplies.</p>
+    <ul>
+      <li>Low switching loss allows a high frequency. This makes the transformer and the filters smaller and reduces the heat to be removed.</li>
+      <li>The voltage is regulated with the switching frequency, at a fixed 50 % duty ratio.</li>
+      <li>The rectifier reaches ZCS only at and below resonance. Above resonance its current is cut off while it still flows.</li>
+      <li>L<sub>m</sub> carries current at every load. This current gives ZVS and also causes conduction loss.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="Topology">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>The LLC: a resonant tank between a bridge and a rectifier</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circ" data-config='{"c":"llcfull","state":"tank","steps":{"0":"tank","1":"p","2":"n"}}'></div>
+    <div class="strip">
+      <div class="callout"><b>L<sub>r</sub>, C<sub>r</sub></b> in series, <b>L<sub>m</sub></b> in parallel: L–L–C</div>
+      <div class="callout" data-step="1"><b>S<sub>1</sub>, S<sub>4</sub> on:</b> v<sub>AB</sub> = +V<sub>in</sub>, D<sub>1</sub> and D<sub>4</sub> conduct</div>
+      <div class="callout" data-step="2"><b>S<sub>2</sub>, S<sub>3</sub> on:</b> v<sub>AB</sub> = −V<sub>in</sub>, D<sub>2</sub> and D<sub>3</sub> conduct</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "llcfull", "head": "Half period", "rows": [{"st": "p", "t": "v<sub>AB</sub> = +V<sub>in</sub>", "eq": "v<sub>sec</sub> = +V<sub>o</sub>", "k": 1}, {"st": "n", "t": "v<sub>AB</sub> = −V<sub>in</sub>", "eq": "v<sub>sec</sub> = −V<sub>o</sub>", "k": 2}]}'></div><div class="fxr"><div class="fxc key"><small>Series resonance</small><span class="eq">f<sub>r</sub> = <span class="fr"><i>1</i><i>2π√(L<sub>r</sub>C<sub>r</sub>)</i></span></span></div><div class="fxc"><small>Resonance with L<sub>m</sub></small><span class="eq">f<sub>r2</sub> = <span class="fr"><i>1</i><i>2π√((L<sub>r</sub> + L<sub>m</sub>)C<sub>r</sub>)</i></span> = <span class="fr"><i>f<sub>r</sub></i><i>√m</i></span></span></div><div class="fxc"><small>Tank loop</small><span class="eq">v<sub>AB</sub> = v<sub>Cr</sub> + v<sub>Lr</sub> + v<sub>Lm</sub></span></div></div></div>
+  <aside class="notes">
+    <p>Full-bridge LLC with a full-bridge rectifier. The bridge applies a 50 % square wave to the tank. The tank current is close to a sine.</p>
+    <ul>
+      <li>Click 1: S<sub>1</sub> and S<sub>4</sub> are on and the tank current is positive.</li>
+      <li>Click 2: S<sub>2</sub> and S<sub>3</sub> are on and the current is negative.</li>
+      <li>L<sub>m</sub> is the magnetizing inductance, made small on purpose with an air gap. L<sub>r</sub> is a separate inductor or the leakage inductance.</li>
+      <li>The rectifier feeds C<sub>o</sub> directly. While it conducts, the output clamps the transformer voltage at ±V<sub>o</sub>.</li>
+    </ul>
+    <p>There are two resonances. The lower one appears when the rectifier is off and L<sub>m</sub> is in series with L<sub>r</sub>.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="3" data-title="Half bridge or full bridge">
+  <div class="sh"><div><div class="kicker"><b>Topology choice</b></div><h2>Half bridge: half the switches, twice the current</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"pHB","state":"on"},{"c":"pFB","state":"on"}]}'></div>
+    <table class="tb md">
+      <tr><th>Same power, same MOSFETs</th><th>Half bridge</th><th>Full bridge</th></tr>
+      <tr><td><b>Switches</b></td><td class="g">2</td><td>4</td></tr>
+      <tr><td><b>Tank voltage, amplitude</b></td><td>V<sub>in</sub>/2</td><td>V<sub>in</sub></td></tr>
+      <tr><td><b>Primary RMS current</b></td><td class="r">2 ×</td><td>1 ×</td></tr>
+      <tr data-step="1"><td><b>MOSFET conduction loss</b></td><td class="r">(2I)²·R = <b>4</b> I²R</td><td>I²·2R = <b>2</b> I²R</td></tr>
+      <tr data-step="1"><td><b>Primary copper loss</b>, half the turns of the same wire</td><td class="r">2 ×</td><td>1 ×</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start"><div data-sim="states" data-config='{"c": "pHB", "head": "Half bridge", "rows": [{"st": "on", "t": "v<sub>tank</sub> = +V<sub>in</sub>/2", "eq": "v<sub>Cr</sub> average = V<sub>in</sub>/2"}, {"st": "neg", "t": "v<sub>tank</sub> = −V<sub>in</sub>/2", "eq": "C<sub>r</sub> is the source"}]}'></div><div data-sim="states" data-config='{"c": "pFB", "head": "Full bridge", "rows": [{"st": "on", "t": "v<sub>tank</sub> = +V<sub>in</sub>", "eq": "i through 2 MOSFETs"}, {"st": "neg", "t": "v<sub>tank</sub> = −V<sub>in</sub>", "eq": "i through 2 MOSFETs"}]}'></div></div></div>
+  <aside class="notes">
+    <p>C<sub>r</sub> blocks the average voltage V<sub>in</sub>/2 of the half bridge, so the tank sees ±V<sub>in</sub>/2. The same power then needs twice the current.</p>
+    <ul>
+      <li><b>MOSFET loss:</b> twice the current gives four times the loss in each conducting MOSFET. The half bridge has one in the path and the full bridge has two, so the <b>total</b> loss is doubled.</li>
+      <li><b>Copper loss:</b> the half bridge needs half the primary turns. With the same wire the resistance is halved, so 4 × ½ = 2. If thicker wire fills the free window area, the loss is equal.</li>
+    </ul>
+    <p>Use the half bridge for moderate current and low cost, and the full bridge for high current and high power.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2.5" data-title="Rectifier choice">
+  <div class="sh"><div><div class="kicker"><b>Topology choice</b></div><h2>Centre tap: one diode in the path, twice the blocking voltage</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"rFB","state":"on"},{"c":"rCT","state":"on"}]}'></div>
+    <table class="tb md">
+      <tr><th>Same output</th><th>Full-bridge rectifier</th><th>Centre-tapped rectifier</th></tr>
+      <tr><td><b>Diodes</b>, in the current path</td><td>4, <b>2</b></td><td class="g">2, <b>1</b></td></tr>
+      <tr><td><b>Diode blocking voltage</b></td><td class="g">V<sub>o</sub></td><td class="r">2V<sub>o</sub></td></tr>
+      <tr><td><b>Diode conduction loss</b></td><td class="r">2V<sub>F</sub>I<sub>o</sub></td><td class="g">V<sub>F</sub>I<sub>o</sub></td></tr>
+      <tr><td><b>Secondary copper loss</b>, same copper area</td><td class="g">1 ×</td><td class="r">2 ×</td></tr>
+      <tr data-step="1"><td><b>Use it for</b></td><td>higher output voltage</td><td><b>low voltage, high current</b></td></tr>
+    </table>
+  </div>
+  <div class="fx"><div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start"><div data-sim="states" data-config='{"c": "rFB", "head": "Full-bridge rectifier", "rows": [{"st": "on", "t": "v<sub>sec</sub> = +V<sub>o</sub>", "eq": "v<sub>D2</sub> = v<sub>D3</sub> = V<sub>o</sub>"}, {"st": "neg", "t": "v<sub>sec</sub> = −V<sub>o</sub>", "eq": "v<sub>D1</sub> = v<sub>D4</sub> = V<sub>o</sub>"}]}'></div><div data-sim="states" data-config='{"c": "rCT", "head": "Centre tap", "rows": [{"st": "on", "t": "v<sub>sec</sub> = +V<sub>o</sub>", "eq": "v<sub>D2</sub> = 2V<sub>o</sub>"}, {"st": "neg", "t": "v<sub>sec</sub> = −V<sub>o</sub>", "eq": "v<sub>D1</sub> = 2V<sub>o</sub>"}]}'></div></div></div>
+  <aside class="notes">
+    <p>The circuits show the positive half cycle.</p>
+    <ul>
+      <li><b>Blocking voltage:</b> while one half winding conducts at V<sub>o</sub>, the other half winding adds V<sub>o</sub> to the reverse voltage of the blocked diode.</li>
+      <li><b>Copper loss:</b> each half winding conducts for half of the time, with an RMS current of 1/√2. The two halves share the window, so each has twice the resistance. The total is 2 × ½ × 2 = 2 times the single winding.</li>
+    </ul>
+    <p>At a low output voltage the diode drop is a large share of V<sub>o</sub>, so one drop instead of two matters most.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="gain" data-min="3" data-title="First harmonic approximation">
+  <div class="sh"><div><div class="kicker"><b>Voltage gain</b></div><h2>First harmonic approximation: replace square waves by sines</h2></div></div>
+  <div class="body" style="grid-template-columns: 640px 1fr; gap:40px">
+    <div data-sim="llcfha" data-config='{"w":640,"h":620}'></div>
+    <div style="display:grid; grid-template-rows: 290px auto; gap:22px; align-content:center">
+      <div data-sim="circ" data-config='{"c":"llceq"}' data-step="1" style="height:100%"></div>
+      <div class="eqs" data-step="2">
+        <span class="eq sm"><span class="m">R</span><sub>ac</sub> = <span class="fr"><i>4<span class="m">nV</span><sub>o</sub>/π</i><i>π<span class="m">I</span><sub>o</sub>/(2<span class="m">n</span>)</i></span> = <span class="fr"><i>8</i><i>π²</i></span> <span class="m">n</span>²<span class="m">R</span><sub>o</sub></span>
+        <span class="eq sm"><span class="fr"><i><span class="m">V</span><sub>o</sub></i><i><span class="m">V</span><sub>in</sub></i></span> = <span class="fr"><i><span class="m">M</span></i><i><span class="m">n</span></i></span> full bridge, &nbsp;<span class="fr"><i><span class="m">M</span></i><i>2<span class="m">n</span></i></span> half bridge</span>
+      </div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Tank input, fundamental</small><span class="eq">v<sub>AB,1</sub> = <span class="fr"><i>4</i><i>π</i></span>V<sub>in</sub> sin ωt</span></div><div class="fxc" data-step="1"><small>Rectifier input, fundamental</small><span class="eq">v<sub>ac,1</sub> = <span class="fr"><i>4</i><i>π</i></span>nV<sub>o</sub> sin(ωt − φ)</span></div><div class="fxc" data-step="2"><small>Rectifier current</small><span class="eq">I<sub>o</sub> = <span class="fr"><i>2</i><i>π</i></span>·î<sub>rec</sub></span></div><div class="fxc key" data-step="2"><small>Tank gain</small><span class="eq">M = <span class="fr"><i>nV<sub>o</sub></i><i>V<sub>in</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The tank is a filter tuned near f<sub>s</sub>. Its current is nearly a sine, and mainly the fundamental carries power.</p>
+    <ul>
+      <li>Click 1: both square waves are replaced by their fundamentals. For a half bridge the input amplitude is 2V<sub>in</sub>/π.</li>
+      <li>Click 2: the rectifier current is a rectified sine with average I<sub>o</sub>, in phase with the voltage. The rectifier and the load therefore act as a resistor R<sub>ac</sub> on the primary side. It is the ratio of the voltage and current amplitudes.</li>
+    </ul>
+    <p>The approximation is exact at resonance and becomes less accurate away from it. The following labs show the exact result next to it.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="gain" data-min="3" data-title="Gain equation">
+  <div class="sh"><div><div class="kicker"><b>Voltage gain</b></div><h2>One equation, three parameters: f<sub>n</sub>, Q and m</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto auto; gap:26px; align-content:center; justify-items:center">
+    <span class="eq big"><span class="m">M</span> = <span class="fr"><i>1</i><i>√<span class="rt">(1 + <span class="m">λ</span> − <span class="m">λ</span>/<span class="m">f</span><sub>n</sub>²)² + <span class="m">Q</span>²(<span class="m">f</span><sub>n</sub> − 1/<span class="m">f</span><sub>n</sub>)²</span></i></span> , &nbsp; <span class="m">λ</span> = <span class="fr"><i><span class="m">L</span><sub>r</sub></i><i><span class="m">L</span><sub>m</sub></i></span> = <span class="fr"><i>1</i><i><span class="m">m</span> − 1</i></span></span>
+    <div class="cards" style="width:100%; min-height:310px">
+      <div class="tcard" data-step="1"><h3>Frequency</h3><span class="eq sm"><span class="m">f</span><sub>n</sub> = <span class="fr"><i><span class="m">f</span><sub>s</sub></i><i><span class="m">f</span><sub>r</sub></i></span></span><span class="eq sm"><span class="m">f</span><sub>r</sub> = <span class="fr"><i>1</i><i>2π√<span class="rt"><span class="m">L</span><sub>r</sub><span class="m">C</span><sub>r</sub></span></i></span></span><p>The control variable</p></div>
+      <div class="tcard" data-step="2"><h3>Load</h3><span class="eq sm"><span class="m">Q</span> = <span class="fr"><i><span class="m">Z</span><sub>0</sub></i><i><span class="m">R</span><sub>ac</sub></i></span></span><span class="eq sm"><span class="m">Z</span><sub>0</sub> = √<span class="rt"><span class="m">L</span><sub>r</sub>/<span class="m">C</span><sub>r</sub></span></span><p>More load, higher Q</p></div>
+      <div class="tcard" data-step="3"><h3>Inductance ratio</h3><span class="eq sm"><span class="m">m</span> = <span class="fr"><i><span class="m">L</span><sub>r</sub> + <span class="m">L</span><sub>m</sub></i><i><span class="m">L</span><sub>r</sub></i></span></span><p>Fixed by the design</p></div>
+    </div>
+    <div class="callout" data-step="4">At f<sub>n</sub> = 1: <b>M = 1</b> for every load and every m</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage divider</small><span class="eq">M = |<span class="fr"><i>jωL<sub>m</sub> ∥ R<sub>ac</sub></i><i>jωL<sub>r</sub> + 1/(jωC<sub>r</sub>) + jωL<sub>m</sub> ∥ R<sub>ac</sub></i></span>|</span></div><div class="fxc" data-step="2"><small>Q from the power</small><span class="eq">Q = <span class="fr"><i>π²</i><i>8</i></span>·<span class="fr"><i>Z<sub>0</sub>P<sub>o</sub></i><i>n²V<sub>o</sub>²</i></span></span></div><div class="fxc" data-step="3"><small>No load, high frequency</small><span class="eq">M<sub>∞</sub> = 1 − <span class="fr"><i>1</i><i>m</i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The gain is the voltage divider of the equivalent circuit.</p>
+    <ul>
+      <li>Click 1: the frequency is the control variable.</li>
+      <li>Click 2: Q changes with the load during operation. It is not a control variable.</li>
+      <li>Click 3: m is fixed once the magnetics are built.</li>
+      <li>Click 4: At f<sub>n</sub> = 1 the branch L<sub>r</sub>–C<sub>r</sub> has zero impedance, so the input voltage appears directly at the transformer.</li>
+    </ul>
+    <p>The presentation writes the same result as K = f<sub>n</sub>²(m − 1)/√[(m f<sub>n</sub>² − 1)² + f<sub>n</sub>²(f<sub>n</sub>² − 1)²(m − 1)²Q²]. Multiplying numerator and denominator by f<sub>n</sub>²/λ converts one into the other.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="gain" data-min="4" data-title="Gain curves: try it">
+  <div class="sh"><div><div class="kicker"><b>Voltage gain</b></div><h2>The gain curve and its regions</h2></div></div>
+  <div class="body"><div data-sim="llcgain"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Example: f<sub>n</sub> = 0.65, Q = 0.4, m = 6</small><span class="eq">M = <span class="fr"><i>1</i><i>√(0.727² + 0.355²)</i></span> = 1.24</span></div><div class="fxc key"><small>Edge of the capacitive region</small><span class="eq">Im Z<sub>in</sub>(f<sub>n</sub>, Q, m) = 0</span></div><div class="fxc"><small>Slope at resonance, any load</small><span class="eq"><span class="fr"><i>dM</i><i>df<sub>n</sub></i></span> = −<span class="fr"><i>2</i><i>m − 1</i></span></span></div></div></div>
+  <aside class="notes">
+    <p>Black: FHA gain for the chosen Q and m. Grey: Q = 0.1, 0.2, 0.7 and 1.5. Filled dot: FHA. Ring: exact time-domain solution.</p>
+    <ul>
+      <li>Click 0: At resonance M = 1 for every Q and m.</li>
+      <li>Click 1: f<sub>n</sub> = 1.5, step-down.</li>
+      <li>Click 2: f<sub>n</sub> = 0.65, step-up. FHA gives 1.24, the exact value is 1.38.</li>
+      <li>Click 3: f<sub>n</sub> = 0.4 is left of the peak. The region is capacitive and ZVS is lost.</li>
+      <li>Click 4: f<sub>n</sub> = 0.65 with Q = 1 is also capacitive. The boundary depends on the load.</li>
+    </ul>
+    <p>The dashed line lies slightly to the right of the peaks, so the peak is a slightly optimistic limit. The dot colour comes from the sign of the exact tank current at switching.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="gain" data-min="3" data-title="Influence of Q and m">
+  <div class="sh"><div><div class="kicker"><b>Voltage gain</b></div><h2>Less load or a smaller L<sub>m</sub> gives more boost</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="llcqm" data-config='{"h":480}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>Higher Q</b> (more load): lower peak, steeper above resonance</div>
+      <div class="callout" data-step="1"><b>Higher m:</b> lower peak, flatter curve, wider frequency range</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Load</small><span class="eq">Q = <span class="fr"><i>Z<sub>0</sub></i><i>R<sub>ac</sub></i></span> ∝ P<sub>o</sub></span></div><div class="fxc"><small>Magnetizing current at resonance</small><span class="eq">I<sub>m,pk</sub> = <span class="fr"><i>πnV<sub>o</sub></i><i>2(m − 1)Z<sub>0</sub></i></span></span></div><div class="fxc key"><small>Slope at resonance</small><span class="eq"><span class="fr"><i>dM</i><i>df<sub>n</sub></i></span> = −<span class="fr"><i>2</i><i>m − 1</i></span></span></div><div class="fxc"><small>m = 3, 6, 12</small><span class="eq">slope −1, −0.4, −0.18</span></div></div></div>
+  <aside class="notes">
+    <ul>
+      <li><b>Low Q, light load:</b> high peak gain. Above resonance the curve is flat, so a small reduction of the gain needs a large increase of frequency.</li>
+      <li><b>High Q, heavy load:</b> low peak gain. The full-load curve decides whether the design reaches the required gain.</li>
+      <li><b>Low m:</b> high peak and a steep curve. A small change of frequency gives a large change of the gain, and the frequency range is narrow. The price is a high magnetizing current.</li>
+      <li><b>High m:</b> less magnetizing current and possibly higher efficiency, but less gain and a wider frequency range.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="operation" data-min="3" data-title="Three operating regions">
+  <div class="sh"><div><div class="kicker"><b>Operation</b></div><h2>Below, at and above resonance</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="llcthree" data-config='{"h":500}'></div>
+    <div class="strip">
+      <div class="callout"><b>Boost.</b> Rectifier current ends early: ZCS, then freewheeling</div>
+      <div class="callout" data-step="1"><b>M = 1.</b> The half cycle just fits: ZCS, no freewheeling</div>
+      <div class="callout" data-step="2"><b>Buck.</b> The half cycle is cut off: rectifier turn-off is forced</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Rectifier current, primary side</small><span class="eq">i<sub>rec</sub> = |i<sub>Lr</sub> − i<sub>Lm</sub>|</span></div><div class="fxc"><small>Rectifier on</small><span class="eq">L<sub>m</sub><span class="fr"><i>di<sub>Lm</sub></i><i>dt</i></span> = ±nV<sub>o</sub></span></div><div class="fxc"><small>Rectifier off</small><span class="eq">i<sub>Lr</sub> = i<sub>Lm</sub></span></div><div class="fxc key"><small>Resonant half cycle</small><span class="eq">T<sub>r</sub>/2 = π√(L<sub>r</sub>C<sub>r</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>Exact waveforms for m = 5 and Q = 0.35 at the same scale. Red: i<sub>Lr</sub>. Blue dashed: i<sub>Lm</sub>. Green: rectifier current.</p>
+    <ul>
+      <li><b>Below:</b> the resonant half cycle ends before the switching half cycle. The rectifier turns off and current circulates without delivering power. The gain is 1.75 here.</li>
+      <li>Click 1: <b>At resonance</b> each half cycle is one complete power delivery. This is usually the nominal point.</li>
+      <li>Click 2: <b>Above</b> resonance the bridge switches while the rectifier still conducts. The primary turns off more current, and diodes have recovery loss.</li>
+    </ul>
+    <p>The gain is above 1 only to the right of the peak and at moderate load. With a very high Q it can fall below 1.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="operation" data-min="4" data-title="Waveforms: try it">
+  <div class="sh"><div><div class="kicker"><b>Operation</b></div><h2>Move the frequency and watch the tank current</h2></div></div>
+  <div class="body"><div data-sim="llctd"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Sine that carries I<sub>o</sub></small><span class="eq">I<sub>sine</sub> = <span class="fr"><i>πI<sub>o</sub></i><i>2√2 n</i></span></span></div><div class="fxc key"><small>Tank RMS current at resonance</small><span class="eq">I<sub>rms</sub> = √(I<sub>sine</sub>² + I<sub>m,pk</sub>²/2)</span></div><div class="fxc"><small>ZVS needs, at the end of the half cycle</small><span class="eq">i<sub>Lr</sub>(T<sub>s</sub>/2) &gt; 0</span></div><div class="fxc"><small>ZCS of the rectifier</small><span class="eq">i<sub>Lr</sub>(T<sub>s</sub>/2) = i<sub>Lm</sub>(T<sub>s</sub>/2)</span></div></div></div>
+  <aside class="notes">
+    <p>The steady state is solved exactly for each setting. The dot marks the tank current at the switching instant: green if it can discharge C<sub>oss</sub>, red if not.</p>
+    <ul>
+      <li>Click 0: At resonance the RMS current is 1.17 times that of the pure sine. The extra part is the magnetizing current.</li>
+      <li>Click 1: Above resonance the rectifier turns off with current.</li>
+      <li>Click 2: Below resonance the freewheeling interval appears, and the RMS current rises to 1.38 times.</li>
+      <li>Click 3: capacitive. The current has reversed before the bridge switches.</li>
+      <li>Click 4: light load. The magnetizing current is unchanged, so the ratio is 2.6. ZVS is still possible.</li>
+    </ul>
+    <p>Efficiency is therefore highest near resonance, and a wide regulation range costs efficiency.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="operation" data-min="5" data-title="Below resonance, mode by mode">
+  <div class="sh"><div><div class="kicker"><b>Operation</b></div><h2>Below resonance: half a period in five modes</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"llc","schW":900,"wh":470}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Rectifier on: resonance of</small><span class="eq">L<sub>r</sub>, C<sub>r</sub>: &nbsp;Z<sub>0</sub> = √(L<sub>r</sub>/C<sub>r</sub>)</span></div><div class="fxc"><small>Rectifier off: resonance of</small><span class="eq">L<sub>r</sub> + L<sub>m</sub>, C<sub>r</sub>: &nbsp;Z<sub>1</sub> = √m·Z<sub>0</sub></span></div><div class="fxc key"><small>Dead time</small><span class="eq">i<sub>Lr</sub>t<sub>d</sub> ≥ 2C<sub>oss</sub>V<sub>in</sub></span></div></div></div>
+  <aside class="notes">
+    <p>Drawn for f<sub>n</sub> = 0.62, m = 5, Q = 0.35, with the dead time enlarged. S<sub>1</sub> and S<sub>4</sub> are the diagonal pair here; the presentation numbers them S<sub>1</sub> and S<sub>2</sub>.</p>
+    <ul>
+      <li><b>Mode 1:</b> i<sub>Lr</sub> is negative and i<sub>Lm</sub> is more negative. Their difference is positive, so D<sub>R1</sub> conducts. Green: transformer current.</li>
+      <li><b>Mode 2:</b> drawn after i<sub>Lr</sub> has become positive.</li>
+      <li><b>Mode 3:</b> the transformer carries no current. The slow resonance keeps the current nearly flat.</li>
+      <li><b>Mode 4:</b> all gates are off. The current splits between the two C<sub>oss</sub> of each leg.</li>
+      <li><b>Mode 5:</b> energy returns to the source until i<sub>Lr</sub> reverses. The gates must turn on before that.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="operation" data-min="2.5" data-title="Capacitive region">
+  <div class="sh"><div><div class="kicker"><b>Operation</b></div><h2>Stay out of the capacitive region</h2></div></div>
+  <div class="body" style="grid-template-columns: 560px 1fr; gap:30px; align-items:center">
+    <div style="display:grid; grid-template-rows: auto auto; gap:18px; align-content:center"><div data-sim="llccap" data-config='{"w":560,"h":420}'></div>
+      <div class="callout" data-step="3">Set f<sub>min</sub> above the peak of the <b>full-load</b> curve, for example 1.2 × f<sub>peak</sub></div></div>
+    <div style="height:600px"><div data-sim="circfig" data-config='{"c":"leg","figs":[{"state":"a","cap":"<b>(a)</b> The current reverses while S1 is still on"},{"state":"b","step":1,"cap":"<b>(b)</b> S1 off: its diode conducts, node at +V"},{"state":"c","step":2,"cap":"<b>(c)</b> S2 turns on: <b>hard</b>, with diode recovery"}]}'></div></div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "leg", "head": "Capacitive turn-off of S<sub>1</sub>", "rows": [{"st": "a", "t": "(a) S<sub>1</sub> on, i &lt; 0", "eq": "v<sub>node</sub> = V", "k": 0}, {"st": "b", "t": "(b) S<sub>1</sub> off", "eq": "v<sub>node</sub> = V, no swing", "k": 1}, {"st": "c", "t": "(c) S<sub>2</sub> on, hard", "eq": "v<sub>DS2</sub> = V at turn-on", "k": 2}]}'></div><div class="fxr"><div class="fxc key" data-step="3"><small>Lowest frequency</small><span class="eq">f<sub>min</sub> ≥ 1.2·f<sub>peak</sub>(Q<sub>max</sub>)</span></div><div class="fxc" data-step="3"><small>Q<sub>max</sub> = 0.4, m = 6, f<sub>r</sub> = 100 kHz</small><span class="eq">f<sub>peak</sub> = 49 kHz &nbsp;⇒&nbsp; f<sub>min</sub> = 59 kHz</span></div></div></div>
+  <aside class="notes">
+    <p>Left of the peak the tank input is capacitive: the current leads the voltage.</p>
+    <ul>
+      <li><b>(a)</b> i<sub>Lr</sub> becomes negative before S<sub>1</sub> turns off.</li>
+      <li>Click 1: the current moves to the body diode of S<sub>1</sub>. The node does not move, so there is no ZVS for S<sub>2</sub>.</li>
+      <li>Click 2: S<sub>2</sub> turns on at the full voltage and forces the diode of S<sub>1</sub> to recover. The results are current spikes, noise, loss and possibly a failed device.</li>
+      <li>The sign of dM/df<sub>s</sub> is also reversed here, so the controller moves the frequency in the wrong direction.</li>
+      <li>Click 3: the factor 1.2 is the rule given in the presentation. FHA gives only an approximate limit; confirm it with a time-domain simulation.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="zvs" data-min="3.5" data-title="ZVS and dead time">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>ZVS: the magnetizing current must swing the node in time</h2></div></div>
+  <div class="body"><div data-sim="llczvs"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak of i<sub>Lm</sub></small><span class="eq">I<sub>m,pk</sub> = <span class="fr"><i>nV<sub>o</sub></i><i>4L<sub>m</sub>f<sub>s</sub></i></span></span></div><div class="fxc"><small>Charge of each leg</small><span class="eq">I<sub>m,pk</sub>t<sub>d</sub> ≥ 2C<sub>oss</sub>V<sub>in</sub></span></div><div class="fxc key"><small>Limit for L<sub>m</sub></small><span class="eq">L<sub>m</sub> ≤ <span class="fr"><i>nV<sub>o</sub>t<sub>d</sub></i><i>8C<sub>oss</sub>f<sub>s</sub>V<sub>in</sub></i></span></span></div><div class="fxc"><small>At f<sub>r</sub>: full, half bridge</small><span class="eq"><span class="fr"><i>t<sub>d</sub></i><i>8C<sub>oss</sub>f<sub>s</sub></i></span>, &nbsp;<span class="fr"><i>t<sub>d</sub></i><i>16C<sub>oss</sub>f<sub>s</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The tank current must charge and discharge C<sub>oss</sub> within the dead time. Then the switch turns on at zero voltage.</p>
+    <ul>
+      <li>At resonance the current at the switching instant is the peak of i<sub>Lm</sub>. L<sub>m</sub> sees ±nV<sub>o</sub> for half a period, so this peak does not depend on the load.</li>
+      <li>In each leg the current charges one C<sub>oss</sub> and discharges the other within the dead time.</li>
+      <li>Click 1: L<sub>m</sub> = 1200 µH is too large for 150 ns.</li>
+      <li>Click 2: A dead time of 250 ns is enough.</li>
+      <li>Click 3: with a half bridge nV<sub>o</sub> = V<sub>in</sub>/2, the current is halved and ZVS is lost.</li>
+    </ul>
+    <p>A small L<sub>m</sub> helps ZVS but raises conduction loss. Choose the largest L<sub>m</sub> that still works. Too long a dead time lets the current reverse.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="3" data-title="Design steps">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Design: five steps and one loop</h2></div></div>
+  <div class="body" style="grid-template-columns: 720px 1fr; gap:44px; align-items:center">
+    <div data-sim="llcbd" data-config='{"d":"flow"}' style="height:640px"></div>
+    <div class="eqs" style="gap:22px">
+      <span class="eq sm" data-step="1"><span class="m">M</span><sub>max</sub> = <span class="fr"><i><span class="m">nV</span><sub>o</sub></i><i><span class="m">V</span><sub>in,min</sub></i></span> , &nbsp; <span class="m">M</span><sub>min</sub> = <span class="fr"><i><span class="m">nV</span><sub>o</sub></i><i><span class="m">V</span><sub>in,max</sub></i></span></span>
+      <span class="eq sm" data-step="2"><span class="m">m</span> &lt; <span class="fr"><i>1</i><i>1 − <span class="m">M</span><sub>min</sub></i></span></span>
+      <span class="eq sm" data-step="3"><span class="m">L</span><sub>r</sub> = <span class="fr"><i><span class="m">Q</span><sub>max</sub><span class="m">R</span><sub>ac</sub></i><i>2π<span class="m">f</span><sub>r</sub></i></span> , &nbsp; <span class="m">C</span><sub>r</sub> = <span class="fr"><i>1</i><i>2π<span class="m">f</span><sub>r</sub><span class="m">Q</span><sub>max</sub><span class="m">R</span><sub>ac</sub></i></span></span>
+      <span class="eq sm" data-step="3"><span class="m">L</span><sub>m</sub> = (<span class="m">m</span> − 1)<span class="m">L</span><sub>r</sub></span>
+      <div class="callout" data-step="3">Then check ZVS, the voltage of C<sub>r</sub> and the tank current at the corners</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Turns ratio, full bridge</small><span class="eq">n = <span class="fr"><i>V<sub>in,nom</sub></i><i>V<sub>o</sub></i></span></span></div><div class="fxc"><small>Load resistance</small><span class="eq">R<sub>ac</sub> = <span class="fr"><i>8</i><i>π²</i></span>·<span class="fr"><i>n²V<sub>o</sub>²</i><i>P<sub>o</sub></i></span></span></div><div class="fxc" data-step="3"><small>Voltage of C<sub>r</sub></small><span class="eq">V<sub>Cr,pk</sub> ≈ <span class="fr"><i>√2 I<sub>rms</sub></i><i>2πf<sub>s</sub>C<sub>r</sub></i></span></span></div><div class="fxc" data-step="3"><small>ZVS</small><span class="eq">L<sub>m</sub> ≤ <span class="fr"><i>nV<sub>o</sub>t<sub>d</sub></i><i>8C<sub>oss</sub>f<sub>s</sub>V<sub>in</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The flow of the source slides. Q<sub>max</sub> is the value at full load.</p>
+    <ul>
+      <li>Click 1: the gain range for a full bridge. For a half bridge use 2nV<sub>o</sub>.</li>
+      <li>Click 2: At no load the gain cannot fall below 1 − 1/m. If M<sub>min</sub> must be reached with frequency alone, m has this upper limit. ZVS gives another one, often tighter.</li>
+      <li>Click 3: component values from Q<sub>max</sub>, R<sub>ac</sub> at full load, f<sub>r</sub> and m.</li>
+      <li><b>The loop:</b> if the gain at f<sub>min</sub> is too low, decrease m. If it is higher than needed, increase m to reduce the circulating current.</li>
+    </ul>
+    <p>The presentation recommends Q<sub>max</sub> between 0.34 and 0.49, to limit the capacitor voltage and the start-up current. Take it as a starting range.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="4" data-title="Design calculator">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Design calculator: 400 V to 48 V, 100 kHz</h2></div></div>
+  <div class="body"><div data-sim="llccalc"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Load</small><span class="eq">R<sub>o</sub> = 2.3 Ω, &nbsp;R<sub>ac</sub> = 130 Ω</span></div><div class="fxc"><small>Tank</small><span class="eq">Z<sub>0</sub> = Q<sub>max</sub>R<sub>ac</sub> = 52 Ω</span></div><div class="fxc"><small>L<sub>r</sub>, C<sub>r</sub>, L<sub>m</sub></small><span class="eq">82.6 µH, 30.7 nF, 413 µH</span></div><div class="fxc key"><small>ZVS, C<sub>oss</sub> = 200 pF</small><span class="eq">I<sub>m,pk</sub> = 2.4 A, swing in 66 ns</span></div></div></div>
+  <aside class="notes">
+    <p>An example for illustration: full bridge, 400 V nominal to 48 V, n = 8.33. The strip gives the values at 1 kW, Q<sub>max</sub> = 0.4 and m = 6. Green band: the gain that the input range needs.</p>
+    <ul>
+      <li>Click 0: 71 to 141 kHz. The peak gain is 1.18 times the needed value.</li>
+      <li>Click 1: Q<sub>max</sub> = 0.7. The full-load curve no longer reaches the gain for 340 V.</li>
+      <li>Click 2: m = 3.5 recovers the gain, with a smaller L<sub>m</sub>.</li>
+    </ul>
+    <p>f<sub>min</sub> is taken at full load and lowest input, f<sub>max</sub> at 10 % load and highest input, both with FHA. FHA gives too little gain below resonance, so f<sub>min</sub> is on the safe side. The voltage of C<sub>r</sub> comes from the exact waveform.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="3" data-title="Frequency control">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>Control: the frequency moves along the gain curve</h2></div></div>
+  <div class="body" style="grid-template-rows: 220px 1fr; gap:14px">
+    <div data-sim="llcbd" data-config='{"d":"single"}'></div>
+    <div data-sim="llcctl" data-config='{"h":440,"text":"Dashed red: not allowed, capacitive side."}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Needed gain</small><span class="eq">M = <span class="fr"><i>nV<sub>o</sub></i><i>V<sub>in</sub></i></span></span></div><div class="fxc key"><small>Sign of the plant</small><span class="eq"><span class="fr"><i>dV<sub>o</sub></i><i>df<sub>s</sub></i></span> &lt; 0 &nbsp;⇒&nbsp; × (−1)</span></div><div class="fxc"><small>Controller</small><span class="eq">f<sub>s</sub> = f<sub>0</sub> − (K<sub>p</sub> + <span class="fr"><i>K<sub>i</sub></i><i>s</i></span>)(V<sub>o,ref</sub> − V<sub>o</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>A PWM converter changes the duty ratio. The LLC keeps 50 % and changes the carrier frequency.</p>
+    <ul>
+      <li>If V<sub>o</sub> is too low, the error is positive and f<sub>s</sub> must go <b>down</b>. The block × (−1) corrects the sign.</li>
+      <li>The limiter keeps f<sub>s</sub> above f<sub>min</sub>, out of the capacitive region, and below f<sub>max</sub>, which is set by losses, driver delays and the controller hardware.</li>
+      <li>Click 1: 350 V needs M = 1.14 and 75 kHz.</li>
+      <li>Click 2: 440 V needs 129 kHz.</li>
+      <li>Click 3: the same at 20 % load needs 140 kHz.</li>
+    </ul>
+    <p>Plot: m = 6, Q<sub>max</sub> = 0.4. The slope changes with load and input voltage, so the loop gain changes as well.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2.5" data-title="Dual-loop control">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>Dual loop: add a current loop for faster load steps</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:20px">
+    <div data-sim="llcbd" data-config='{"d":"dual"}' style="min-height:0"></div>
+    <div class="strip">
+      <div class="callout"><b>Outer loop:</b> voltage error → current reference</div>
+      <div class="callout" data-step="1"><b>Inner loop:</b> average rectifier current → frequency</div>
+      <div class="callout" data-step="2">Smaller voltage dips; one more sensor and more tuning</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Outer loop</small><span class="eq">i<sub>ref</sub> = G<sub>v</sub>(s)(V<sub>o,ref</sub> − V<sub>o</sub>)</span></div><div class="fxc" data-step="1"><small>Inner loop</small><span class="eq">f<sub>s</sub> = G<sub>i</sub>(s)(i<sub>ref</sub> − ī<sub>rec</sub>)</span></div><div class="fxc key"><small>Current to voltage, resistive load</small><span class="eq">G<sub>vi</sub>(s) = <span class="fr"><i>R<sub>o</sub></i><i>1 + sR<sub>o</sub>C<sub>o</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The dots follow the signal around the active loop.</p>
+    <ul>
+      <li>The outer loop turns the voltage error into a current reference.</li>
+      <li>Click 1: the inner loop turns the current error into f<sub>s</sub>. The averaging block extracts the DC part of the rectifier current, which feeds the output.</li>
+      <li>G<sub>if</sub>(s), from frequency to current, is negative. Its sign must be included in G<sub>i</sub>(s).</li>
+      <li>G<sub>vi</sub>(s) contains only C<sub>o</sub> and the load, so the outer loop is easy to design.</li>
+      <li>Click 2: the inner loop also limits the current. A single voltage loop is simpler and is enough for mild load steps.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2.5" data-title="Burst mode">
+  <div class="sh"><div><div class="kicker"><b>Light load</b></div><h2>Light load: switch in bursts</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="llcburst"></div>
+    <div class="callout">In the pause, no switching loss; <b>C<sub>o</sub></b> feeds the load</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Average power</small><span class="eq">P<sub>avg</sub> ≈ P<sub>on</sub><span class="fr"><i>T<sub>on</sub></i><i>T<sub>on</sub> + T<sub>off</sub></i></span></span></div><div class="fxc"><small>Droop during the pause</small><span class="eq">ΔV<sub>o</sub> ≈ <span class="fr"><i>I<sub>o</sub>T<sub>off</sub></i><i>C<sub>o</sub></i></span></span></div><div class="fxc"><small>Loss that scales with the bursts</small><span class="eq">P<sub>sw</sub> ∝ <span class="fr"><i>T<sub>on</sub></i><i>T<sub>on</sub> + T<sub>off</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>At light load the output power falls, but switching, gate-drive and core losses and the magnetizing current stay nearly the same. Their share grows and the efficiency falls.</p>
+    <ul>
+      <li>Burst mode runs a group of cycles near an efficient point and then stops. The duty ratio within the burst stays 50 %. P<sub>on</sub> is the power during the burst.</li>
+      <li>Click 1 and 2: A longer pause lowers the average power and the switching loss, and increases the output ripple.</li>
+    </ul>
+    <p>If the burst frequency is audible, the transformer can be heard. In the measured example in the presentation the efficiency at 1.2 W is 92.1 % with burst mode. Without it, the curve is below 84 % near 15 W.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2.5" data-title="Losses and synchronous rectification">
+  <div class="sh"><div><div class="kicker"><b>Losses</b></div><h2>The rectifier often dominates: replace the diodes by MOSFETs</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="llcloss"></div>
+    <div class="callout">Synchronous rectification costs gate drive, sensing and precise timing</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Diodes</small><span class="eq">P<sub>D</sub> = V<sub>F</sub>I<sub>o</sub></span></div><div class="fxc"><small>RMS current</small><span class="eq">I<sub>rms</sub> = <span class="fr"><i>π</i><i>2√2</i></span>I<sub>o</sub> = 1.11 I<sub>o</sub></span></div><div class="fxc key"><small>Synchronous rectifier</small><span class="eq">P<sub>SR</sub> = <span class="fr"><i>π²</i><i>8</i></span>I<sub>o</sub>²R<sub>DS(on)</sub></span></div><div class="fxc"><small>Equal loss at</small><span class="eq">I<sub>o</sub> = <span class="fr"><i>8V<sub>F</sub></i><i>π²R<sub>DS(on)</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The breakdown on the left is the one quoted in the presentation, for one published design. At low output voltage the diodes usually lead.</p>
+    <ul>
+      <li>Click 0: At 20 A, 14 W with diodes and 1.5 W with 3 mΩ MOSFETs.</li>
+      <li>Click 1: At 50 A, 35 W and 9.3 W. The MOSFET loss grows with the square of the current, so devices are paralleled.</li>
+      <li>The gate must turn off when the current reaches zero. Too late: current flows back from the output. Too early: the body diode conducts.</li>
+      <li>Below resonance the rectifier current stops before the primary switches. The primary gate signals cannot be copied to the secondary.</li>
+    </ul>
+    <p>ZVS removes the turn-on loss of the primary. Conduction, copper, core, gate-drive and turn-off losses remain.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="summary" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Frequency sets the gain</h3><p>M = 1 at f<sub>r</sub> for every load. Below: boost. Above: buck.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Stay right of the peak</h3><p>On the capacitive side ZVS is lost and the control sign reverses.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>L<sub>m</sub> pays for ZVS</h3><p>I<sub>m,pk</sub>t<sub>d</sub> ≥ 2C<sub>oss</sub>V<sub>in</sub>. Smaller L<sub>m</sub>: more gain, more circulating current.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Nominal at resonance</h3><p>Lowest current, ZVS and ZCS together. A wide range costs efficiency.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>Exercise.</b> The load doubles at a constant input voltage below resonance. In which direction does the frequency move, and what limits it?</p>
+    <p><b>Answer.</b> Q rises and the curve drops, so f<sub>s</sub> must go down. The limit is the peak of the new curve.</p>
+    <p>All plots use ideal switches and diodes and a constant output voltage. The dead time is included only in the mode-by-mode slide and the ZVS lab.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

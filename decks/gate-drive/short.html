@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Drive Design, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Gate Drive Design" data-author="after Mohammad Amirkhani" data-kind="short" data-alt="https://mamirkhani823.github.io/EE561---Gate-Drive-Design/">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="Four intervals of turn-on">
+  <div class="sh"><div><div class="kicker"><b>Gate drive in nine slides</b></div><h2>The driver moves charge: loss is made in intervals 2 and 3</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"gdon","schW":800,"wh":470}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Interval 1</small><span class="eq">RC<sub>iss</sub> ln <span class="fr"><i>V<sub>on</sub></i><i>V<sub>on</sub> − V<sub>TH</sub></i></span> = 17.7 ns</span></div><div class="fxc"><small>Interval 2</small><span class="eq">RC<sub>iss</sub> ln <span class="fr"><i>V<sub>on</sub> − V<sub>TH</sub></i><i>V<sub>on</sub> − V<sub>pl</sub></i></span> = 10.5 ns</span></div><div class="fxc key"><small>Interval 3, plateau</small><span class="eq"><span class="fr"><i>Q<sub>GD</sub></i><i>I<sub>G</sub></i></span> = <span class="fr"><i>7.4 nC</i><i>0.27 A</i></span> = 27.4 ns</span></div></div></div>
+  <aside class="notes"><p>MOSFET switching 10 A at 400 V. V<sub>on</sub> = 12 V, R = 25.5 Ω in total, C<sub>iss</sub> = 2 nF.</p><p>The gate signal is high in all four intervals, but the channel conducts only above V<sub>TH</sub>.</p><p>Voltage and current overlap in intervals 2 and 3. Turn-off is the same sequence in reverse.</p><p>Ideal waveforms: no diode recovery, no C<sub>oss</sub> current, no stray inductance.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Miller plateau">
+  <div class="sh"><div><h2>The plateau current sets dv/dt</h2></div></div>
+  <div class="body"><div data-sim="gdplateau" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Channel carries I<sub>L</sub></small><span class="eq">V<sub>pl</sub> = V<sub>TH</sub> + √(I<sub>L</sub>/K)</span></div><div class="fxc key"><small>Gate current on the plateau</small><span class="eq">I<sub>G</sub> = <span class="fr"><i>V<sub>on</sub> − V<sub>pl</sub></i><i>R<sub>G,tot</sub></i></span></span></div><div class="fxc"><small>All of it charges C<sub>GD</sub></small><span class="eq"><span class="fr"><i>dv</i><i>dt</i></span> = <span class="fr"><i>I<sub>G</sub></i><i>C<sub>GD</sub></i></span>, &nbsp;t<sub>pl</sub> = <span class="fr"><i>Q<sub>GD</sub></i><i>I<sub>G</sub></i></span></span></div><div class="fxc"><small>10 Ω external, 10 A</small><span class="eq">I<sub>G</sub> = <span class="fr"><i>12 − 5.08 V</i><i>13.5 Ω</i></span> = 0.51 A</span></div></div></div>
+  <aside class="notes"><p>On the plateau the channel must carry exactly I<sub>L</sub>, so v<sub>GS</sub> is fixed and C<sub>GS</sub> takes no current. The tank shows it: v<sub>GS</sub> waits until Q<sub>GD</sub> is in.</p><p>C<sub>GD</sub> grows about 40 times as v<sub>DS</sub> falls to 0. This gives the slow tail.</p><ul><li>Click 1: larger R<sub>G</sub>, slower edge, more loss</li><li>Click 2: larger I<sub>L</sub>, higher plateau, less I<sub>G</sub></li></ul><p>V<sub>TH</sub> = 3.5 V, K = 4 A/V², R<sub>G,tot</sub> = R<sub>G</sub> + 3.5 Ω.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Gate resistor">
+  <div class="sh"><div><h2>R<sub>G</sub> trades switching loss for dv/dt</h2></div></div>
+  <div class="body"><div data-sim="gdrg" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Turn-on plateau</small><span class="eq">I<sub>G</sub> = <span class="fr"><i>V<sub>on</sub> − V<sub>pl</sub></i><i>R<sub>on,tot</sub></i></span></span></div><div class="fxc"><small>Turn-off plateau</small><span class="eq">I<sub>G</sub> = <span class="fr"><i>V<sub>pl</sub> − V<sub>off</sub></i><i>R<sub>off,tot</sub></i></span></span></div><div class="fxc"><small>Loss at 10 Ω, 100 kHz</small><span class="eq">54 µJ · f<sub>s</sub> = 5.4 W</span></div><div class="fxc key" style="flex-grow:1.5"><small>Gate power, any R<sub>G</sub></small><span class="eq">Q<sub>G</sub>ΔV f<sub>s</sub> = 34 nC · 12 V · f<sub>s</sub> = 40 mW</span></div></div></div>
+  <aside class="notes"><p>A small R<sub>G</sub> gives low loss but fast edges: more EMI, ringing and diode recovery current.</p><p>With 0 V off, V<sub>pl</sub> alone drives turn-off, so it is the slower edge. Use <b>R<sub>G,off</sub> &lt; R<sub>G,on</sub></b>.</p><ul><li>Click 1: 3 Ω, fast and noisy</li><li>Click 2: 30 Ω, quiet and hot</li><li>Click 3: −5 V off halves E<sub>off</sub></li></ul><p>Diode recovery and C<sub>oss</sub> add to the real E<sub>on</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Miller turn-on">
+  <div class="sh"><div><h2>dv/dt can turn the OFF switch on</h2></div></div>
+  <div class="body" style="grid-template-columns: 400px 1fr; gap:34px">
+    <div data-sim="circ" data-config='{"c":"gdmiller","state":"m"}' style="min-height:0"></div>
+    <div data-sim="gdcross" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex-grow:1.5"><small>Rise of v<sub>GS</sub></small><span class="eq">Δv = R C<sub>GD</sub> <span class="fr"><i>dv</i><i>dt</i></span> (1 − e<sup>−t<sub>r</sub>/RC<sub>iss</sub></sup>)</span></div><div class="fxc" style="flex-grow:1.2"><small>Resistance to V<sub>off</sub></small><span class="eq">R = R<sub>off</sub> + R<sub>sink</sub> + R<sub>G,int</sub></span></div><div class="fxc"><small>Stays off if</small><span class="eq">V<sub>off</sub> + Δv &lt; V<sub>TH</sub></span></div><div class="fxc"><small>25 V/ns, R = 6 Ω</small><span class="eq">6.4 V · 0.93 = 5.9 V</span></div></div></div>
+  <aside class="notes"><p>When S<sub>H</sub> turns on, the node rises and C<sub>GD</sub> pushes current into the gate of S<sub>L</sub>. R turns it into a voltage.</p><ul><li>Click 1: A Miller clamp (0.5 Ω) helps, but R<sub>G,int</sub> stays</li><li>Click 2: −4 V gives margin</li><li>Click 3: At 50 V/ns even both are not enough</li></ul><p>SiC example: Q<sub>GD</sub> = 17 nC at 400 V (42.5 pF average), C<sub>iss</sub> = 1 nF, R<sub>G,int</sub> = 3 Ω. Constant capacitances: a first estimate.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Gate-loop inductance">
+  <div class="sh"><div><h2>L<sub>G</sub> and C<sub>iss</sub> ring unless R<sub>G</sub> damps them</h2></div></div>
+  <div class="body"><div data-sim="gdring" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Damping</small><span class="eq">ζ = <span class="fr"><i>R</i><i>2</i></span> √(C<sub>iss</sub>/L<sub>G</sub>) ≥ 0.7</span></div><div class="fxc"><small>Overshoot</small><span class="eq">e<sup>−πζ/√(1 − ζ²)</sup></span></div><div class="fxc"><small>Ringing frequency</small><span class="eq">f<sub>r</sub> = <span class="fr"><i>1</i><i>2π√(L<sub>G</sub>C<sub>iss</sub>)</i></span></span></div><div class="fxc" style="flex-grow:1.4"><small>10 nH, 1 nF</small><span class="eq">f<sub>r</sub> = 50 MHz, &nbsp;R(ζ = 1) = 6.3 Ω</span></div></div></div>
+  <aside class="notes"><p>The gate loop is a series RLC circuit driven by a voltage step.</p><ul><li>Click 1: long loop, small R: 46 % overshoot</li><li>Click 2: GaN, 6 V drive, 7 V maximum: 8.8 V is too much</li><li>Click 3: L<sub>G</sub> below 2 nH solves it</li></ul><p>A trace has about 1 nH per mm, but 0.1 to 0.2 nH/mm with the return <b>underneath</b>.</p><p>A <b>Kelvin source</b> keeps L<sub>S</sub>·di/dt of the power loop out of the gate loop.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Bootstrap supply">
+  <div class="sh"><div><h2>Bootstrap: C<sub>boot</sub> refills only while Q<sub>L</sub> is on</h2></div></div>
+  <div class="body" style="grid-template-columns: 634px 1fr; gap:34px">
+    <div data-sim="gdbootcirc" style="min-height:0"></div>
+    <div data-sim="gdbootlab" data-config='{"h":660}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Size</small><span class="eq">C<sub>boot</sub> ≥ <span class="fr"><i>Q<sub>G</sub> + I<sub>Q</sub>D<sub>max</sub>/f<sub>s</sub></i><i>ΔV</i></span></span></div><div class="fxc"><small>Example, 100 kHz</small><span class="eq"><span class="fr"><i>46 nC + 2 mA · 9 µs</i><i>0.5 V</i></span> = 128 nF</span></div><div class="fxc"><small>Refill in the shortest off-time</small><span class="eq">3R<sub>boot</sub>C<sub>boot</sub> ≤ <span class="fr"><i>1 − D<sub>max</sub></i><i>f<sub>s</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>The high-side driver floats on SW. C<sub>boot</sub> is its battery.</p><p>Q<sub>H</sub> on: the diode blocks V<sub>bus</sub>, and C<sub>boot</sub> alone gives the gate charge and the driver current I<sub>Q</sub> = 2 mA.</p><p>Click 2: At 5 kHz and D = 0.98 the I<sub>Q</sub> term dominates. Use a refresh pulse or an <b>isolated supply</b>.</p><p>The 128 nF must remain after DC-bias derating: choose 220 nF X7R.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Short-circuit protection">
+  <div class="sh"><div><h2>DESAT must finish before the withstand time</h2></div></div>
+  <div class="body"><div data-sim="gddesat" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex-grow:1.3"><small>Detection time</small><span class="eq">t<sub>det</sub> = t<sub>blank</sub> + <span class="fr"><i>C<sub>blk</sub>ΔV</i><i>I<sub>chg</sub></i></span> + t<sub>filter</sub></span></div><div class="fxc"><small>Condition</small><span class="eq">t<sub>det</sub> + t<sub>soft</sub> &lt; t<sub>sc</sub></span></div><div class="fxc" style="flex-grow:1.4"><small>SiC, 33 pF</small><span class="eq">0.2 + <span class="fr"><i>33 pF · 6.5 V</i><i>500 µA</i></span> + 0.2 = 0.83 µs</span></div></div></div>
+  <aside class="notes"><p>In a short circuit v<sub>DS</sub> rises, the DESAT diode blocks, and I<sub>chg</sub> charges C<sub>blk</sub> from 2.5 V to 9 V.</p><ul><li>Click 1: IGBT settings are too slow for SiC, which survives 2 to 3 µs</li><li>Click 2: smaller C<sub>blk</sub> and blanking pass</li></ul><p>Too little blanking gives false trips at every turn-on.</p><p>Turn off <b>softly</b> (1 µs here): at 4 I<sub>n</sub> a fast edge gives a large L·di/dt.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Which switch">
+  <div class="sh"><div><h2>The switch decides the gate voltages</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; gap:26px; align-content:center">
+    <table class="tb gc">
+      <tr><th></th><th>Si MOSFET</th><th>IGBT</th><th>SiC MOSFET</th><th>GaN (e-mode)</th></tr>
+      <tr><td><b>Gate on / off</b></td><td>10–12 / 0 V</td><td>+15 / −8 to −15 V</td><td>+15 to +20 / −3 to −5 V</td><td>+6 / 0 to −3 V</td></tr>
+      <tr><td><b>V<sub>TH</sub></b></td><td>3–4 V</td><td>5–6 V</td><td>2–4 V, lower when hot</td><td>1.3 V</td></tr>
+      <tr><td><b>dv/dt</b></td><td>10–50 V/ns</td><td>3–10 V/ns</td><td>20–100 V/ns</td><td>50–200 V/ns</td></tr>
+      <tr><td><b>Short circuit</b></td><td>–</td><td>10 µs</td><td>2–3 µs</td><td>&lt; 1 µs</td></tr>
+      <tr><td><b>Watch</b></td><td>diode recovery</td><td>tail current</td><td>Miller turn-on</td><td>7 V maximum</td></tr>
+    </table>
+    <div class="callout">Driver CMTI: at least <b>twice the largest dv/dt</b> as a design rule</div>
+  </div>
+  <aside class="notes"><p>The gate voltages follow from the device, not from the driver.</p><p><b>SiC</b>: low V<sub>TH</sub> and fast edges, so a negative rail. <b>GaN</b>: only 1 V between the drive and the maximum. <b>IGBT</b>: slow, but it is held off with −8 to −15 V.</p><p>These are typical values. Use the datasheet of the actual part.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 700px 1fr; gap:44px; align-items:center">
+    <ol style="gap:15px">
+      <li><b>V<sub>on</sub>, V<sub>off</sub></b> from the datasheet</li>
+      <li>dv/dt limit → <b>I<sub>G</sub> = (Q<sub>GD</sub>/V<sub>bus</sub>) · dv/dt</b></li>
+      <li><b>R<sub>G,on</sub></b> = (V<sub>on</sub> − V<sub>pl</sub>)/I<sub>G</sub> − R<sub>src</sub> − R<sub>G,int</sub></li>
+      <li><b>R<sub>G,off</sub></b> = (V<sub>pl</sub> − V<sub>off</sub>)/I<sub>G</sub> − R<sub>sink</sub> − R<sub>G,int</sub></li>
+      <li>Hold-off: v<sub>GS</sub> of the OFF switch <b>&lt; V<sub>TH</sub></b></li>
+      <li>Layout: <b>L<sub>G</sub> ≤ C<sub>iss</sub>R<sub>tot</sub>²/4</b></li>
+      <li>Supply: C<sub>boot</sub> or isolated, power Q<sub>G</sub>ΔV f<sub>s</sub></li>
+      <li>DESAT inside the withstand time</li>
+    </ol>
+    <div class="stack" style="gap:16px"><p class="muted">SiC, 400 V, 30 A, 100 kHz, +15 V on</p><div data-sim="gdcalc"></div></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Plateau current</small><span class="eq">42.5 pF · 25 V/ns = 1.06 A</span></div><div class="fxc"><small>R<sub>G,on</sub></small><span class="eq"><span class="fr"><i>8 V</i><i>1.06 A</i></span> − 4.5 Ω = 3.0 Ω</span></div><div class="fxc"><small>R<sub>G,off</sub> at −4 V</small><span class="eq"><span class="fr"><i>11 V</i><i>1.06 A</i></span> − 3.8 Ω = 6.6 Ω</span></div><div class="fxc key"><small>OFF switch with clamp</small><span class="eq">−4 V + 3.7 V = −0.3 V</span></div></div></div>
+  <aside class="notes"><p>Q<sub>G</sub> 46 nC, Q<sub>GD</sub> 17 nC, V<sub>pl</sub> 7 V, V<sub>TH</sub> 2.5 V, driver 1.5 / 0.8 Ω.</p><ul><li>At 0 V off, dv/dt turns the OFF switch on</li><li>Click 1: −4 V alone is not enough, because R<sub>G,off</sub> grew</li><li>Click 2: −4 V and the clamp hold it off</li></ul><p>A plain bootstrap gives no negative rail: use an isolated supply or a Zener split.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

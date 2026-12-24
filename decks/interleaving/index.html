@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interleaving Techniques — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="Interleaving Techniques" data-author="Rana Adnan" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Interleaving Techniques in Power Converters</div>
+    <div class="sub">Shift the gate signals, cancel the ripple</div>
+    <div class="src">Interactive version of the slides by Rana Adnan</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Interactive version of the student-led module by Rana Adnan. All waveforms and curves are computed in the browser; they replace the circuit simulations of the original talk.</p>
+    <p>After this module you should be able to: explain the difference between paralleling and interleaving, compute the ripple cancellation of N phases at a given duty, compute the capacitor RMS current, choose the number of active phases at light load, and explain what an inversely coupled inductor changes.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack small">
+      <h3>Read</h3>
+      <ul>
+        <li>Texas Instruments, <i>An Interleaved PFC Preregulator for High-Power Converters</i>, <a href="https://www.ti.com/lit/slua746">SLUA746</a>: the boost part</li>
+        <li>Texas Instruments, <i>Multiphase Buck Design From Start to Finish</i>, <a href="https://www.ti.com/lit/an/slva882b/slva882b.pdf">SLVA882B</a>: the buck part</li>
+        <li>İ. Şahin, <i>F-L-N Parameter Based Power Density Optimized Design and Implementation of a Digitally Controlled 1-kW Interleaved DC-DC Step Down Converter</i>, MSc thesis, METU, 2014, <a href="https://open.metu.edu.tr/handle/11511/23350">11511/23350</a></li>
+      </ul>
+    </div>
+    <div class="stack small">
+      <h3>Go deeper</h3>
+      <ul>
+        <li>S. Maniktala, <i>Switching Power Supplies A–Z</i>, 2nd ed., Ch. 13: paralleling, interleaving and load sharing</li>
+        <li>Video: S. Ben-Yaakov, <a href="https://www.youtube.com/watch?v=w5kx1is6p9A">interleaved multiphase PWM converters by LTspice simulation</a></li>
+        <li>Video: S. Ben-Yaakov, <a href="https://www.youtube.com/watch?v=44qFLXvOA_A">coupled inductors in multiphase boost converters</a></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>The boost curves follow SLUA746. The buck curves follow the thesis of İlker Şahin. Both are redrawn from the equations.</p><p><b>Notation.</b> N phases, each shifted by T<sub>s</sub>/N or 360°/N. D is the duty of the controlled switch. f<sub>s</sub> is the switching frequency of one phase, and L the inductance of one phase.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="Paralleling or interleaving">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Same hardware in parallel, one difference: the phase shift</h2></div></div>
+  <div class="body" style="align-content:center; gap:36px">
+    <table class="tb">
+      <tr><th></th><th>Conventional paralleling</th><th>Interleaving</th></tr>
+      <tr><td><b>Definition</b></td><td>identical modules on the same input and output</td><td>the same, with gate signals <b>shifted by 360°/N</b></td></tr>
+      <tr><td><b>Purpose</b></td><td>more current, redundancy</td><td class="g">also less ripple, at N times the frequency</td></tr>
+      <tr><td><b>Main challenge</b></td><td>current imbalance, circulating current, heat</td><td>current balance between the phases</td></tr>
+    </table>
+    <div class="callout" data-step="1">The phase shift costs no power parts. It needs <b>one common clock</b></div>
+  </div>
+  <aside class="notes"><p>Both methods divide the current between N power stages. Each switch and each inductor carries I/N.</p><p>Without a common clock the ripple currents beat at the difference of the switching frequencies. In phase, they add.</p><p>With a fixed shift of 360°/N they partly cancel, and the sum has N times the switching frequency.</p><ul><li>Click 1: The controller creates the shift. The power stage does not change.</li></ul><p>Both methods need equal current sharing between the stages.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="3" data-title="The idea">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Three phases in step: ripple 3Δ. Shifted by 120°: Δ/3</h2></div></div>
+  <div class="body">
+    <div data-sim="ilpar" data-config='{"h":640}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Ripple of one phase, buck</small><span class="eq">Δ = <span class="fr"><i>V<sub>in</sub>·D(1 − D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>In phase</small><span class="eq">ΔI<sub>Σ</sub> = N·Δ</span></div><div class="fxc key"><small>Shifted by T<sub>s</sub>/N</small><span class="eq">ΔI<sub>Σ</sub> = K<sub>N</sub>(D)·Δ</span></div><div class="fxc"><small>Here, N = 3, D = 0.75</small><span class="eq">K<sub>3</sub> = <span class="fr"><i>0.25·0.75</i><i>3·0.75·0.25</i></span> = <span class="fr"><i>1</i><i>3</i></span></span></div></div></div>
+  <aside class="notes"><p>Three buck stages with D = 0.75, the case of figures 2.7 and 2.9 of İlker Şahin's thesis. Only the AC part of the currents is shown.</p><ul><li>Click 0: All phases rise together, and the ripples add to 3Δ. The curves are offset slightly so that all three are visible.</li><li>Click 1: While some phases rise, another one falls. The sum has a ripple of Δ/3 at 3f<sub>s</sub>, nine times less than in phase.</li></ul><p>The sum is a triangle too. It rises during frac(N·D) = 0.25 of its own period T<sub>s</sub>/3.</p><p>With N = 4 at the same duty, N·D = 3 is an integer and the ripple disappears.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="2" data-title="One-stage boost review">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>One stage: the capacitor sees the full switched current</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"bst1","schW":720,"wh":440}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Input ripple = inductor ripple</small><span class="eq">ΔI<sub>L</sub> = <span class="fr"><i>V<sub>o</sub>·D(1 − D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>Conversion ratio</small><span class="eq">V<sub>o</sub> = <span class="fr"><i>V<sub>in</sub></i><i>1 − D</i></span></span></div><div class="fxc"><small>Capacitor RMS, ripple neglected</small><span class="eq">I<sub>C</sub> = I<sub>in</sub> √[D(1 − D)]</span></div><div class="fxc"><small>Output ripple</small><span class="eq">ΔV<sub>o</sub> = <span class="fr"><i>I<sub>o</sub>D</i><i>C<sub>o</sub>f<sub>s</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Drawn for D = 0.4 and a ripple of 50 % of the average inductor current (after TI SLUA746).</p><p><b>Input side:</b> the input current is the inductor current. Its ripple sizes the EMI filter.</p><p><b>Output side:</b> the diode current is pulsed. While the switch is on, the capacitor supplies the full load current. When it turns off, the diode current jumps to i<sub>L</sub>. This pulsed current sizes the output capacitor.</p><p>Interleaving reduces both.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3.5" data-title="Two phases">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>Two phases, half a period apart</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"bst2","schW":820,"wh":440}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Input current</small><span class="eq">i<sub>in</sub> = i<sub>L1</sub> + i<sub>L2</sub></span></div><div class="fxc key"><small>Input ripple, D ≤ 0.5</small><span class="eq">ΔI<sub>in</sub> = <span class="fr"><i>V<sub>o</sub>·D(1 − 2D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>Diode sum, two levels</small><span class="eq">I<sub>in</sub> or <span class="fr"><i>I<sub>in</sub></i><i>2</i></span></span></div><div class="fxc"><small>Ripple frequency</small><span class="eq">2f<sub>s</sub></span></div></div></div>
+  <aside class="notes"><p>Orange: phase 1. Blue: phase 2. Drawn for D = 0.35.</p><p><b>One switch on:</b> one current rises with V<sub>in</sub>/L, the other falls with (V<sub>o</sub> − V<sub>in</sub>)/L. The sum has the small slope (2V<sub>in</sub> − V<sub>o</sub>)/L.</p><p><b>Both off:</b> both currents fall.</p><p>For D below 0.5 at least one diode always conducts, so the output never loses its supply. The capacitor current is smaller than in one stage and has twice the frequency.</p><p>For D above 0.5 the on-times overlap, and both diodes are off during the overlap.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3" data-title="Ripple cancellation K(D)">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>K(D): full cancellation at D = 0.5</h2></div></div>
+  <div class="body" style="grid-template-columns: 420px 1fr; gap:30px">
+    <div class="eqs" style="gap:22px; justify-content:center">
+      <span class="eq sm"><span class="m">K</span>(<span class="m">D</span>) = <span class="fr"><i>Δ<span class="m">I</span><sub>in</sub></i><i>Δ<span class="m">I</span><sub>L1</sub></i></span></span>
+      <p class="small">S1 on, S2 off, <span class="m">D</span> ≤ 0.5:</p>
+      <span class="eq sm"><span class="fr"><i>d<span class="m">i</span><sub>in</sub></i><i>d<span class="m">t</span></i></span> = <span class="fr"><i>2<span class="m">V</span><sub>in</sub> − <span class="m">V</span><sub>o</sub></i><i><span class="m">L</span></i></span> = <span class="fr"><i><span class="m">V</span><sub>o</sub>(1 − 2<span class="m">D</span>)</i><i><span class="m">L</span></i></span></span>
+      <span class="eq sm box"><span class="m">K</span> = <span class="fr"><i>1 − 2<span class="m">D</span></i><i>1 − <span class="m">D</span></i></span> &nbsp; <span class="m">D</span> ≤ 0.5</span>
+      <span class="eq sm box"><span class="m">K</span> = <span class="fr"><i>2<span class="m">D</span> − 1</i><i><span class="m">D</span></i></span> &nbsp; <span class="m">D</span> &gt; 0.5</span>
+    </div>
+    <div data-sim="illab" data-config='{"h":640,"w":588,"side":400}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Ripple of one phase</small><span class="eq">ΔI<sub>L1</sub> = <span class="fr"><i>V<sub>o</sub>·D(1 − D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc key"><small>Ripple of the input, D ≤ 0.5</small><span class="eq">ΔI<sub>in</sub> = <span class="fr"><i>V<sub>o</sub>·D(1 − 2D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>At D = 0.4, 250 µH</small><span class="eq">ΔI<sub>L1</sub> = 3.84 A, &nbsp;ΔI<sub>in</sub> = 1.28 A</span></div></div></div>
+  <aside class="notes"><p>K is the input ripple divided by the ripple of one phase. The slope on the left holds for a time D·T<sub>s</sub>, which gives the input ripple. For D above 0.5 exchange D and 1 − D.</p><ul><li>Click 0: One phase, 3.8 A.</li><li>Click 1: Two phases at D = 0.4, K = 1/3.</li><li>Click 2: D = 0.5. The slopes cancel exactly.</li><li>Click 3: Three phases at D = 0.4, K = 0.22.</li><li>Click 4: Four phases with 40 % less L. The phase ripple grows to 6.4 A, the input ripple is only 1.6 A.</li></ul><p>In a PFC stage D varies over the line period, so the worst duty sizes the filter, not the zero at 0.5.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3" data-title="Ripple ratio, N phases">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>N phases: zero ripple at every D = k/N</h2></div></div>
+  <div class="body">
+    <div data-sim="ilratio" data-config='{"h":650}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Ripple of the sum over phase ripple, m = floor(ND)</small><span class="eq">K<sub>N</sub> = <span class="fr"><i>(ND − m)(m + 1 − ND)</i><i>ND(1 − D)</i></span></span></div><div class="fxc"><small>N = 2, D ≤ 0.5</small><span class="eq">K<sub>2</sub> = <span class="fr"><i>1 − 2D</i><i>1 − D</i></span></span></div><div class="fxc"><small>N = 3, ⅓ &lt; D &lt; ⅔</small><span class="eq">K<sub>3</sub> = <span class="fr"><i>(3D − 1)(2 − 3D)</i><i>3D(1 − D)</i></span></span></div><div class="fxc"><small>Zeros</small><span class="eq">D = k/N, &nbsp;k = 1 … N − 1</span></div></div></div>
+  <aside class="notes"><p>m is the number of phases that are always on. The sum behaves as one stage with a duty of ND − m at N times the frequency.</p><p>The formula reproduces the piecewise expressions of SLUA746 for two, three and four phases, and the ratio figure of the thesis. It agrees with integrated waveforms for N = 1 to 5.</p><ul><li>Click 0: N = 2 at D = 0.4.</li><li>Click 1: N = 3 near its zero at 1/3.</li><li>Click 2: N = 4 at D = 0.5, zero ripple. N = 3 gives 0.33 here, so more phases are not always better.</li></ul><p>Near D = 0 and D = 1 the ratio goes to 1, but the phase ripple itself goes to zero there. The buck follows the same curve.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="2" data-title="Inductor energy">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>The same power with 1/N of the stored energy</h2></div></div>
+  <div class="body" style="grid-template-columns: 740px 1fr; gap:50px; align-items:center">
+    <div data-sim="ilen" data-config='{"w":720,"h":560}'></div>
+    <div class="eqs" style="gap:26px">
+      <p>One stage:</p>
+      <span class="eq sm"><span class="m">E</span><sub>1</sub> = ½ <span class="m">L I</span>&hairsp;²</span>
+      <p>Two phases, same L, half the current each:</p>
+      <span class="eq sm"><span class="m">E</span><sub>2</sub> = 2 · ½ <span class="m">L</span> (<span class="fr"><i><span class="m">I</span></i><i>2</i></span>)² = ¼ <span class="m">L I</span>&hairsp;²</span>
+      <span class="eq sm box"><span class="m">E</span><sub>N</sub> = <span class="m">E</span><sub>1</sub> / <span class="m">N</span></span>
+      <div class="callout" data-step="1">Core size follows the stored energy: <b>less magnetic volume in total</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak current of one phase</small><span class="eq">î = <span class="fr"><i>I</i><i>N</i></span> + <span class="fr"><i>ΔI<sub>L</sub></i><i>2</i></span></span></div><div class="fxc key"><small>Core size, area product</small><span class="eq">A<sub>w</sub>A<sub>e</sub> ∝ L·î·I<sub>rms</sub></span></div><div class="fxc"><small>Ripple relative to the average</small><span class="eq"><span class="fr"><i>ΔI<sub>L</sub></i><i>I/N</i></span> = N·<span class="fr"><i>ΔI<sub>L</sub></i><i>I</i></span></span></div></div></div>
+  <aside class="notes"><p>The comparison (after SLUA746) keeps the inductance of one phase equal to that of the single stage.</p><p>Each phase carries I/N, so its energy is 1/N² of the single stage, and N phases together store 1/N.</p><p>The ripple in amperes stays the same, so relative to the average it is N times larger. The core is sized for the peak current, not for the average.</p><ul><li>Click 1: The volume falls, and the heat is spread over N smaller parts.</li></ul><p>With the cancellation L can be smaller still. The larger phase ripple then adds AC winding loss and core loss, which sets the limit.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3" data-title="EMI filter">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>EMI: interleaving removes harmonics, but not all of them</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ilemi" data-config='{"h":600}'></div>
+    <div class="callout">The conducted band starts at <b>150 kHz</b>: choose f<sub>s</sub> and N together</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Harmonic h of a phase ripple</small><span class="eq">I<sub>h</sub> = ΔI<sub>L</sub>·<span class="fr"><i>|sin(πhD)|</i><i>π²h²D(1 − D)</i></span></span></div><div class="fxc key"><small>Sum of N shifted phases</small><span class="eq">N·I<sub>h</sub> if h = N, 2N, …; &nbsp;otherwise 0</span></div><div class="fxc"><small>First component</small><span class="eq">f = N·f<sub>s</sub></span></div></div></div>
+  <aside class="notes"><p>Spectrum of the input ripple in dB, relative to its fundamental with all gates in phase.</p><ul><li>Click 0: 100 kHz, two phases. The fundamental disappears, but it was outside the band. The component at 200 kHz is not reduced, so the filter gains little.</li><li>Click 1: 70 kHz. The second harmonic lies below 150 kHz and the third is cancelled. The band starts with 280 kHz.</li><li>Click 2: 100 kHz, three phases. The second harmonic is cancelled, and the band starts with 300 kHz.</li></ul><p>A higher first frequency helps the filter: a second-order filter attenuates 12 dB more per octave. Unequal phases leave a residue at f<sub>s</sub> and its multiples.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3.5" data-title="Output capacitor current">
+  <div class="sh"><div><div class="kicker"><b>Interleaved boost</b></div><h2>Two phases halve the peak of the capacitor RMS current</h2></div></div>
+  <div class="body">
+    <div data-sim="ilcap" data-config='{"h":650}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>N phases, f = frac(ND)</small><span class="eq">I<sub>C</sub> = <span class="fr"><i>I<sub>in</sub></i><i>N</i></span> √[f(1 − f)]</span></div><div class="fxc"><small>One phase, I<sub>C</sub>/I<sub>in</sub></small><span class="eq">√[(1 − D) − (1 − D)²]</span></div><div class="fxc"><small>Two phases, D ≤ ½, I<sub>C</sub>/I<sub>in</sub></small><span class="eq">½ √[(1 − 2D) − (1 − 2D)²]</span></div><div class="fxc"><small>Three phases, D ≤ ⅓, I<sub>C</sub>/I<sub>in</sub></small><span class="eq">⅓ √[(1 − 3D) − (1 − 3D)²]</span></div></div></div>
+  <aside class="notes"><p>The sum of the diode currents switches between two levels that are I<sub>in</sub>/N apart. The AC RMS value of such a wave is step × √[f(1 − f)].</p><ul><li>Click 0: One phase at D = 0.5, 0.50 I<sub>in</sub>, the maximum.</li><li>Click 1: Two phases at D = 0.35, 0.23.</li><li>Click 2: Three phases, 0.07, because 0.35 is close to 1/3.</li><li>Click 3: Four phases, 0.12.</li></ul><p><b>Corrections to the source formulas.</b> For one and two phases the sign under the root is −, not ×, as Rana Adnan notes. For three phases the first term is 1 − 3D, 2 − 3D or 3 − 3D, not 1 − 2D, 2 − 2D or 3 − 2D. Numerical integration confirms both. The published curves are correct.</p></aside>
+</section>
+
+<section class="slide p1" data-section="buck" data-min="3" data-title="Multiphase buck">
+  <div class="sh"><div><div class="kicker"><b>Multiphase buck</b></div><h2>The same idea in the buck: ripple cancels at the output</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"buck3","schW":820,"wh":390}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Conversion ratio</small><span class="eq">V<sub>o</sub> = D·V<sub>in</sub></span></div><div class="fxc"><small>Phase ripple</small><span class="eq">ΔI<sub>L</sub> = <span class="fr"><i>V<sub>in</sub>·D(1 − D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc key"><small>Sum, D ≤ 1/3</small><span class="eq">ΔI<sub>Σ</sub> = <span class="fr"><i>V<sub>in</sub>·D(1 − 3D)</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>Here, D = 0.2</small><span class="eq">ΔI<sub>Σ</sub> = 0.5·ΔI<sub>L</sub></span></div></div></div>
+  <aside class="notes"><p>A three-phase synchronous buck, the structure of TI SLVA882B, drawn for D = 0.2. One colour per phase.</p><p><b>One phase high:</b> its current rises with (V<sub>in</sub> − V<sub>o</sub>)/L while the other two fall with V<sub>o</sub>/L.</p><p><b>All low:</b> all three fall.</p><p>In the boost the inductors are at the input, so the input ripple cancels. In the buck they are at the output, so the output ripple cancels.</p><p>The pulsed current is on the other side: the boost stresses its output capacitor, the buck its input capacitor.</p></aside>
+</section>
+
+<section class="slide p1" data-section="buck" data-min="2.5" data-title="Buck output ripple">
+  <div class="sh"><div><div class="kicker"><b>Multiphase buck</b></div><h2>Output ripple against duty: the peak falls with N</h2></div></div>
+  <div class="body">
+    <div data-sim="ilratio" data-config='{"h":650,"mode":"abs","steps":[{"n":1,"d":0.5},{"n":3,"d":0.5},{"n":5,"d":0.1}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Output ripple, f = frac(ND)</small><span class="eq">ΔI<sub>o</sub> = <span class="fr"><i>V<sub>in</sub></i><i>f<sub>s</sub>L</i></span>·<span class="fr"><i>f(1 − f)</i><i>N</i></span></span></div><div class="fxc"><small>One phase</small><span class="eq">ΔI<sub>o</sub> = <span class="fr"><i>V<sub>in</sub></i><i>f<sub>s</sub>L</i></span>·D(1 − D)</span></div><div class="fxc"><small>Highest value</small><span class="eq"><span class="fr"><i>V<sub>in</sub></i><i>4N·f<sub>s</sub>L</i></span></span></div><div class="fxc"><small>Capacitor voltage ripple</small><span class="eq">ΔV<sub>o</sub> = <span class="fr"><i>ΔI<sub>o</sub></i><i>8N f<sub>s</sub>C<sub>o</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Ripple in units of V<sub>in</sub>/(f<sub>s</sub>L) with the same L in every phase, redrawn from İlker Şahin's thesis.</p><ul><li>Click 0: One phase at D = 0.5, the maximum of 0.25.</li><li>Click 1: Three phases at the same duty, 0.083.</li><li>Click 2: Five phases at D = 0.1, 0.05.</li></ul><p>Divided by D(1 − D), these curves become the ratio K<sub>N</sub> of the boost. The cancellation depends only on N and D, not on the topology. For N = 1 the ratio is 1 at every duty.</p><p><b>Choice of N:</b> 12 V to 3.3 V means D = 0.275, close to 1/4. Four phases give K = 0.11, two phases 0.62.</p></aside>
+</section>
+
+<section class="slide p1" data-section="buck" data-min="2.5" data-title="Buck input current">
+  <div class="sh"><div><div class="kicker"><b>Multiphase buck</b></div><h2>Input current: small pulses, more often</h2></div></div>
+  <div class="body">
+    <div data-sim="ilbuckin" data-config='{"h":640}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Average input current</small><span class="eq">I<sub>in</sub> = D·I<sub>o</sub></span></div><div class="fxc"><small>Pulse height</small><span class="eq"><span class="fr"><i>⌈ND⌉</i><i>N</i></span>·I<sub>o</sub></span></div><div class="fxc key"><small>Input capacitor RMS, f = frac(ND)</small><span class="eq">I<sub>Cin</sub> = <span class="fr"><i>I<sub>o</sub></i><i>N</i></span> √[f(1 − f)]</span></div><div class="fxc"><small>At D = 1/6</small><span class="eq">N = 1: 0.37 I<sub>o</sub>, &nbsp;N = 3: 0.17 I<sub>o</sub></span></div></div></div>
+  <aside class="notes"><p>The input current is the sum of the high-side switch currents.</p><ul><li>Click 0: D ≈ 1/6, the case of figure 2.12 of İlker Şahin's thesis. One phase draws pulses of the full output current. Three phases draw pulses of one third, three times as often.</li><li>Click 1: Six phases give an almost constant input current.</li><li>Click 2: Two phases at D = 0.5 do the same.</li></ul><p>The average is equal in all cases. The formula neglects the phase ripple; the readouts include a ripple of 30 %.</p><p>The input capacitor of a low-duty buck is often chosen by its RMS rating, so this is a direct saving.</p></aside>
+</section>
+
+<section class="slide p1" data-section="efficiency" data-min="2" data-title="Efficiency and N">
+  <div class="sh"><div><div class="kicker"><b>Efficiency</b></div><h2>More phases raise the efficiency at high current</h2></div></div>
+  <div class="body" style="grid-template-columns: 960px 1fr; gap:36px">
+    <figure class="srcfig" style="align-items:flex-start"><div data-sim="ileff" data-config='{"w":960,"h":590}'></div><div class="credit">Values read from the efficiency chart in İ. Şahin, MSc thesis, 2014, as shown in the source slides</div></figure>
+    <div class="stack" style="gap:24px; justify-content:center">
+      <p>Conduction loss at a given current:</p>
+      <span class="eq sm">N · <span class="m">R</span> (<span class="fr"><i><span class="m">I</span></i><i><span class="m">N</span></i></span>)² = <span class="fr"><i><span class="m">R I</span>&hairsp;²</i><i><span class="m">N</span></i></span></span>
+      <div class="callout" data-step="1">But each active phase adds a <b>fixed loss</b>: gate drive, C<sub>oss</sub>, core</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Loss terms</small><span class="eq">P<sub>loss</sub> = N·P<sub>0</sub> + b·I + R·I²/N</span></div><div class="fxc"><small>Efficiency</small><span class="eq">η = 1 − <span class="fr"><i>P<sub>loss</sub></i><i>P<sub>in</sub></i></span></span></div><div class="fxc"><small>High current: more phases</small><span class="eq">R·I²/N dominates</span></div></div></div>
+  <aside class="notes"><p>The points are read from the chart, with an error of about ±0.02 %. The source gives no operating conditions.</p><p>In this data set four phases are best at every current. Conduction loss dominates over the whole range shown, 4 A and above.</p><ul><li>Click 1: Gate charge, output capacitance and core loss do not depend on the load. Each active phase adds them once.</li></ul><p>At light load this fixed part dominates, and fewer phases are better.</p></aside>
+</section>
+
+<section class="slide p1" data-section="efficiency" data-min="3" data-title="Phase shedding">
+  <div class="sh"><div><div class="kicker"><b>Efficiency</b></div><h2>Light load: switch phases off</h2></div></div>
+  <div class="body">
+    <div data-sim="ilshed" data-config='{"h":650}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Loss model</small><span class="eq">P<sub>loss</sub> = N·P<sub>0</sub> + b·I + R·I²/N</span></div><div class="fxc key"><small>Best current per phase</small><span class="eq"><span class="fr"><i>I</i><i>N</i></span> = √<span class="fr"><i>P<sub>0</sub></i><i>R</i></span> = 8.3 A</span></div><div class="fxc"><small>Change from N to N + 1 at</small><span class="eq">I = √[N(N + 1)·P<sub>0</sub>/R]</span></div></div></div>
+  <aside class="notes"><p>The constants of the model were chosen to follow the light-load figure of İlker Şahin's thesis, within about 0.15 %. The curves are an illustration, not measured data.</p><ul><li>Click 0: 30 A, three phases.</li><li>Click 1: 15 A, two phases.</li><li>Click 2: 6 A, one phase gives 96.4 %, three give 93.9 %.</li></ul><p>Each curve peaks where the fixed loss equals the I²R loss. Shedding keeps every active phase near this point.</p><p>After a phase is switched off, the others must be shifted again to 360°/N, or the cancellation is lost. Hysteresis avoids repeated switching at a threshold. At a load step all phases are turned on at once.</p></aside>
+</section>
+
+<section class="slide p1" data-section="coupled" data-min="3" data-title="Direct and inverse coupling">
+  <div class="sh"><div><div class="kicker"><b>Coupled inductors</b></div><h2>Two phases on one core: direct or inverse</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 1fr; gap:60px">
+    <div class="stack" style="gap:8px"><h3>Direct coupling</h3>
+      <div data-sim="circ" data-config='{"c":"cpd","state":null}' style="height:180px"></div>
+      <span class="eq" style="font-size:27px; align-self:center"><span class="m">v</span><sub>1</sub> = <span class="m">L</span> <span class="fr"><i>d<span class="m">i</span><sub>1</sub></i><i>d<span class="m">t</span></i></span> + <span class="m">M</span> <span class="fr"><i>d<span class="m">i</span><sub>2</sub></i><i>d<span class="m">t</span></i></span></span>
+      <div data-sim="ilcore" data-config='{"kind":"dir","h":285}'></div>
+      <div class="callout">DC flux <b>adds</b> in the outer legs: risk of saturation</div></div>
+    <div class="stack" style="gap:8px" data-step="1"><h3>Inverse coupling</h3>
+      <div data-sim="circ" data-config='{"c":"cpi","state":null}' style="height:180px"></div>
+      <span class="eq" style="font-size:27px; align-self:center"><span class="m">v</span><sub>1</sub> = <span class="m">L</span> <span class="fr"><i>d<span class="m">i</span><sub>1</sub></i><i>d<span class="m">t</span></i></span> − <span class="m">M</span> <span class="fr"><i>d<span class="m">i</span><sub>2</sub></i><i>d<span class="m">t</span></i></span></span>
+      <div data-sim="ilcore" data-config='{"kind":"inv","h":285}'></div>
+      <div class="callout">DC flux <b>cancels</b> in the outer legs, adds in the centre leg</div></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Coupling factor</small><span class="eq">k = <span class="fr"><i>M</i><i>L</i></span> = <span class="fr"><i>R<sub>c</sub></i><i>R<sub>o</sub> + R<sub>c</sub></i></span></span></div><div class="fxc"><small>Self inductance</small><span class="eq">L = <span class="fr"><i>N²(R<sub>o</sub> + R<sub>c</sub>)</i><i>R<sub>o</sub>(R<sub>o</sub> + 2R<sub>c</sub>)</i></span></span></div><div class="fxc"><small>DC flux, outer leg, direct</small><span class="eq">Φ = <span class="fr"><i>N·I</i><i>R<sub>o</sub></i></span></span></div><div class="fxc"><small>DC flux, outer leg, inverse</small><span class="eq">Φ = <span class="fr"><i>N·I</i><i>R<sub>o</sub> + 2R<sub>c</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Red: flux of winding 1. Blue: flux of winding 2. Circuits after Maniktala, Ch. 13; flux paths after İlker Şahin's thesis. N is the number of turns, R<sub>o</sub> and R<sub>c</sub> are the reluctances of an outer leg and of the centre leg, and I is the current of each phase.</p><p><b>Direct:</b> both currents enter dotted ends. The fluxes add in the outer legs and cancel in the centre leg.</p><ul><li>Click 1: <b>Inverse.</b> One winding is reversed, so the mutual term is negative. The DC fluxes oppose each other in the outer legs, and the core can be smaller.</li></ul><p><b>Setting k:</b> a larger gap in the centre leg raises R<sub>c</sub> and the coupling. A gap in the outer legs lowers it.</p><p>The DC cancellation holds only for equal phase currents.</p></aside>
+</section>
+
+<section class="slide p1" data-section="coupled" data-min="4" data-title="Steady state and transient">
+  <div class="sh"><div><div class="kicker"><b>Coupled inductors</b></div><h2>Inverse coupling: large for the ripple, small for a load step</h2></div></div>
+  <div class="body">
+    <div data-sim="ilss" data-config='{"h":650}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Both windings</small><span class="eq"><span class="fr"><i>di<sub>1</sub></i><i>dt</i></span> = <span class="fr"><i>v<sub>1</sub> + k·v<sub>2</sub></i><i>L(1 − k²)</i></span></span></div><div class="fxc key"><small>Steady state, D ≤ ½</small><span class="eq">L<sub>ss</sub> = <span class="fr"><i>L(1 − k²)</i><i>1 − kD/(1 − D)</i></span></span></div><div class="fxc key"><small>Load step, v<sub>1</sub> = v<sub>2</sub></small><span class="eq">L<sub>tr</sub> = L(1 − k)</span></div><div class="fxc"><small>Phase ripple</small><span class="eq">ΔI = <span class="fr"><i>V·D(1 − D)</i><i>f<sub>s</sub>L<sub>ss</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Dashed: two uncoupled inductors with L = L<sub>tr</sub>, so both versions react equally fast to a load step. The formulas are for inverse coupling; for direct coupling k changes its sign. For D above 0.5 use (1 − D)/D.</p><p>While phase 1 is on, v<sub>2</sub> = −v<sub>1</sub>·D/(1 − D). Inserted in the first equation, this gives L<sub>ss</sub>.</p><ul><li>Click 1: Direct, k = 0.5. The phase ripple is 2.5 times larger; the source calls it “not fruitful”.</li><li>Click 2: Inverse, k = 0.5: 0.49 times.</li><li>Click 3: Inverse, k = 0.8, D = 0.45: 0.19 times.</li></ul><p>The slope of i<sub>1</sub> + i<sub>2</sub> is (v<sub>1</sub> + v<sub>2</sub>)/L<sub>tr</sub>, so the output ripple does not change. The gain is a lower RMS and peak current in switches and windings.</p></aside>
+</section>
+
+<section class="slide p1" data-section="practice" data-min="3" data-title="Current balance">
+  <div class="sh"><div><div class="kicker"><b>Practice</b></div><h2>Balance: a duty error of 0.2 % moves 2.4 A</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ilbal" data-config='{"h":600}'></div>
+    <div class="callout">Each phase needs its own <b>current sensor and current loop</b></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Average of each phase</small><span class="eq">D<sub>i</sub>V<sub>in</sub> − V<sub>o</sub> = R·I<sub>i</sub></span></div><div class="fxc key"><small>Difference</small><span class="eq">I<sub>1</sub> − I<sub>2</sub> = <span class="fr"><i>ΔD·V<sub>in</sub></i><i>R</i></span></span></div><div class="fxc"><small>Here</small><span class="eq"><span class="fr"><i>0.002·12 V</i><i>10 mΩ</i></span> = 2.4 A</span></div><div class="fxc"><small>Residual ripple at D = 0.5</small><span class="eq">ΔI<sub>Σ</sub> = ΔI<sub>L</sub>·(1 − L<sub>1</sub>/L<sub>2</sub>)</span></div></div></div>
+  <aside class="notes"><p>A two-phase buck, added here as a worked example. The average inductor voltage is zero, so only the small series resistance R limits the difference between the phases.</p><ul><li>Click 0: Identical phases share equally.</li><li>Click 1: A duty error of 0.2 % is 24 mV, and with 10 mΩ this drives 2.4 A. The lower the resistance, the worse the open-loop sharing.</li><li>Click 2: A 20 % difference in L does not change the averages. The cancellation is no longer complete, and 1 A of ripple remains at f<sub>s</sub>.</li></ul><p><b>Solutions:</b> peak or average current control in each phase, or a slow balancing loop that trims each duty.</p></aside>
+</section>
+
+<section class="slide p1" data-section="practice" data-min="2" data-title="Gains and challenges">
+  <div class="sh"><div><div class="kicker"><b>Practice</b></div><h2>What you gain, what you pay</h2></div></div>
+  <div class="body cols-2" style="gap:30px 60px; align-content:center">
+    <div class="ledger plain gain">
+      <div class="lh">Gain</div>
+      <div class="li"><span><b>Less ripple</b> at N times the frequency</span></div>
+      <div class="li"><span><b>Smaller</b> inductors, EMI filter and capacitors</span></div>
+      <div class="li"><span><b>Longer capacitor life:</b> less RMS current, less heat</span></div>
+      <div class="li"><span><b>Heat spread</b> over N stages; redundancy</span></div>
+      <div class="li"><span><b>Flat efficiency</b> with phase shedding</span></div>
+    </div>
+    <div class="ledger plain cost" data-step="1">
+      <div class="lh">Pay</div>
+      <div class="li"><span><b>More parts:</b> switches, drivers, current sensors</span></div>
+      <div class="li"><span><b>Current balance</b> between the phases</span></div>
+      <div class="li"><span><b>Synchronised clocks</b> with an exact phase shift</span></div>
+      <div class="li"><span><b>Coupled inductor design:</b> DC bias, saturation</span></div>
+      <div class="li"><span><b>Hot spots</b> if a phase carries more current</span></div>
+    </div>
+    <div class="callout" data-step="2" style="grid-column:1/-1"><b>Used in</b> solar MPPT charge controllers, EV charging stations, on-board chargers, PFC front ends, processor supplies</div>
+  </div>
+  <aside class="notes"><p><b>Dynamics:</b> N phases can react N times per switching period, and the parallel inductors act as L/N.</p><p><b>Redundancy</b> is real only if a failed phase can be isolated and the others can carry the load.</p><ul><li>Click 1: The part count grows with N while the peak ripple falls as 1/N, so each added phase brings less than the one before.</li><li>Click 2: The author names solar charge controllers, EV charging stations and on-board chargers. The two TI documents add PFC front ends and multiphase buck supplies.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="practice" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Shift by 360°/N</h3><p>The ripple falls and its frequency rises to N·f<sub>s</sub>. No extra power parts against paralleling.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>D = k/N is the target</h3><p>There the ripple of the summed current and the capacitor RMS current both vanish.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Shed phases</h3><p>Keep each active phase near its best current. Shift the remaining ones again.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Couple inversely</h3><p>Large inductance for the ripple, small for the load step. Keep the currents balanced.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p><b>Example:</b> a 48 V to 12 V buck has D = 0.25. Four phases remove the output ripple. With two phases K = (1 − 2D)/(1 − D) = 0.67.</p><p>All results assume ideal switches, continuous conduction, a constant output voltage and, unless stated otherwise, identical phases. The capacitor current vanishes at D = k/N only if the inductor ripple is neglected.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

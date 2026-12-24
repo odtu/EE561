@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase-Shifted Full Bridge, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Phase-Shifted Full Bridge" data-author="after İlker Şahin" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="Phase shift">
+  <div class="sh"><div><div class="kicker"><b>PSFB in eight slides</b></div><h2>Two 50 % legs; the angle sets V<sub>o</sub></h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfbps" data-config='{"h":530}'></div>
+    <div class="strip n2">
+      <div class="callout">Q<sub>1</sub>/Q<sub>3</sub> <b>lead</b>: end power transfer</div>
+      <div class="callout">Q<sub>2</sub>/Q<sub>4</sub> <b>lag</b>: start power transfer</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "fbst", "head": "One period, in order", "rows": [{"st": "zt", "t": "0 to δ", "eq": "v<sub>AB</sub> = 0, &nbsp;v<sub>rect</sub> = 0"}, {"st": "p", "t": "δ to 180°", "eq": "v<sub>AB</sub> = +V<sub>in</sub>, &nbsp;v<sub>rect</sub> = V<sub>in</sub>/K"}, {"st": "zb", "t": "180° to 180° + δ", "eq": "v<sub>AB</sub> = 0, &nbsp;v<sub>rect</sub> = 0"}, {"st": "n", "t": "180° + δ to 360°", "eq": "v<sub>AB</sub> = −V<sub>in</sub>, &nbsp;v<sub>rect</sub> = V<sub>in</sub>/K"}]}'></div><div class="fxr"><div class="fxc key"><small>Angle for a wanted output</small><span class="eq">δ = 180°(1 − KV<sub>o</sub>/V<sub>in</sub>)</span></div><div class="fxc"><small>Ripple of the filter current</small><span class="eq">ΔI = V<sub>o</sub>(1 − D<sub>y</sub>)/(2f<sub>s</sub>L<sub>f</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>Each leg is a fixed 50 % square wave. v<sub>AB</sub> is non-zero only while two diagonal switches overlap.</p>
+    <p>δ is the zero-state angle (Ruan). Many datasheets use the overlap angle, where a larger angle gives more voltage.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Half a cycle">
+  <div class="sh"><div><h2>Half a cycle in seven modes</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"psfb","schW":880,"wh":430}'></div></div>
+  <aside class="notes">
+    <p>The short intervals are drawn longer than in reality.</p>
+    <p><b>t<sub>0</sub> to t<sub>1</sub>:</b> the leading leg moves, pushed by the load current.</p>
+    <p><b>t<sub>1</sub> to t<sub>2</sub>:</b> zero state, current without power.</p>
+    <p><b>t<sub>2</sub> to t<sub>5</sub>:</b> both rectifier diodes conduct, the transformer is shorted, only L<sub>r</sub> sets i<sub>p</sub>. This time is lost for the output (orange).</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Two legs, two energy sources">
+  <div class="sh"><div><h2>The load pushes node A; only L<sub>r</sub> pushes node B</h2></div></div>
+  <div class="body cols-2" style="gap:50px; grid-template-rows: 420px 1fr">
+    <div data-sim="circ" data-config='{"c":"eqlead","state":"p"}' style="height:420px"></div>
+    <div data-sim="circ" data-config='{"c":"eqlag","state":"p"}' style="height:420px"></div>
+    <div class="stack"><p>L<sub>r</sub> + K²L<sub>f</sub>: <b>stiff current</b></p><span class="eq box" style="align-self:flex-start"><span class="m">t</span><sub>d</sub> &gt; 2<span class="m">CV</span><sub>in</sub>/<span class="m">I</span><sub>1</sub></span></div>
+    <div class="stack"><p>Transformer shorted: <b>L<sub>r</sub> alone</b></p><span class="eq box" style="align-self:flex-start">½<span class="m">L</span><sub>r</sub><span class="m">I</span><sub>2</sub>² &gt; <span class="m">CV</span><sub>in</sub>²</span></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Needed, 373 V</small><span class="eq">CV<sub>in</sub>² = 15 µJ</span></div><div class="fxc"><small>Node A has, 10 A</small><span class="eq">½(L<sub>r</sub> + K²L<sub>f</sub>)I<sub>1</sub>² = 3.9 mJ</span></div><div class="fxc"><small>Node B has, 10 A</small><span class="eq">½L<sub>r</sub>I<sub>2</sub>² = 133 µJ</span></div></div></div>
+  <aside class="notes">
+    <p><b>Node A:</b> D<sub>R1</sub> still conducts, so L<sub>f</sub> is in series with L<sub>r</sub>. The current is constant and the node always arrives.</p>
+    <p><b>Node B:</b> both diodes conduct and L<sub>f</sub> is disconnected. L<sub>r</sub> must do it alone.</p>
+    <p>C is the energy-equivalent C<sub>oss</sub> of one switch. Add ½C<sub>TR</sub>V<sub>in</sub>² for the winding capacitance.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Lagging-leg ZVS">
+  <div class="sh"><div><h2>Lagging leg: light load or a long wait loses ZVS</h2></div></div>
+  <div class="body"><div data-sim="psfblag" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Swing of node B</small><span class="eq">v<sub>B</sub> = Z<sub>1</sub>I<sub>2</sub> sin ω<sub>1</sub>t</span></div><div class="fxc key"><small>ZVS condition</small><span class="eq">Z<sub>1</sub>I<sub>2</sub> ≥ V<sub>in</sub></span></div><div class="fxc"><small>With</small><span class="eq">Z<sub>1</sub> = √(<span class="fr"><i>L<sub>r</sub></i><i>2C</i></span>), &nbsp;ω<sub>1</sub> = <span class="fr"><i>1</i><i>√(2L<sub>r</sub>C)</i></span></span></div></div></div>
+  <aside class="notes">
+    <ul>
+      <li><b>10 A:</b> the node arrives after 24 ns.</li>
+      <li>Click 1: <b>2 A,</b> the swing peaks at 223 V.</li>
+      <li>Click 2: <b>2 A, 60 µH,</b> 20 V left at the peak.</li>
+      <li>Click 3: <b>290 ns,</b> the current has reversed and ZVS is lost again.</li>
+    </ul>
+    <p>High V<sub>in</sub> is the hard corner.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Dead time">
+  <div class="sh"><div><h2>Dead time: a lower bound and a window</h2></div></div>
+  <div class="body" style="grid-template-columns: 1000px 1fr; gap:34px">
+    <div data-sim="psfbdt" data-config='{"w":1000,"h":760,"all":true}'></div>
+    <div class="stack" style="gap:26px; justify-content:center">
+      <p><b>Leading:</b> longer is safe</p>
+      <p><b>Lagging:</b> 24 to 227 ns at full load, closed below 3.3 A</p>
+      <div class="callout">Adapt the lagging dead time to the load</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Leading</small><span class="eq">t<sub>d</sub> &gt; 2CV<sub>in</sub>/I<sub>1</sub></span></div><div class="fxc"><small>Lagging, from</small><span class="eq">t<sub>23</sub> = <span class="fr"><i>1</i><i>ω<sub>1</sub></i></span> asin <span class="fr"><i>V<sub>in</sub></i><i>Z<sub>1</sub>I<sub>2</sub></i></span></span></div><div class="fxc"><small>Lagging, to</small><span class="eq">t<sub>24</sub> = t<sub>23</sub> + L<sub>r</sub>I<sub>3</sub>/V<sub>in</sub></span></div><div class="fxc"><small>With</small><span class="eq">I<sub>3</sub> = √(I<sub>2</sub>² − (V<sub>in</sub>/Z<sub>1</sub>)²)</span></div></div></div>
+  <aside class="notes">
+    <p>373 V, K = 3, L<sub>r</sub> = 24 µH, IRF840.</p>
+    <p><b>Leading leg:</b> the diode holds the node, so waiting costs only diode loss.</p>
+    <p><b>Lagging leg:</b> after t<sub>24</sub> the current reverses and the node leaves V<sub>in</sub> again.</p>
+    <p>Dashed: a fixed 200 ns misses the window below about 9 A.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Lr trade-off">
+  <div class="sh"><div><h2>L<sub>r</sub>: ZVS range against lost duty</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="psfblr" data-config='{"h":650}'></div>
+    <div class="strip n2">
+      <div class="callout">D<sub>loss</sub> = <b>4L<sub>r</sub>I<sub>o</sub>f<sub>s</sub>/(KV<sub>in</sub>)</b>: worst at low V<sub>in</sub>, full load</div>
+      <div class="callout">I<sub>o,min</sub> = <b>KV<sub>in</sub>√(2C/L<sub>r</sub>)</b>: worst at high V<sub>in</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Time lost per half period</small><span class="eq">Δt = L<sub>r</sub>(2I<sub>o</sub>/K)/V<sub>in</sub></span></div><div class="fxc"><small>Output</small><span class="eq">V<sub>o</sub> = (D − D<sub>loss</sub>)V<sub>in</sub>/K</span></div><div class="fxc key"><small>Duty limit at V<sub>in,min</sub></small><span class="eq">KV<sub>o</sub>/V<sub>in</sub> + D<sub>loss</sub> &lt; 1</span></div></div></div>
+  <aside class="notes">
+    <p>More L<sub>r</sub> stores more energy for node B, but i<sub>p</sub> needs more time to reverse.</p>
+    <ul>
+      <li>Click 1: twice the L<sub>r</sub> doubles D<sub>loss</sub> and lowers the ZVS limit only by √2.</li>
+      <li>Click 2: 36 µH and K = 2.6 fit again, with 15 % more primary current and diode voltage.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Rectifier ringing">
+  <div class="sh"><div><h2>The rectifier rings to twice its voltage</h2></div></div>
+  <div class="body"><div data-sim="psfbring" data-config='{"h":760}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Reflected capacitance</small><span class="eq">C′ = 4C<sub>DR</sub>/K²</span></div><div class="fxc key"><small>Undamped peak</small><span class="eq">v<sub>DR</sub> = 4V<sub>in</sub>/K</span></div><div class="fxc"><small>Surplus energy</small><span class="eq">½C′V<sub>in</sub>²</span></div><div class="fxc"><small>Extra current</small><span class="eq">V<sub>in</sub>/Z<sub>r</sub>, &nbsp;Z<sub>r</sub> = √(L<sub>r</sub>/C′)</span></div></div></div>
+  <aside class="notes">
+    <p>When D<sub>R1</sub> turns off, L<sub>r</sub> rings with its junction capacitance.</p>
+    <ul>
+      <li>Click 1: with parasitic damping.</li>
+      <li>Click 2: RC snubber, burns the surplus.</li>
+      <li>Click 3: clamping diodes return it to the source.</li>
+    </ul>
+    <p>RCD and active clamp send it to the load, the RCD only in part.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 560px; gap:50px; align-items:center">
+    <ol style="gap:18px">
+      <li><b>K</b> from V<sub>in,min</sub>, effective duty 0.85</li>
+      <li><b>L<sub>r</sub></b> = KV<sub>in,min</sub>D<sub>loss</sub>/(4I<sub>o</sub>f<sub>s</sub>), D<sub>loss</sub> ≈ 0.15</li>
+      <li><b>ZVS limit</b> at V<sub>in,max</sub>: I<sub>o</sub> &gt; KV<sub>in</sub>√(2C/L<sub>r</sub>)</li>
+      <li><b>Dead times</b>: separate for each leg</li>
+      <li><b>Diodes</b>: 2V<sub>in,max</sub>/K plus ringing, choose a clamp</li>
+      <li>Blocking capacitor or peak-current control</li>
+    </ol>
+    <table class="tb md">
+      <tr><th>Example</th><th>540 W, 54 V, 100 kHz</th></tr>
+      <tr><td>V<sub>in</sub></td><td>210 to 373 V</td></tr>
+      <tr><td>K, L<sub>r</sub>, L<sub>f</sub></td><td>3, 24 µH, 75 µH</td></tr>
+      <tr><td>D<sub>loss</sub>, 10 A</td><td>0.15 at 210 V, 0.09 at 373 V</td></tr>
+      <tr><td>Lagging ZVS</td><td>above 2.2 A … 3.3 A</td></tr>
+      <tr><td>Leading ZVS</td><td>above 0.9 A … 1.2 A (200 ns)</td></tr>
+      <tr><td>Diode stress</td><td>249 V ideal, 497 V undamped</td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    <p>Check both corners: lowest V<sub>in</sub> at full load for the duty, highest V<sub>in</sub> at light load for ZVS.</p>
+    <p>Leave margin. In the measured prototype the lagging leg lost ZVS at one third load, although the equation predicted ZVS there.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

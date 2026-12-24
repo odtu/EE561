@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multilevel Converters, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Multilevel Converters" data-author="after S. İdacı, M. A. Evlice, E. Topaloğlu Kurmaç" data-kind="short" data-alt="https://aytunc-evlice.github.io/EE561-Presentation/">
+<div id="deck">
+<div id="progress"></div>
+
+<!-- ================= a. building the levels (after S. İdacı) -->
+<section class="slide p1" data-section="build" data-title="More levels, smaller steps">
+  <div class="sh"><div><div class="kicker"><b>1 · Building the levels</b></div><h2>N levels: steps of V<sub>dc</sub>/(N − 1)</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="mllevels"></div>
+    <div class="strip n2">
+      <div class="callout">Device voltage, dv/dt and ripple fall by about <b>1/(N − 1)</b></div>
+      <div class="callout">Price: <b>2(N − 1)</b> switches per leg, <b>N − 2</b> capacitor voltages to hold</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Output with k of N − 1 steps</small><span class="eq">v<sub>aO</sub> = −<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span> + k·<span class="fr"><i>V<sub>dc</sub></i><i>N − 1</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Each switch blocks</small><span class="eq"><span class="fr"><i>V<sub>dc</sub></i><i>N − 1</i></span> = 800, 400, 200 V</span></div><div class="fxc" style="flex:1 1 auto"><small>Levels of v<sub>ab</sub></small><span class="eq">2N − 1 = 3, 5, 9</span></div><div class="fxc" style="flex:1 1 auto"><small>Fundamental, m = 0.9</small><span class="eq">V̂<sub>1</sub> = m·<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span> = 360 V</span></div></div></div>
+  <aside class="notes"><p>The leg is a selector: the lever connects the output to one of N taps of the DC link. PWM moves it between the two taps next to the dashed sine.</p><p>All three legs use the same 800 V link and carrier frequency. With more levels the pulses are smaller, so the THD of v<sub>aO</sub> falls from 121 % to 33 %.</p><p>Devices with a lower voltage rating also switch with less energy, so f<sub>sw</sub> can rise.</p></aside>
+</section>
+
+<section class="slide p1" data-section="build" data-steps="3" data-title="Clamp: NPC, T-type, ANPC">
+  <div class="sh"><div><div class="kicker"><b>1 · Building the levels</b></div><h2>Clamp: connect the output to the midpoint</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="leg" data-config='{"topos":["npc","ttype","anpc"],"topo":"npc","lockMode":true,"schW":660,"steps":{"0":{"topo":"npc","state":"O","sign":1},"1":{"topo":"ttype","state":"O","sign":1},"2":{"topo":"anpc","state":"Ou","sign":1},"3":{"topo":"anpc","state":"Ol","sign":1}}}'></div>
+    <div class="strip">
+      <div class="callout"><b>NPC:</b> all devices block V<sub>dc</sub>/2, uneven losses</div>
+      <div class="callout"><b>T-type:</b> one device in P and N, but S1, S4 block V<sub>dc</sub></div>
+      <div class="callout"><b>ANPC:</b> two 0 V paths, so the loss can be shared</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Leg state s = +1, 0, −1</small><span class="eq">v<sub>aO</sub> = s·<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>NPC, T-type gate pairs</small><span class="eq">S3 = <span style="text-decoration:overline">S1</span>, &nbsp;S4 = <span style="text-decoration:overline">S2</span></span></div><div class="fxc" style="flex:1 1 auto"><small>Average midpoint current</small><span class="eq">⟨i<sub>O</sub>⟩ = (1 − |r|)·i<sub>a</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>NPC average currents, PF = 1</small><span class="eq">S1: <span class="fr"><i>mÎ</i><i>4</i></span> &nbsp; S2: <span class="fr"><i>Î</i><i>π</i></span> &nbsp; D5: <span class="fr"><i>Î</i><i>π</i></span> − <span class="fr"><i>mÎ</i><i>4</i></span></span></div></div></div>
+  <aside class="notes"><p>Click 0: NPC. The clamp diodes D5, D6 tie the output to O, so an off switch sees only half the link.</p><p>Click 1: T-type. One bidirectional path to O, one device in P and N.</p><p>Clicks 2–3: ANPC. The 0 V path goes through the upper or the lower half. The controller chooses which devices heat up.</p><p>In every 0 V state i<sub>a</sub> flows through the midpoint and shifts C1 against C2. NPC hot spots: S1, S4 as inverter, S2, S3 as rectifier.</p></aside>
+</section>
+
+<section class="slide p1" data-section="build" data-steps="3" data-title="Float and combine: FC, 5L-ANPC">
+  <div class="sh"><div><div class="kicker"><b>1 · Building the levels</b></div><h2>Float: a charged capacitor adds a level</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="leg" data-config='{"topos":["fc","anpc5"],"topo":"fc","state":"10","lockMode":true,"schW":660,"steps":{"0":{"topo":"fc","state":"10","sign":1},"1":{"topo":"fc","state":"01","sign":1},"2":{"topo":"anpc5","state":"u10","sign":1},"3":{"topo":"anpc5","state":"u01","sign":1}}}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>Flying capacitor</b> at V<sub>dc</sub>/2: states 10 and 01 give 0 V and move charge in opposite directions</div>
+      <div class="callout"><b>5L-ANPC</b>, C<sub>fc</sub> at V<sub>dc</sub>/4: S5–S8 pick the half at f<sub>1</sub>, the cell adds the PWM</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Flying-capacitor leg</small><span class="eq">v<sub>aO</sub> = −<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span> + S1(V<sub>dc</sub> − v<sub>fc</sub>) + S2·v<sub>fc</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Capacitor current</small><span class="eq">C<sub>fc</sub>·dv<sub>fc</sub>/dt = (S1 − S2)·i<sub>a</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Size, 100 A, 10 kHz, 20 V</small><span class="eq">C<sub>fc</sub> ≥ <span class="fr"><i>Î</i><i>2f<sub>sw</sub>ΔV</i></span> = 250 µF</span></div></div></div>
+  <aside class="notes"><p>Clicks 0–1: states 10 and 01 both give 0 V. In 10 the current charges C<sub>fc</sub>, in 01 it discharges it. Equal times keep the voltage constant.</p><p>Clicks 2–3: the 5L-ANPC uses the same cell at V<sub>dc</sub>/4 behind a slow selector: v<sub>aO</sub> = (S1 + S2)·V<sub>dc</sub>/4 in the upper half, V<sub>dc</sub>/2 less in the lower half.</p><p>The capacitor must be charged before start-up, and its voltage must be measured.</p></aside>
+</section>
+
+<section class="slide p1" data-section="build" data-title="Choosing a leg">
+  <div class="sh"><div><div class="kicker"><b>1 · Building the levels</b></div><h2>Choosing a leg</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; gap:18px; align-content:center">
+    <table class="tb gc topo">
+      <tr><th></th><th>Leg</th><th>Devices</th><th>Each blocks</th><th class="c">States / levels</th><th class="g">+</th><th class="b">−</th><th>Typical use</th></tr>
+      <tr><td class="th" data-sim="legthumb" data-config='{"topo":"2l"}'></td><td><b>2-level</b></td><td>2 switches</td><td>V<sub>dc</sub></td><td class="c">2 / 2</td><td>simplest</td><td>large steps</td><td>≤ 1 kV drives</td></tr>
+      <tr><td class="th" data-sim="legthumb" data-config='{"topo":"npc"}'></td><td><b>NPC</b></td><td>4 switches, 2 diodes</td><td>V<sub>dc</sub>/2</td><td class="c">3 / 3</td><td>low device voltage</td><td>uneven losses</td><td>MV drives, PV</td></tr>
+      <tr><td class="th" data-sim="legthumb" data-config='{"topo":"ttype"}'></td><td><b>T-type</b></td><td>4 switches</td><td>V<sub>dc</sub> outer, V<sub>dc</sub>/2 inner</td><td class="c">3 / 3</td><td>low conduction loss</td><td>outer switches see V<sub>dc</sub></td><td>≤ 1 kV: UPS, PV</td></tr>
+      <tr><td class="th" data-sim="legthumb" data-config='{"topo":"anpc"}'></td><td><b>ANPC</b></td><td>6 switches</td><td>V<sub>dc</sub>/2</td><td class="c"><b>6</b> / 3</td><td>losses shared</td><td>more switches</td><td>1500 V PV, SiC</td></tr>
+      <tr><td class="th" data-sim="legthumb" data-config='{"topo":"fc"}'></td><td><b>Flying cap.</b></td><td>4 switches, C<sub>fc</sub></td><td>V<sub>dc</sub>/2</td><td class="c"><b>4</b> / 3</td><td>ripple at 2f<sub>sw</sub></td><td>large C<sub>fc</sub>, pre-charge</td><td>DC–DC, GaN</td></tr>
+      <tr><td class="th" data-sim="legthumb" data-config='{"topo":"anpc5"}'></td><td><b>5L-ANPC</b></td><td>8 switches, C<sub>fc</sub></td><td>V<sub>dc</sub>/2, V<sub>dc</sub>/4</td><td class="c"><b>8</b> / 5</td><td>five levels</td><td>two voltages to hold</td><td>MV drives</td></tr>
+    </table>
+    <div class="callout">More states than levels: <b>redundant states</b>, used to balance capacitors and losses</div>
+  </div>
+  <aside class="notes"><p><b>Below about 1 kV:</b> T-type for low conduction loss, two-level when cost decides.</p><p><b>1500 V PV and MV drives:</b> NPC or ANPC, because every device blocks half the link.</p><p><b>Five levels:</b> the 5L-ANPC needs two controlled voltages, the midpoint and C<sub>fc</sub>.</p><p>A leg with more states than levels can choose between states with the same output. NPC and T-type have no such choice inside one leg; they use the choice between the three phases.</p></aside>
+</section>
+
+<!-- ================= b. running the levels (after M. A. Evlice) -->
+<section class="slide p1" data-section="run" data-title="Carrier PWM">
+  <div class="sh"><div><div class="kicker"><b>2 · Running the levels</b></div><h2>N levels need N − 1 carriers, all in phase (PD)</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="mlpwm" data-config='{"h":700}'></div>
+    <div class="strip n2">
+      <div class="callout">One carrier set for all three phases</div>
+      <div class="callout">PD and POD: same leg voltage THD, but <b>PD has the lower v<sub>ab</sub> THD</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Level = carriers below r</small><span class="eq">v<sub>aO</sub> = −<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span> + k·<span class="fr"><i>V<sub>dc</sub></i><i>N − 1</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Average over T<sub>s</sub></small><span class="eq">⟨v<sub>aO</sub>⟩ = r·<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>N = 3, r = 0.6</small><span class="eq">60 % at P, 40 % at O → 240 V</span></div><div class="fxc" style="flex:1 1 auto"><small>Line voltage, m = 0.9</small><span class="eq">V<sub>LL,rms</sub> = <span class="fr"><i>√3</i><i>2√2</i></span>·mV<sub>dc</sub> = 441 V</span></div></div></div>
+  <aside class="notes"><p>The reference is compared with N − 1 stacked carriers. The number of carriers below it is the level.</p><p>Click 1: three levels. The positive half switches between P and O, the negative half between O and N.</p><p>Click 2: POD mirrors the lower carriers. Two phases in opposite halves then switch almost together, and v<sub>ab</sub> pulses over two steps.</p><p>Click 3: five levels with PD: 18 % line THD. POD gives 30 %.</p></aside>
+</section>
+
+<section class="slide p1" data-section="run" data-title="Overmodulation and min-max">
+  <div class="sh"><div><div class="kicker"><b>2 · Running the levels</b></div><h2>Min-max offset: 15 % more voltage before clipping</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="mlinj" data-config='{"h":690}'></div>
+    <div class="strip">
+      <div class="callout"><span class="m">r</span><sub>0</sub> = −(max + min)/2, same as SVPWM</div>
+      <div class="callout">Linear up to <span class="m">m</span> = 2/√3 = <b>1.155</b></div>
+      <div class="callout">Square-wave limit: 4/π, <b>509 V</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Worst instant, θ = 30°</small><span class="eq"><span class="fr"><i>√3</i><i>2</i></span>·m ≤ 1</span></div><div class="fxc" style="flex:1 1 auto"><small>Clipped sine, m &gt; 1</small><span class="eq">V̂<sub>1</sub> = <span class="fr"><i>V<sub>dc</sub></i><i>2</i></span>·<span class="fr"><i>2</i><i>π</i></span>[m·asin<span class="fr"><i>1</i><i>m</i></span> + √(1 − 1/m²)]</span></div><div class="fxc" style="flex:1 1 auto"><small>Third harmonic instead</small><span class="eq">r<sub>0</sub> = <span class="fr"><i>m</i><i>6</i></span>·sin 3θ</span></div><div class="fxc key" style="flex:1 1 auto"><small>V<sub>dc</sub> for a 400 V grid</small><span class="eq">653 V → √2·V<sub>LL</sub> = 566 V</span></div></div></div>
+  <aside class="notes"><p>Click 0: At m = 1 the sine just touches the limit.</p><p>Click 1: At m = 1.3 it asks for 520 V and gets 453 V. The clipped tops add 5th and 7th harmonics to v<sub>ab</sub>.</p><p>Click 2: M = 1.15 still clips.</p><p>Click 3: the dashed offset r<sub>0</sub> centres the three references. All stay inside ±1, and v<sub>ab</sub> is unchanged because the offset cancels. The third harmonic is a different offset with the same limit.</p></aside>
+</section>
+
+<section class="slide p1" data-section="run" data-title="Capacitor balancing">
+  <div class="sh"><div><div class="kicker"><b>2 · Running the levels</b></div><h2>Redundant states keep the capacitors at their voltage</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="mlbal" data-config='{"h":620}'></div>
+  </div>
+  <div class="fx"><table class="states"><tr><th>Redundant pair</th><th>State</th><th>Output</th><th>Capacitor current</th><th>Effect</th></tr>
+<tr><td class="st">NPC midpoint, i<sub>a</sub> = +10 A, i<sub>b</sub> = i<sub>c</sub> = −5 A</td><td>POO</td><td>v<sub>ab</sub> = +400 V, v<sub>bc</sub> = 0</td><td>i<sub>O</sub> = i<sub>b</sub> + i<sub>c</sub> = −10 A</td><td>v<sub>C1</sub> falls, v<sub>C2</sub> rises</td></tr>
+<tr><td class="st">NPC midpoint, same currents</td><td>ONN</td><td>v<sub>ab</sub> = +400 V, v<sub>bc</sub> = 0</td><td>i<sub>O</sub> = i<sub>a</sub> = +10 A</td><td>v<sub>C1</sub> rises, v<sub>C2</sub> falls</td></tr>
+<tr><td class="st">Flying capacitor, one leg</td><td>10</td><td>v<sub>aO</sub> = 0</td><td>i<sub>fc</sub> = +i<sub>a</sub></td><td>charges for i<sub>a</sub> &gt; 0, discharges for i<sub>a</sub> &lt; 0</td></tr>
+<tr><td class="st">Flying capacitor, one leg</td><td>01</td><td>v<sub>aO</sub> = 0</td><td>i<sub>fc</sub> = −i<sub>a</sub></td><td>discharges for i<sub>a</sub> &gt; 0, charges for i<sub>a</sub> &lt; 0</td></tr></table><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Midpoint</small><span class="eq">C·d(v<sub>C1</sub> − v<sub>C2</sub>)/dt = Σ(1 − |r<sub>x</sub>|)·i<sub>x</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Effect of the offset, inverter</small><span class="eq">Δi<sub>O</sub> = −r<sub>0</sub>·Σ|i<sub>x</sub>|</span></div><div class="fxc key" style="flex:1 1 auto"><small>Controller</small><span class="eq">r<sub>0</sub> = K<sub>p</sub>ΔV + K<sub>i</sub>∫ΔV dt</span></div><div class="fxc" style="flex:1 1 auto"><small>Flying capacitor, per period</small><span class="eq">|Δv<sub>fc</sub>| = |i<sub>a</sub>|(1 − |r|)T<sub>s</sub>/C<sub>fc</sub></span></div></div></div>
+  <aside class="notes"><p>Click 0: C1 starts 40 V above C2. The 150 Hz ripple has no average, so the error stays.</p><p>Click 1: the PI controller lifts all references by r<sub>0</sub>. More midpoint current flows in, and v<sub>C1</sub> falls. The load sees no change.</p><p>Click 2: 10 and 01 in turn keep the 60 V error.</p><p>Click 3: the state is chosen from the sign of i<sub>a</sub>(V<sub>fc</sub>* − v<sub>fc</sub>).</p><p>As a rectifier the sign of r<sub>0</sub> reverses. With purely reactive current it has no effect.</p></aside>
+</section>
+
+<section class="slide p1" data-section="run" data-title="Grid current control">
+  <div class="sh"><div><div class="kicker"><b>2 · Running the levels</b></div><h2>The angle moves P, the size moves Q; PIs in dq set both</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div style="display:grid; grid-template-columns: 714px 1fr; gap:34px; min-height:0">
+      <div data-sim="mlgrid" data-config='{"h":620}'></div>
+      <div data-sim="mlctl" style="height:100%"></div>
+    </div>
+    <div class="strip n2">
+      <div class="callout"><span class="m">P</span> = 3<span class="m">EV</span> sin <span class="m">δ</span>/(2<span class="m">X</span>), &nbsp; <span class="m">Q</span> ≈ 3<span class="m">E</span>(<span class="m">V</span> − <span class="m">E</span>)/(2<span class="m">X</span>), peak values</div>
+      <div class="callout">In dq the 50 Hz sines are constants: a PI leaves <b>no steady-state error</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Current</small><span class="eq">I = (V − E)/(jωL), &nbsp;ωL = 0.63 Ω</span></div><div class="fxc" style="flex:1 1 auto"><small>Power in dq</small><span class="eq">P = <span class="fr"><i>3</i><i>2</i></span>e<sub>d</sub>i<sub>d</sub>, &nbsp;Q = −<span class="fr"><i>3</i><i>2</i></span>e<sub>d</sub>i<sub>q</sub></span></div><div class="fxc key" style="flex:1 1 auto"><small>Voltage reference, d axis</small><span class="eq">v<sub>d</sub>* = PI(i<sub>d</sub>* − i<sub>d</sub>) + e<sub>d</sub> − ωL·i<sub>q</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>PI gains</small><span class="eq">K<sub>p</sub> = ω<sub>c</sub>L, &nbsp;K<sub>i</sub> = ω<sub>c</sub>R</span></div></div></div>
+  <aside class="notes"><p>Click 0: equal voltages, no current. The PLL gives the grid angle, and the measured currents become i<sub>d</sub>, i<sub>q</sub>.</p><p>Click 1: 3° ahead gives 27 A in phase with the grid, 13 kW. The current PIs set this small voltage difference.</p><p>Click 2: 5 % more voltage gives 26 A at 90° lag: reactive power only. The slower DC-voltage PI sets i<sub>d</sub>*.</p><p>Click 3: the midpoint PI adds r<sub>0</sub>. One loop holds the sum v<sub>C1</sub> + v<sub>C2</sub>, the other the difference.</p></aside>
+</section>
+
+<!-- ================= c. cascaded H-bridge (after E. Topaloğlu Kurmaç) -->
+<section class="slide p1" data-section="chb" data-title="Cascaded H-bridge">
+  <div class="sh"><div><div class="kicker"><b>3 · Cascaded H-bridge</b></div><h2>H cells in series: 2H + 1 levels per phase</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="chbcell"></div>
+  </div>
+  <div class="fx"><table class="states" data-celltab><tr><th>Cell state</th><th class="c">S<sub>1</sub></th><th class="c">S<sub>2</sub></th><th class="c">S<sub>3</sub></th><th class="c">S<sub>4</sub></th><th>v<sub>H</sub></th><th>Conducting, i &gt; 0</th><th>Conducting, i &lt; 0</th><th>Cell source, i &gt; 0</th></tr><tr data-cell="p"><td class="st">positive</td><td class="c g1">1</td><td class="c g1">1</td><td class="c g0">0</td><td class="c g0">0</td><td>+E</td><td>S1, S2</td><td>D1, D2</td><td>delivers energy</td></tr><tr data-cell="z"><td class="st">zero, upper</td><td class="c g1">1</td><td class="c g0">0</td><td class="c g1">1</td><td class="c g0">0</td><td>0</td><td>S1, D3</td><td>D1, S3</td><td>bypassed</td></tr><tr data-cell="y"><td class="st">zero, lower</td><td class="c g0">0</td><td class="c g1">1</td><td class="c g0">0</td><td class="c g1">1</td><td>0</td><td>S2, D4</td><td>D2, S4</td><td>bypassed</td></tr><tr data-cell="n"><td class="st">negative</td><td class="c g0">0</td><td class="c g0">0</td><td class="c g1">1</td><td class="c g1">1</td><td>−E</td><td>D3, D4</td><td>S3, S4</td><td>receives energy</td></tr></table><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Phase voltage</small><span class="eq">v<sub>AN</sub> = Σ v<sub>Hk</sub>, &nbsp;v<sub>H</sub> = (S<sub>1</sub> − S<sub>3</sub>)·E</span></div><div class="fxc" style="flex:1 1 auto"><small>Gate pairs</small><span class="eq">S<sub>4</sub> = <span style="text-decoration:overline">S<sub>1</sub></span>, &nbsp;S<sub>2</sub> = <span style="text-decoration:overline">S<sub>3</sub></span></span></div><div class="fxc" style="flex:1 1 auto"><small>States per phase</small><span class="eq">4<sup>H</sup> = 16 for H = 2</span></div><div class="fxc" style="flex:1 1 auto"><small>Switches, m levels</small><span class="eq">N<sub>sw</sub> = 6(m − 1) = 24</span></div></div></div>
+  <aside class="notes"><p>Click 0: both cells give +E.</p><p>Clicks 1–2: +E from cell 1 or from cell 2: redundant states that share the work.</p><p>Clicks 3–4: two of the six ways to make 0.</p><p>“Run PWM” steps through the states of two phase-shifted cells.</p><p>Every cell needs an isolated DC source: a transformer with diode rectifiers in drives (no power back to the grid), or PV and batteries. A STATCOM needs only capacitors. A failed cell can be bypassed.</p></aside>
+</section>
+
+<section class="slide p1" data-section="chb" data-title="Phase- and level-shifted PWM">
+  <div class="sh"><div><div class="kicker"><b>3 · Cascaded H-bridge</b></div><h2>Phase-shifted shares the work, level-shifted has lower THD</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="chbpwm" data-config='{"h":700}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>PS:</b> carriers shifted by 360°/(m − 1), f<sub>sw,inv</sub> = 2H·f<sub>dev</sub></div>
+      <div class="callout"><b>LS:</b> f<sub>dev</sub> = f<sub>cr</sub>/(m − 1) on average; rotate the cells every cycle</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Fundamental, both schemes</small><span class="eq">V̂<sub>AN1</sub> = m<sub>a</sub>·H·E = 2.4E</span></div><div class="fxc" style="flex:1 1 auto"><small>Line voltage</small><span class="eq">V<sub>AB1,rms</sub> = <span class="fr"><i>√3</i><i>√2</i></span>·m<sub>a</sub>HE = 2.94E</span></div><div class="fxc key" style="flex:1 1 auto"><small>PS gates, cell k</small><span class="eq">S<sub>1k</sub>: v<sub>m</sub> &gt; v<sub>crk</sub>, &nbsp;S<sub>3k</sub>: v<sub>m</sub> &lt; −v<sub>crk</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>LS bands</small><span class="eq">upper band → S<sub>1</sub>, lower band → S<sub>3</sub></span></div></div></div>
+  <aside class="notes"><p>Three cells, seven levels, the same average device frequency in both schemes.</p><p>Click 0: every cell has its own shifted carrier pair (solid and dashed), so all cells conduct about equally.</p><p>Click 1: At f<sub>dev</sub> = 10f<sub>1</sub> the first harmonic group of v<sub>AN</sub> lies at 60f<sub>1</sub>.</p><p>Clicks 2–3: stacked bands. Most harmonic energy sits in the carrier itself, which cancels in v<sub>AB</sub>: lower THD. But the inner cell conducts 86 % of the time, the outer one 10 %.</p></aside>
+</section>
+
+<section class="slide p1" data-section="chb" data-title="Equal and unequal DC voltages">
+  <div class="sh"><div><div class="kicker"><b>3 · Cascaded H-bridge</b></div><h2>Unequal DC: more levels per cell, less redundancy</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="chbdc" data-config='{"h":690}'></div>
+    <div class="strip n2">
+      <div class="callout">Equal: <b>2H + 1</b> levels, 4<sup>H</sup> states, identical cells</div>
+      <div class="callout">E, 2E: 7 levels. E, 3E: 9 levels. Few states, <b>not modular</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Equal cells</small><span class="eq">levels = 2H + 1</span></div><div class="fxc" style="flex:1 1 auto"><small>E, 2E, 4E …</small><span class="eq">levels = 2<sup>H+1</sup> − 1</span></div><div class="fxc key" style="flex:1 1 auto"><small>E, 3E, 9E …</small><span class="eq">levels = 3<sup>H</sup></span></div><div class="fxc" style="flex:1 1 auto"><small>No missing level if</small><span class="eq">E<sub>k</sub> ≤ E<sub>1</sub> + 2·Σ<sub>j&lt;k</sub> E<sub>j</sub></span></div></div></div>
+  <aside class="notes"><p>Top: the staircase nearest to the sine. Bottom: how many switching states make each level. The marker follows the level in use.</p><p>Click 0: three equal cells. 0 V has 20 states, so the load can be shared freely.</p><p>Click 1: two cells give the same seven levels with only 16 states.</p><p>Click 2: 3E ± E fills every gap, nine levels. The cells need different parts, so unequal cells are rare in industry.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sim-leg.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

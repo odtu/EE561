@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Switching and Resonant Converters — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Soft Switching" data-author="İlker Şahin" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Soft Switching and Resonant Converters</div>
+    <div class="sub">Switch when the voltage or the current is already zero</div>
+    <div class="src">Interactive version of the course slides by İlker Şahin</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Interactive version of the instructor's module. Every waveform is computed in the browser from the interval equations.</p>
+    <p>After this module you should be able to explain why a hard-switched cell loses energy at each transition, define ZVS and ZCS, analyse the quasi-resonant ZCS and ZVS buck converters interval by interval, and check whether soft switching holds at a given load.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="switching loss" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack">
+      <h3>Textbook</h3>
+      <ul>
+        <li>D. W. Hart, <i>Introduction to Power Electronics</i>, Prentice Hall, 1997. Chapter 9, Resonant Converters</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>Lectures</h3>
+      <ul>
+        <li>D. Perreault, MIT 6.622 Power Electronics, Lectures 33 and 34</li>
+        <li>Course material: <a href="https://ocw.mit.edu/courses/6-622-power-electronics-spring-2023/">MIT OpenCourseWare</a></li>
+        <li>Lecture videos: <a href="https://www.youtube.com/watch?v=V-mbUZhovOo&amp;list=PLUl4u3cNGP62UTc77mJoubhDELSC8lfR0&amp;index=26">YouTube playlist</a></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>The two quasi-resonant converters follow Hart, Chapter 9, with the same symbols. The motivation part follows the MIT lectures.</p>
+    <p>Symbols used on all slides: L<sub>r</sub> and C<sub>r</sub> are the resonant components, Z<sub>0</sub> = √(L<sub>r</sub>/C<sub>r</sub>) is the characteristic impedance and ω<sub>0</sub> = 1/√(L<sub>r</sub>C<sub>r</sub>) the natural frequency. V<sub>s</sub> is the input voltage, V<sub>o</sub> the output voltage and I<sub>o</sub> the output current.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="switching loss" data-min="3" data-title="Why voltage and current overlap">
+  <div class="sh"><div><div class="kicker"><b>Switching loss</b></div><h2>The circuit itself forces voltage and current to overlap</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"hard","schW":760,"wh":440}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Energy of one turn-on</small><span class="eq">E<sub>on</sub> = ½V<sub>s</sub>I<sub>o</sub>t<sub>on</sub></span></div><div class="fxc"><small>Energy of one turn-off</small><span class="eq">E<sub>off</sub> = ½V<sub>s</sub>I<sub>o</sub>t<sub>off</sub></span></div><div class="fxc key"><small>Switching loss</small><span class="eq">P<sub>sw</sub> = ½V<sub>s</sub>I<sub>o</sub>(t<sub>on</sub> + t<sub>off</sub>)f<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>The transitions are drawn much longer than in reality.</p>
+    <ul>
+      <li>A slow device is only half of the reason. The inductor current must always have a path, so the diode conducts until the switch carries all of I<sub>o</sub>. A conducting diode keeps the switch at V<sub>s</sub>.</li>
+      <li><b>Turn-on:</b> the current rises first, at full voltage. Then the voltage falls, at full current.</li>
+      <li><b>Turn-off:</b> the order is reversed. The voltage rises first, then the current falls.</li>
+      <li>The power reaches V<sub>s</sub>I<sub>o</sub> in both transitions. With linear edges the energy is the area of a triangle.</li>
+    </ul>
+    <p>Diode reverse recovery and the output capacitance of the switch add more loss. They are left out here.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="switching loss" data-min="2.5" data-title="Frequency trade-off">
+  <div class="sh"><div><div class="kicker"><b>Switching loss</b></div><h2>Higher frequency: smaller filter, more loss</h2></div></div>
+  <div class="body"><div data-sim="swfreq"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Filter inductance</small><span class="eq">L = <span class="fr"><i>V<sub>s</sub>D(1 − D)</i><i>f<sub>s</sub>ΔI</i></span></span></div><div class="fxc key"><small>Switching loss</small><span class="eq">P<sub>sw</sub> = ½V<sub>s</sub>I<sub>o</sub>(t<sub>on</sub> + t<sub>off</sub>)f<sub>s</sub></span></div><div class="fxc"><small>100 kHz, 100 ns</small><span class="eq">½·400·10·10<sup>−7</sup>·10<sup>5</sup> = 20 W</span></div></div></div>
+  <aside class="notes">
+    <p>Switching loss puts a practical limit on f<sub>s</sub>. A higher f<sub>s</sub> reduces the filter, the transformer and the output ripple, but the loss grows in proportion.</p>
+    <ul>
+      <li>Click 0: 100 kHz and 100 ns give 20 W, which is 1 % of the output, with a 500 µH filter inductor.</li>
+      <li>Click 1: At 400 kHz the inductor is four times smaller and the loss is four times higher.</li>
+      <li>Click 2: transitions of 30 ns bring the loss back to 24 W.</li>
+    </ul>
+    <p>So there are two ways out: faster transitions, or transitions without overlap. The example values are for illustration.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="switching loss" data-min="2.5" data-title="Gate resistance">
+  <div class="sh"><div><div class="kicker"><b>Switching loss</b></div><h2>A smaller gate resistor cuts loss and raises EMI</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="swgate"></div>
+    <div class="callout" data-step="1">The larger EMI filter can cost more than the smaller passives save</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage transition</small><span class="eq">t<sub>r</sub> ≈ <span class="fr"><i>R<sub>g</sub>Q<sub>gd</sub></i><i>V<sub>drive</sub> − V<sub>plateau</sub></i></span></span></div><div class="fxc"><small>Energy of the edge</small><span class="eq">E = ½V<sub>s</sub>I<sub>o</sub>t<sub>r</sub></span></div><div class="fxc key"><small>Second corner of the spectrum</small><span class="eq">f<sub>c</sub> = <span class="fr"><i>1</i><i>πt<sub>r</sub></i></span></span></div><div class="fxc"><small>Slope</small><span class="eq"><span class="fr"><i>dv</i><i>dt</i></span> = <span class="fr"><i>V<sub>s</sub></i><i>t<sub>r</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The gate resistor sets the switching speed. It is the simplest way to reduce switching loss, up to the speed that the device allows.</p>
+    <ul>
+      <li>From 20 Ω to 5 Ω the edge is four times faster and its energy is four times smaller.</li>
+      <li>The envelope of a trapezoidal wave falls at 20 dB per decade, and at 40 dB per decade above f<sub>c</sub>. A faster edge moves f<sub>c</sub> up, so the high-frequency part grows.</li>
+      <li>Fast dv/dt and di/dt also cause ringing and false turn-on.</li>
+    </ul>
+    <p>In some designs the added EMI filter outweighs the saving in the main passives. The next idea is to change the shape of the waveforms.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="switching loss" data-min="2.5" data-title="The snubber idea">
+  <div class="sh"><div><div class="kicker"><b>Switching loss</b></div><h2>First idea: delay the voltage or the current with a snubber</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"cols":2,"figs":[{"c":"snC","state":"a","cap":"<b>Turn-off:</b> C takes the current, so the voltage rises slowly"},{"c":"snL","state":"a","cap":"<b>Turn-on:</b> L limits di/dt, so the current rises slowly"},{"c":"snC","state":"b","step":1,"cap":"Next turn-on: <b>½CV²</b> is burned in R"},{"c":"snL","state":"b","step":1,"cap":"Next turn-off: <b>½LI²</b> is burned in R"}]}'></div>
+    <div class="callout" data-step="1">The switch is relieved, but the energy still becomes heat <b>in every period</b></div>
+  </div>
+  <div class="fx"><div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start"><div data-sim="states" data-config='{"c": "snC", "head": "Turn-off snubber", "rows": [{"st": "a", "t": "S opens", "eq": "dv<sub>S</sub>/dt = i<sub>C</sub>/C"}, {"st": "b", "t": "S closes", "eq": "C discharges through R", "k": 1}]}'></div><div data-sim="states" data-config='{"c": "snL", "head": "Turn-on snubber", "rows": [{"st": "a", "t": "S closes", "eq": "di<sub>S</sub>/dt = v<sub>L</sub>/L"}, {"st": "b", "t": "S opens", "eq": "L discharges into R", "k": 1}]}'></div></div><div class="fxr"><div class="fxc"><small>Loss in R, capacitor</small><span class="eq">P<sub>C</sub> = ½CV<sub>s</sub>²f<sub>s</sub></span></div><div class="fxc"><small>Loss in R, inductor</small><span class="eq">P<sub>L</sub> = ½LI<sub>o</sub>²f<sub>s</sub></span></div><div class="fxc"><small>400 V, 625 pF, 100 kHz</small><span class="eq">P<sub>C</sub> = 5 W</span></div></div></div>
+  <aside class="notes">
+    <p>Left: a capacitor across the switch, charged through the diode. Right: an inductor in series with the switch.</p>
+    <ul>
+      <li>Both do their job. One of the two quantities stays small during the transition, so the overlap in the switch shrinks.</li>
+      <li>Click 1: the stored energy must be removed before the next transition. Here a resistor does it.</li>
+      <li>A large lossy snubber therefore moves the loss from the switch to a resistor.</li>
+    </ul>
+    <p>The goal from here on is to get the same delayed waveforms and to give the energy back.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="soft switching" data-min="3" data-title="Switching trajectory">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>Slow one of the two down, and the overlap shrinks</h2></div></div>
+  <div class="body"><div data-sim="swtraj"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage while i falls</small><span class="eq">v<sub>S</sub>(t) = <span class="fr"><i>I<sub>o</sub>t²</i><i>2Ct<sub>f</sub></i></span></span></div><div class="fxc"><small>Size 1</small><span class="eq">C<sub>1</sub> = <span class="fr"><i>I<sub>o</sub>t<sub>f</sub></i><i>2V<sub>s</sub></i></span>, &nbsp;L<sub>1</sub> = <span class="fr"><i>V<sub>s</sub>t<sub>f</sub></i><i>2I<sub>o</sub></i></span></span></div><div class="fxc key"><small>Switch energy, C ≥ C<sub>1</sub></small><span class="eq">E = <span class="fr"><i>I<sub>o</sub>²t<sub>f</sub>²</i><i>24C</i></span> = <span class="fr"><i>1</i><i>6k</i></span>·E<sub>hard</sub></span></div><div class="fxc"><small>C &lt; C<sub>1</sub>, k = C/C<sub>1</sub></small><span class="eq"><span class="fr"><i>E</i><i>E<sub>hard</sub></i></span> = 1 − <span class="fr"><i>4</i><i>3</i></span>√k + <span class="fr"><i>k</i><i>2</i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The fast quantity changes linearly in t<sub>f</sub> = 50 ns. The other one is limited by C (turn-off) or by L (turn-on). The dot shows the same instant in both plots.</p>
+    <ul>
+      <li>Click 0: No C. The path goes around the corner at 400 V, 10 A. E<sub>hard</sub> = ½V<sub>s</sub>I<sub>o</sub>t<sub>f</sub> = 100 µJ.</li>
+      <li>Click 1: C<sub>1</sub> = 625 pF. The switch energy falls to 1/6.</li>
+      <li>Click 2: three times C<sub>1</sub> gives 1/18.</li>
+      <li>Click 3: the dual case, turn-on with a series inductor.</li>
+    </ul>
+    <p>If the stored energy ½CV<sub>s</sub>² is burned, the sum is lowest near k = 0.44 (56 %) and is above the hard value for a large C. If the circuit <b>returns</b> that energy, a large C costs nothing. A resonant tank does this.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="soft switching" data-min="2" data-title="ZVS and ZCS defined">
+  <div class="sh"><div><div class="kicker"><b>Soft switching</b></div><h2>ZVS holds the voltage at zero, ZCS holds the current at zero</h2></div></div>
+  <div class="body"><div data-sim="softgrid" data-config='{"h":255}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>ZVS: capacitor across S</small><span class="eq">C <span class="fr"><i>dv<sub>S</sub></i><i>dt</i></span> = i<sub>C</sub></span></div><div class="fxc"><small>ZCS: inductor in series with S</small><span class="eq">L <span class="fr"><i>di<sub>S</sub></i><i>dt</i></span> = v<sub>L</sub></span></div><div class="fxc"><small>Lost at a hard turn-on</small><span class="eq">½C<sub>oss</sub>V<sub>s</sub>²</span></div><div class="fxc key"><small>Loss in the switch</small><span class="eq">E = ∫ v<sub>S</sub>i<sub>S</sub> dt → 0</span></div></div></div>
+  <aside class="notes">
+    <p>Blue: switch voltage. Red: switch current. Shaded: their product. Dashed: the hard waveform.</p>
+    <ul>
+      <li><b>ZVS turn-off:</b> a capacitor across the switch keeps the voltage low while the current falls.</li>
+      <li><b>ZVS turn-on:</b> the voltage is brought to zero first, then the switch is turned on.</li>
+      <li><b>ZCS turn-off:</b> the current is brought to zero first, then the switch is turned off.</li>
+      <li><b>ZCS turn-on:</b> a series inductor keeps the current low while the voltage falls.</li>
+    </ul>
+    <p>MOSFETs already have a parallel capacitance, C<sub>oss</sub>, so ZVS suits them. ZCS suits devices with a current tail at turn-off, such as IGBTs.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZCS buck" data-min="1.5" data-title="ZCS buck: the circuit">
+  <div class="sh"><div><div class="kicker"><b>ZCS buck</b></div><h2>ZCS buck: L<sub>r</sub> in series with the switch, C<sub>r</sub> across the diode</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circ" data-config='{"c":"zcs","state":"res","steps":{"0":"res","1":"io"}}'></div>
+    <div class="strip">
+      <div class="callout"><b>L<sub>r</sub></b> and <b>C<sub>r</sub></b> are small: they resonate within one switching period</div>
+      <div class="callout" data-step="1"><b>L<sub>o</sub></b> is large: the output looks like a <b>constant current I<sub>o</sub></b></div>
+      <div class="callout" data-step="2">The switch blocks <b>reverse current</b>, for example with a series diode</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Characteristic impedance</small><span class="eq">Z<sub>0</sub> = √(L<sub>r</sub>/C<sub>r</sub>)</span></div><div class="fxc"><small>Natural frequency</small><span class="eq">ω<sub>0</sub> = 2πf<sub>0</sub> = <span class="fr"><i>1</i><i>√(L<sub>r</sub>C<sub>r</sub>)</i></span></span></div><div class="fxc"><small>Constant output current</small><span class="eq">L<sub>o</sub> ≫ L<sub>r</sub> &nbsp;⇒&nbsp; i<sub>Lo</sub> ≈ I<sub>o</sub> = V<sub>o</sub>/R<sub>L</sub></span></div><div class="fxc key"><small>ZCS condition</small><span class="eq">I<sub>o</sub>Z<sub>0</sub> ≤ V<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>A normal buck with two added components.</p>
+    <ul>
+      <li>Z<sub>0</sub> and ω<sub>0</sub> describe the resonance between L<sub>r</sub> and C<sub>r</sub>.</li>
+      <li>Click 1: L<sub>o</sub> and C<sub>o</sub> are much larger than L<sub>r</sub> and C<sub>r</sub>, so I<sub>o</sub> is constant during a period. The output side is replaced by a current source in the analysis.</li>
+      <li>Click 2: In this half-wave version i<sub>L</sub> stops at zero, so the switch must not conduct in reverse. A MOSFET needs a series diode.</li>
+    </ul>
+    <p>The period starts with i<sub>L</sub> = 0 and v<sub>C</sub> = 0, while D carries I<sub>o</sub>.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZCS buck" data-min="4" data-title="ZCS buck, interval by interval">
+  <div class="sh"><div><div class="kicker"><b>ZCS buck</b></div><h2>One period: the current returns to zero by itself</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"zcs","schW":760,"wh":430}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak current</small><span class="eq">i<sub>L,pk</sub> = I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub></span></div><div class="fxc"><small>Peak capacitor voltage</small><span class="eq">v<sub>C,pk</sub> = 2V<sub>s</sub></span></div><div class="fxc key"><small>Time window to open S</small><span class="eq">Δt = <span class="fr"><i>C<sub>r</sub>V<sub>s</sub></i><i>I<sub>o</sub></i></span>√(1 − (I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>)²)</span></div></div></div>
+  <aside class="notes">
+    <p>Drawn for I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub> = 0.55. S = 1 means that the gate signal is on.</p>
+    <ul>
+      <li><b>0 to t<sub>1</sub>:</b> D conducts and v<sub>C</sub> = 0. The diode current falls as i<sub>L</sub> rises.</li>
+      <li><b>t<sub>1</sub> to t<sub>2</sub>:</b> D is off. L<sub>r</sub> and C<sub>r</sub> resonate around the point i<sub>L</sub> = I<sub>o</sub>, v<sub>C</sub> = V<sub>s</sub>. The capacitor current reverses when i<sub>L</sub> = I<sub>o</sub>, so this interval has two parts.</li>
+      <li><b>t<sub>2</sub> to t<sub>3</sub>:</b> the capacitor alone feeds I<sub>o</sub>, so v<sub>C</sub> falls linearly.</li>
+      <li><b>t<sub>3</sub> to T:</b> D carries I<sub>o</sub>.</li>
+    </ul>
+    <p>At t<sub>2</sub>, v<sub>C</sub> is above V<sub>s</sub> and holds i<sub>L</sub> at zero. When v<sub>C</sub> falls below V<sub>s</sub>, a switch that is still closed conducts again. S must open inside this window.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZCS buck" data-min="4" data-title="ZCS buck: interval times">
+  <div class="sh"><div><div class="kicker"><b>ZCS buck</b></div><h2>The interval times follow from three simple circuits</h2></div></div>
+  <div class="body" style="grid-template-columns: 760px 1fr; gap:40px">
+    <div data-sim="qrtimes" data-config='{"kind":"zcs"}'></div>
+    <div class="eqs" style="gap:17px; justify-content:center">
+      <span class="eq sm" data-step="1"><span class="m">i</span><sub>L</sub> = <span class="fr"><i><span class="m">V</span><sub>s</sub></i><i><span class="m">L</span><sub>r</sub></i></span> <span class="m">t</span> &nbsp;⇒&nbsp; <span class="m">t</span><sub>1</sub> = <span class="fr"><i><span class="m">I</span><sub>o</sub><span class="m">L</span><sub>r</sub></i><i><span class="m">V</span><sub>s</sub></i></span></span>
+      <span class="eq sm" data-step="2"><span class="m">i</span><sub>L</sub> = <span class="m">I</span><sub>o</sub> + <span class="fr"><i><span class="m">V</span><sub>s</sub></i><i><span class="m">Z</span><sub>0</sub></i></span> sin <span class="m">ω</span><sub>0</sub>(<span class="m">t</span> − <span class="m">t</span><sub>1</sub>)</span>
+      <span class="eq sm" data-step="2"><span class="m">v</span><sub>C</sub> = <span class="m">V</span><sub>s</sub>[1 − cos <span class="m">ω</span><sub>0</sub>(<span class="m">t</span> − <span class="m">t</span><sub>1</sub>)]</span>
+      <span class="eq sm" data-step="3"><span class="m">t</span><sub>2</sub> − <span class="m">t</span><sub>1</sub> = <span class="fr"><i>1</i><i><span class="m">ω</span><sub>0</sub></i></span> [π + sin<sup>−1</sup>(<span class="fr"><i><span class="m">I</span><sub>o</sub><span class="m">Z</span><sub>0</sub></i><i><span class="m">V</span><sub>s</sub></i></span>)]</span>
+      <span class="eq sm" data-step="4"><span class="m">t</span><sub>3</sub> − <span class="m">t</span><sub>2</sub> = <span class="fr"><i><span class="m">C</span><sub>r</sub><span class="m">v</span><sub>C</sub>(<span class="m">t</span><sub>2</sub>)</i><i><span class="m">I</span><sub>o</sub></i></span></span>
+      <div class="callout" data-step="3">A solution exists only if <b>I<sub>o</sub>Z<sub>0</sub> ≤ V<sub>s</sub></b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" data-step="2"><small>Equation of the resonance</small><span class="eq"><span class="fr"><i>d²i<sub>L</sub></i><i>dt²</i></span> + <span class="fr"><i>i<sub>L</sub></i><i>L<sub>r</sub>C<sub>r</sub></i></span> = <span class="fr"><i>I<sub>o</sub></i><i>L<sub>r</sub>C<sub>r</sub></i></span></span></div><div class="fxc" data-step="2"><small>Start values</small><span class="eq">i<sub>L</sub>(t<sub>1</sub>) = I<sub>o</sub>, &nbsp;v<sub>C</sub>(t<sub>1</sub>) = 0</span></div><div class="fxc" data-step="4"><small>Voltage at t<sub>2</sub></small><span class="eq">v<sub>C</sub>(t<sub>2</sub>) = V<sub>s</sub>[1 + √(1 − (I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>)²)]</span></div></div></div>
+  <aside class="notes">
+    <ul>
+      <li>Click 1: L<sub>r</sub> sees V<sub>s</sub>. The ramp ends when i<sub>L</sub> = I<sub>o</sub>.</li>
+      <li>Click 2: v<sub>C</sub> = V<sub>s</sub> − L<sub>r</sub>·di<sub>L</sub>/dt and C<sub>r</sub>·dv<sub>C</sub>/dt = i<sub>L</sub> − I<sub>o</sub> combine into one second-order equation.</li>
+      <li>Click 3: i<sub>L</sub>(t<sub>2</sub>) = 0 gives sin ω<sub>0</sub>(t<sub>2</sub> − t<sub>1</sub>) = −I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>. The first zero lies in the third quadrant, so the angle is π + sin<sup>−1</sup>(I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>). The compact form sin<sup>−1</sup>(−I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>) in the source slides means this angle; a calculator returns a negative one.</li>
+      <li>Click 4: A constant current discharges C<sub>r</sub>.</li>
+      <li>Click 5: the rest of the period, T − t<sub>3</sub>, is freewheeling.</li>
+    </ul>
+    <p>The sine cannot exceed 1. A load current above V<sub>s</sub>/Z<sub>0</sub> has no zero crossing, and ZCS is lost.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZCS buck" data-min="3" data-title="ZCS buck: output voltage">
+  <div class="sh"><div><div class="kicker"><b>ZCS buck</b></div><h2>The output voltage depends on frequency and on load</h2></div></div>
+  <div class="body" style="grid-template-rows: auto 1fr; gap:16px">
+    <div style="display:flex; gap:50px; align-items:center; justify-content:center">
+      <span class="eq"><span class="m">V</span><sub>s</sub> ∫ <span class="m">i</span><sub>L</sub> d<span class="m">t</span> = <span class="m">V</span><sub>o</sub><span class="m">I</span><sub>o</sub><span class="m">T</span></span>
+      <span class="eq box"><span class="m">V</span><sub>o</sub> = <span class="m">V</span><sub>s</sub><span class="m">f</span><sub>s</sub> [<span class="fr"><i><span class="m">t</span><sub>1</sub></i><i>2</i></span> + (<span class="m">t</span><sub>2</sub> − <span class="m">t</span><sub>1</sub>) + (<span class="m">t</span><sub>3</sub> − <span class="m">t</span><sub>2</sub>)]</span>
+    </div>
+    <div data-sim="qrchart" data-config='{"kind":"zcs","h":520,"text":"Each curve ends where ZCS is lost (dot) or where the cycle fills the period.","steps":[{"f":0.5,"r":2},{"f":0.7,"r":2},{"f":0.3,"r":5}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Area of the ramp</small><span class="eq">½I<sub>o</sub>t<sub>1</sub></span></div><div class="fxc"><small>Area of the resonance</small><span class="eq">I<sub>o</sub>(t<sub>2</sub> − t<sub>1</sub>) + C<sub>r</sub>v<sub>C</sub>(t<sub>2</sub>)</span></div><div class="fxc"><small>Last term</small><span class="eq">C<sub>r</sub>v<sub>C</sub>(t<sub>2</sub>) = I<sub>o</sub>(t<sub>3</sub> − t<sub>2</sub>)</span></div><div class="fxc key"><small>ZCS on this chart</small><span class="eq">V<sub>o</sub>/V<sub>s</sub> ≤ r</span></div></div></div>
+  <aside class="notes">
+    <p>The circuit is lossless, so the input energy of one period equals the output energy. The two areas in the strip are the integral of i<sub>L</sub>.</p>
+    <ul>
+      <li>V<sub>o</sub> rises with f<sub>s</sub>. Each period delivers one pulse of about fixed length, so more pulses per second give more voltage. Control is by frequency, with a nearly constant on-time.</li>
+      <li>V<sub>o</sub> also depends on R<sub>L</sub>, because the times depend on I<sub>o</sub>. A normal buck in continuous conduction does not have this load dependence.</li>
+      <li>Click 1: A higher frequency gives more voltage.</li>
+      <li>Click 2: A lighter load (larger r) reaches the voltage at a lower frequency.</li>
+    </ul>
+    <p>The ZCS condition limits only the curves with r &lt; 1.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZCS buck" data-min="3" data-title="ZCS buck: try it">
+  <div class="sh"><div><div class="kicker"><b>ZCS buck</b></div><h2>Too much load current, and ZCS is lost</h2></div></div>
+  <div class="body"><div data-sim="zcslab"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>t<sub>1</sub>, t<sub>2</sub> − t<sub>1</sub>, t<sub>3</sub> − t<sub>2</sub> at 2.5 A</small><span class="eq">83, 590, 569 ns</span></div><div class="fxc key"><small>Output voltage</small><span class="eq"><span class="fr"><i>V<sub>o</sub></i><i>V<sub>s</sub></i></span> = f<sub>s</sub>(<span class="fr"><i>t<sub>1</sub></i><i>2</i></span> + t<sub>3</sub> − t<sub>1</sub>) = 0.48</span></div><div class="fxc"><small>ZCS lost: S breaks</small><span class="eq">I<sub>o</sub> − V<sub>s</sub>/Z<sub>0</sub></span></div></div></div>
+  <aside class="notes">
+    <p>V<sub>s</sub> = 48 V. The load is a constant current.</p>
+    <ul>
+      <li>Click 0: 2.5 A at 400 kHz.</li>
+      <li>Click 1: At 550 kHz V<sub>o</sub>/V<sub>s</sub> = 0.66. The pulse is the same, only the freewheeling interval is shorter.</li>
+      <li>Click 2: 6 A. I<sub>o</sub>Z<sub>0</sub> = 60 V is above V<sub>s</sub>, so i<sub>L</sub> never returns to zero. The plot opens S at the lowest current, 1.2 A.</li>
+      <li>Click 3: doubling C<sub>r</sub> lowers Z<sub>0</sub> to 7.1 Ω and restores ZCS, with a higher current peak.</li>
+    </ul>
+    <p>The peak switch current is I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub>, at least 2I<sub>o</sub> when ZCS holds. In the failure case the energy left in L<sub>r</sub> is assumed lost.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS buck" data-min="1.5" data-title="ZVS buck: the circuit">
+  <div class="sh"><div><div class="kicker"><b>ZVS buck</b></div><h2>ZVS buck: C<sub>r</sub> moves across the switch</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circ" data-config='{"c":"zvs","state":"res","steps":{"0":"res","1":"io"}}'></div>
+    <div class="strip">
+      <div class="callout"><b>C<sub>r</sub></b> keeps the voltage low at turn-off; it can include C<sub>oss</sub></div>
+      <div class="callout" data-step="1">Again the output looks like a <b>constant current I<sub>o</sub></b></div>
+      <div class="callout" data-step="2"><b>D<sub>s</sub></b> holds v<sub>C</sub> at zero until S turns on; it can be the body diode</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Resonance, as before</small><span class="eq">Z<sub>0</sub> = √(L<sub>r</sub>/C<sub>r</sub>), &nbsp;ω<sub>0</sub> = <span class="fr"><i>1</i><i>√(L<sub>r</sub>C<sub>r</sub>)</i></span></span></div><div class="fxc"><small>Loop with D<sub>1</sub> on</small><span class="eq">V<sub>s</sub> = v<sub>C</sub> + L<sub>r</sub><span class="fr"><i>di<sub>L</sub></i><i>dt</i></span></span></div><div class="fxc key"><small>ZVS condition</small><span class="eq">I<sub>o</sub>Z<sub>0</sub> ≥ V<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>The dual of the ZCS buck. The resonant inductor stays in series with the switch, and the capacitor moves from the diode to the switch.</p>
+    <ul>
+      <li>With a MOSFET, D<sub>s</sub> is the body diode and part of C<sub>r</sub> is the output capacitance. The parasitic elements become useful.</li>
+      <li>Click 1: L<sub>o</sub> is large, so the output side again acts as a current source.</li>
+      <li>Click 2: when v<sub>C</sub> reaches zero, D<sub>s</sub> conducts and holds it there. S can then turn on without loss.</li>
+    </ul>
+    <p>The period starts when S opens: i<sub>L</sub> = I<sub>o</sub>, v<sub>C</sub> = 0 and D<sub>1</sub> is off.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS buck" data-min="4" data-title="ZVS buck, interval by interval">
+  <div class="sh"><div><div class="kicker"><b>ZVS buck</b></div><h2>One period: the voltage returns to zero by itself</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"zvs","schW":760,"wh":400}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak switch voltage</small><span class="eq">v<sub>C,pk</sub> = V<sub>s</sub> + I<sub>o</sub>Z<sub>0</sub></span></div><div class="fxc"><small>Lowest current</small><span class="eq">i<sub>L,min</sub> = −I<sub>o</sub></span></div><div class="fxc key"><small>Time window to close S</small><span class="eq">Δt = <span class="fr"><i>L<sub>r</sub>I<sub>o</sub></i><i>V<sub>s</sub></i></span>√(1 − (V<sub>s</sub>/(I<sub>o</sub>Z<sub>0</sub>))²)</span></div></div></div>
+  <aside class="notes">
+    <p>Drawn for I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub> = 1.5.</p>
+    <ul>
+      <li><b>0 to t<sub>1</sub>:</b> i<sub>L</sub> = I<sub>o</sub> flows through C<sub>r</sub>. The diode voltage falls from V<sub>s</sub> to zero.</li>
+      <li><b>t<sub>1</sub> to t<sub>2</sub>:</b> D<sub>1</sub> conducts, and L<sub>r</sub> and C<sub>r</sub> resonate with V<sub>s</sub> in the loop. While i<sub>L</sub> is negative, energy returns to the source.</li>
+      <li><b>t<sub>2</sub> to t<sub>3</sub>:</b> D<sub>1</sub> still conducts, so L<sub>r</sub> sees V<sub>s</sub> and i<sub>L</sub> rises linearly. S turns on while D<sub>s</sub> conducts. After the zero crossing S carries the current.</li>
+      <li><b>t<sub>3</sub> to T:</b> S carries I<sub>o</sub> and both diodes are off.</li>
+    </ul>
+    <p>If S is still off when i<sub>L</sub> crosses zero, C<sub>r</sub> charges again and ZVS is missed.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS buck" data-min="4" data-title="ZVS buck: interval times">
+  <div class="sh"><div><div class="kicker"><b>ZVS buck</b></div><h2>The same method gives the ZVS interval times</h2></div></div>
+  <div class="body" style="grid-template-columns: 760px 1fr; gap:40px">
+    <div data-sim="qrtimes" data-config='{"kind":"zvs"}'></div>
+    <div class="eqs" style="gap:17px; justify-content:center">
+      <span class="eq sm" data-step="1"><span class="m">t</span><sub>1</sub> = <span class="fr"><i><span class="m">V</span><sub>s</sub><span class="m">C</span><sub>r</sub></i><i><span class="m">I</span><sub>o</sub></i></span></span>
+      <span class="eq sm" data-step="2"><span class="m">i</span><sub>L</sub> = <span class="m">I</span><sub>o</sub> cos <span class="m">ω</span><sub>0</sub>(<span class="m">t</span> − <span class="m">t</span><sub>1</sub>)</span>
+      <span class="eq sm" data-step="2"><span class="m">v</span><sub>C</sub> = <span class="m">V</span><sub>s</sub> + <span class="m">I</span><sub>o</sub><span class="m">Z</span><sub>0</sub> sin <span class="m">ω</span><sub>0</sub>(<span class="m">t</span> − <span class="m">t</span><sub>1</sub>)</span>
+      <span class="eq sm" data-step="3"><span class="m">t</span><sub>2</sub> − <span class="m">t</span><sub>1</sub> = <span class="fr"><i>1</i><i><span class="m">ω</span><sub>0</sub></i></span> [π + sin<sup>−1</sup>(<span class="fr"><i><span class="m">V</span><sub>s</sub></i><i><span class="m">I</span><sub>o</sub><span class="m">Z</span><sub>0</sub></i></span>)]</span>
+      <span class="eq sm" data-step="4"><span class="m">t</span><sub>3</sub> − <span class="m">t</span><sub>2</sub> = <span class="fr"><i><span class="m">L</span><sub>r</sub>[<span class="m">I</span><sub>o</sub> − <span class="m">i</span><sub>L</sub>(<span class="m">t</span><sub>2</sub>)]</i><i><span class="m">V</span><sub>s</sub></i></span></span>
+      <div class="callout" data-step="3">A solution exists only if <b>I<sub>o</sub>Z<sub>0</sub> ≥ V<sub>s</sub></b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" data-step="2"><small>Equation of the resonance</small><span class="eq"><span class="fr"><i>d²i<sub>L</sub></i><i>dt²</i></span> + <span class="fr"><i>i<sub>L</sub></i><i>L<sub>r</sub>C<sub>r</sub></i></span> = 0</span></div><div class="fxc" data-step="2"><small>Start values</small><span class="eq">i<sub>L</sub>(t<sub>1</sub>) = I<sub>o</sub>, &nbsp;v<sub>C</sub>(t<sub>1</sub>) = V<sub>s</sub></span></div><div class="fxc" data-step="4"><small>Current at t<sub>2</sub></small><span class="eq">i<sub>L</sub>(t<sub>2</sub>) = −I<sub>o</sub>√(1 − (V<sub>s</sub>/(I<sub>o</sub>Z<sub>0</sub>))²)</span></div></div></div>
+  <aside class="notes">
+    <ul>
+      <li>Click 1: the constant current I<sub>o</sub> charges C<sub>r</sub> from 0 to V<sub>s</sub>.</li>
+      <li>Click 2: L<sub>r</sub>·di<sub>L</sub>/dt + v<sub>C</sub> = V<sub>s</sub> and C<sub>r</sub>·dv<sub>C</sub>/dt = i<sub>L</sub> combine into one second-order equation. The peak voltage is V<sub>s</sub> + I<sub>o</sub>Z<sub>0</sub>.</li>
+      <li>Click 3: v<sub>C</sub>(t<sub>2</sub>) = 0 gives sin ω<sub>0</sub>(t<sub>2</sub> − t<sub>1</sub>) = −V<sub>s</sub>/(I<sub>o</sub>Z<sub>0</sub>), again in the third quadrant.</li>
+      <li>Click 4: L<sub>r</sub> sees V<sub>s</sub> while i<sub>L</sub> goes from i<sub>L</sub>(t<sub>2</sub>) to I<sub>o</sub>.</li>
+      <li>Click 5: the rest of the period, T − t<sub>3</sub>, transfers power.</li>
+    </ul>
+    <p>The sine cannot exceed 1. A load current below V<sub>s</sub>/Z<sub>0</sub> does not bring v<sub>C</sub> back to zero, and ZVS is lost.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS buck" data-min="3" data-title="ZVS buck: output voltage">
+  <div class="sh"><div><div class="kicker"><b>ZVS buck</b></div><h2>Here a higher frequency gives a lower output voltage</h2></div></div>
+  <div class="body" style="grid-template-rows: auto 1fr; gap:16px">
+    <div style="display:flex; gap:50px; align-items:center; justify-content:center">
+      <span class="eq"><span class="m">V</span><sub>o</sub> = average of <span class="m">v</span><sub>D1</sub></span>
+      <span class="eq box"><span class="m">V</span><sub>o</sub> = <span class="m">V</span><sub>s</sub> [1 − <span class="m">f</span><sub>s</sub>(<span class="m">t</span><sub>3</sub> − <span class="fr"><i><span class="m">t</span><sub>1</sub></i><i>2</i></span>)]</span>
+    </div>
+    <div data-sim="qrchart" data-config='{"kind":"zvs","h":520,"text":"Each curve ends at the dot, where V<sub>o</sub>/V<sub>s</sub> = r and ZVS is lost.","steps":[{"f":0.3,"r":0.2},{"f":0.5,"r":0.2},{"f":0.3,"r":0.5}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>0 to t<sub>1</sub></small><span class="eq">v<sub>D1</sub> = V<sub>s</sub>(1 − t/t<sub>1</sub>)</span></div><div class="fxc"><small>t<sub>1</sub> to t<sub>3</sub></small><span class="eq">v<sub>D1</sub> = 0</span></div><div class="fxc"><small>t<sub>3</sub> to T</small><span class="eq">v<sub>D1</sub> = V<sub>s</sub></span></div><div class="fxc key"><small>ZVS on this chart</small><span class="eq">V<sub>o</sub>/V<sub>s</sub> ≥ r</span></div></div></div>
+  <aside class="notes">
+    <p>The average voltage of L<sub>o</sub> is zero, so V<sub>o</sub> is the average of the diode voltage: V<sub>o</sub> = V<sub>s</sub>f<sub>s</sub>[t<sub>1</sub>/2 + (T − t<sub>3</sub>)].</p>
+    <ul>
+      <li>The off-interval has a nearly fixed length. More of them per second lower the voltage. Control is by frequency, with a nearly constant off-time.</li>
+      <li>Click 1: A higher frequency gives less voltage.</li>
+      <li>Click 2: A lighter load (larger r) gives more voltage.</li>
+      <li>All curves end on the line V<sub>o</sub>/V<sub>s</sub> = r. For r ≥ 1 ZVS is not possible.</li>
+    </ul>
+    <p>As with ZCS, V<sub>o</sub> depends on the load, on f<sub>s</sub>, on Z<sub>0</sub> and on ω<sub>0</sub>. This is typical of resonant converters.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS buck" data-min="3" data-title="ZVS buck: try it">
+  <div class="sh"><div><div class="kicker"><b>ZVS buck</b></div><h2>Too little load current, and ZVS is lost</h2></div></div>
+  <div class="body"><div data-sim="zvslab"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>t<sub>1</sub>, t<sub>2</sub> − t<sub>1</sub>, t<sub>3</sub> − t<sub>2</sub> at 4 A</small><span class="eq">120, 677, 430 ns</span></div><div class="fxc key"><small>Output voltage</small><span class="eq"><span class="fr"><i>V<sub>o</sub></i><i>V<sub>s</sub></i></span> = 1 − f<sub>s</sub>(t<sub>3</sub> − <span class="fr"><i>t<sub>1</sub></i><i>2</i></span>) = 0.82</span></div><div class="fxc"><small>ZVS lost: S closes on</small><span class="eq">V<sub>s</sub> − I<sub>o</sub>Z<sub>0</sub></span></div></div></div>
+  <aside class="notes">
+    <p>V<sub>s</sub> = 48 V. The load is a constant current.</p>
+    <ul>
+      <li>Click 0: 4 A at 150 kHz. The switch sees 117 V, 2.4 times the input.</li>
+      <li>Click 1: At 300 kHz V<sub>o</sub>/V<sub>s</sub> = 0.65.</li>
+      <li>Click 2: 2 A. I<sub>o</sub>Z<sub>0</sub> = 35 V is below V<sub>s</sub>, so C<sub>r</sub> discharges only to 13 V. S closes on that voltage and burns ½C<sub>r</sub>v² in each period.</li>
+      <li>Click 3: Z<sub>0</sub> = 27 Ω restores ZVS at 2 A. At 4 A this Z<sub>0</sub> gives a peak of 158 V.</li>
+    </ul>
+    <p>This is the main limit of the converter. The lightest load sets Z<sub>0</sub>, and the heaviest load then sets the voltage rating.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="comparison" data-min="2.5" data-title="The stress of each converter">
+  <div class="sh"><div><div class="kicker"><b>Comparison</b></div><h2>One number decides: I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub></h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="qrstress" data-config='{"h":530}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>ZCS:</b> peak <b>current</b> I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub>, at least 2I<sub>o</sub></div>
+      <div class="callout"><b>ZVS:</b> peak <b>voltage</b> V<sub>s</sub> + I<sub>o</sub>Z<sub>0</sub>, at least 2V<sub>s</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Normalised load</small><span class="eq">y = I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub></span></div><div class="fxc"><small>ZCS, y ≤ 1</small><span class="eq"><span class="fr"><i>i<sub>pk</sub></i><i>I<sub>o</sub></i></span> = 1 + <span class="fr"><i>1</i><i>y</i></span></span></div><div class="fxc"><small>ZVS, y ≥ 1</small><span class="eq"><span class="fr"><i>v<sub>pk</sub></i><i>V<sub>s</sub></i></span> = 1 + y</span></div><div class="fxc key"><small>ZVS over a load range</small><span class="eq">v<sub>pk</sub> = V<sub>s</sub>(1 + I<sub>max</sub>/I<sub>min</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>ZCS works for y ≤ 1 and ZVS for y ≥ 1. The ranges meet at y = 1, where the stress is lowest: twice the hard-switched value.</p>
+    <ul>
+      <li><b>ZCS:</b> design y = 1 at the <b>highest</b> load. The peak current I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub> stays high at light load, so light-load efficiency is poor.</li>
+      <li><b>ZVS:</b> design y = 1 at the <b>lowest</b> load. For a 5:1 load range, y = 5 at full load and the switch must block 6V<sub>s</sub>.</li>
+    </ul>
+    <p>The simple ZVS buck therefore suits a narrow load range. Bridge circuits such as the PSFB and the LLC clamp the switch voltage at the input and are used at higher power.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="comparison" data-min="2" data-title="ZCS and ZVS side by side">
+  <div class="sh"><div><div class="kicker"><b>Comparison</b></div><h2>ZCS and ZVS buck side by side</h2></div></div>
+  <div class="body" style="align-content:center">
+    <table class="tb md">
+      <tr><th></th><th>Hard-switched buck</th><th>ZCS buck</th><th>ZVS buck</th></tr>
+      <tr><td><b>Condition</b></td><td>none</td><td>I<sub>o</sub>Z<sub>0</sub> ≤ V<sub>s</sub>: lost at <b>heavy load</b></td><td>I<sub>o</sub>Z<sub>0</sub> ≥ V<sub>s</sub>: lost at <b>light load</b></td></tr>
+      <tr><td><b>Peak switch current</b></td><td class="g">I<sub>o</sub></td><td class="r">I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub></td><td class="g">I<sub>o</sub></td></tr>
+      <tr><td><b>Peak switch voltage</b></td><td class="g">V<sub>s</sub></td><td class="g">V<sub>s</sub></td><td class="r">V<sub>s</sub> + I<sub>o</sub>Z<sub>0</sub></td></tr>
+      <tr><td><b>Peak diode voltage</b></td><td class="g">V<sub>s</sub></td><td class="r">2V<sub>s</sub></td><td class="g">V<sub>s</sub></td></tr>
+      <tr><td><b>Control</b></td><td>duty ratio, fixed f<sub>s</sub></td><td>f<sub>s</sub>, constant on-time</td><td>f<sub>s</sub>, constant off-time</td></tr>
+      <tr><td><b>V<sub>o</sub> when f<sub>s</sub> rises</b></td><td>unchanged</td><td>rises</td><td>falls</td></tr>
+      <tr><td><b>C<sub>oss</sub> energy at turn-on</b></td><td class="r">lost</td><td class="r">lost</td><td class="g">recovered</td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    <p>The hard-switched column is a buck in continuous conduction.</p>
+    <ul>
+      <li>In the ZCS buck the MOSFET still turns on with V<sub>s</sub> across its output capacitance. ½C<sub>oss</sub>V<sub>s</sub>² is lost in each period, which favours ZVS at very high frequency.</li>
+      <li>In both resonant converters the conduction loss is higher than in the hard-switched buck, because the peaks or the circulating intervals grow. Soft switching pays off when the switching loss it removes is larger.</li>
+      <li>Variable frequency makes the filter and EMI design harder. Size them for the lowest frequency.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="comparison" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Overlap is built in</h3><p>The inductor current and the diode clamp force V<sub>s</sub> and I<sub>o</sub> to overlap at each hard transition.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Delay, then recover</h3><p>A parallel C or a series L removes the overlap. A resonant circuit returns the stored energy.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>I<sub>o</sub>Z<sub>0</sub> against V<sub>s</sub></h3><p>ZCS needs I<sub>o</sub>Z<sub>0</sub> ≤ V<sub>s</sub>. ZVS needs I<sub>o</sub>Z<sub>0</sub> ≥ V<sub>s</sub>.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>The price is stress</h3><p>At least 2I<sub>o</sub> with ZCS or 2V<sub>s</sub> with ZVS, and V<sub>o</sub> depends on load and frequency.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>Exercise.</b> A ZVS buck with V<sub>s</sub> = 48 V must keep ZVS down to 1 A. Find the smallest Z<sub>0</sub> and the switch voltage at 4 A.</p>
+    <p><b>Answer.</b> Z<sub>0</sub> = V<sub>s</sub>/I<sub>min</sub> = 48 Ω. The peak is 48 + 4·48 = 240 V.</p>
+    <p>All plots use ideal components and a constant output current.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

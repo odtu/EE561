@@ -1,0 +1,35 @@
+/* original.css — viewer for the original slides. Nothing is drawn on the slides themselves. */
+*{box-sizing:border-box}
+html,body{margin:0; height:100%; background:#000; color:#f2f2f2; font-family:Calibri, Carlito, "Segoe UI", system-ui, Arial, sans-serif; overflow:hidden}
+#deck{position:fixed; left:50%; transform:translate(-50%,-50%); background:#fff}
+.slide{position:absolute; inset:0; display:none}
+.slide.active{display:block}
+.slide > img, .slide > svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+.slide > img.step{opacity:0; transition:opacity .5s}
+.slide > img.step.shown{opacity:1}
+.slide > svg text{fill:transparent; white-space:pre; font-family:Calibri, Arial, sans-serif; cursor:text}
+.slide > svg text::selection{background:rgba(0,110,255,.3)}
+.slide > svg a rect{fill:transparent; cursor:pointer}
+.slide > svg a:focus-visible rect{stroke:#cf0a2c; stroke-width:2}
+.slide > aside{display:none}
+#nav{position:fixed; right:14px; bottom:14px; display:flex; gap:6px; opacity:0; transition:opacity .2s; z-index:3}
+body.mouse #nav, #nav:focus-within{opacity:1}
+button{font:600 15px Calibri, "Segoe UI", sans-serif; color:#fff; background:rgba(20,20,20,.82); border:1px solid #666; border-radius:7px; padding:6px 12px; cursor:pointer}
+button:hover{border-color:#fff}
+#count{align-self:center; font-size:15px; background:rgba(20,20,20,.82); border-radius:7px; padding:6px 10px}
+#toc{position:fixed; inset:0; z-index:4; display:none; overflow:auto; background:#0c0c0c; padding:32px clamp(16px,5vw,72px)}
+#toc.open{display:block}
+#toc h1{font-size:24px; margin:0 0 4px} #toc p{margin:0 0 14px; color:#b5b5b5; font-size:16px}
+#toc .to a{display:inline-block; margin:0 10px 18px 0; border:1px solid #777; border-radius:8px; padding:6px 12px}
+#toc a{color:#f2f2f2; text-decoration:none} #toc a:hover{color:#ff8595}
+#toc ol{columns:340px; column-gap:40px; margin:0; padding-left:0; list-style-position:inside; font-size:17px; line-height:1.55} #toc .cur{color:#ff8595; font-weight:700}
+#notes{position:fixed; left:0; right:0; bottom:0; height:28vh; display:none; overflow:auto; background:#161616; border-top:1px solid #555; padding:14px 24px; font-size:18px; line-height:1.45; white-space:pre-wrap; z-index:2}
+#notes.open{display:block}
+@media print{
+  @page{size:13.333in 7.5in; margin:0}
+  html,body{height:auto; overflow:visible; background:#fff}
+  #deck{position:static; transform:none; width:auto!important; height:auto!important}
+  .slide{display:block; position:relative; inset:auto; width:13.333in; height:7.5in; break-after:page}
+  .slide > img.step{opacity:1}
+  #nav,#toc,#notes{display:none!important}
+}

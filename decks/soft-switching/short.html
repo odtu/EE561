@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Switching, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Soft Switching" data-author="after İlker Şahin" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="Overlap and how to shrink it">
+  <div class="sh"><div><div class="kicker"><b>Soft switching in eight slides</b></div><h2>Hard switching: v and i overlap. Slow one of them down</h2></div></div>
+  <div class="body"><div data-sim="swtraj" data-config='{"h":630}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Hard switching</small><span class="eq">P<sub>sw</sub> = ½V<sub>s</sub>I<sub>o</sub>(t<sub>on</sub> + t<sub>off</sub>)f<sub>s</sub></span></div><div class="fxc"><small>Size 1</small><span class="eq">C<sub>1</sub> = <span class="fr"><i>I<sub>o</sub>t<sub>f</sub></i><i>2V<sub>s</sub></i></span></span></div><div class="fxc key"><small>Switch energy, C ≥ C<sub>1</sub></small><span class="eq">E = <span class="fr"><i>I<sub>o</sub>²t<sub>f</sub>²</i><i>24C</i></span></span></div><div class="fxc"><small>Stored in C</small><span class="eq">½CV<sub>s</sub>²</span></div></div></div>
+  <aside class="notes">
+    <p>The diode clamps the switch at V<sub>s</sub> while the current changes, so v and i overlap.</p>
+    <p>A capacitor (or a series inductor) removes the overlap. If its energy is burned, a large snubber only moves the loss. A resonant circuit returns it.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ZVS and ZCS">
+  <div class="sh"><div><h2>ZVS: C across the switch. ZCS: L in series</h2></div></div>
+  <div class="body"><div data-sim="softgrid" data-config='{"h":255,"build":false}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>ZVS</small><span class="eq">C <span class="fr"><i>dv<sub>S</sub></i><i>dt</i></span> = i<sub>C</sub></span></div><div class="fxc"><small>ZCS</small><span class="eq">L <span class="fr"><i>di<sub>S</sub></i><i>dt</i></span> = v<sub>L</sub></span></div><div class="fxc"><small>Lost at a hard turn-on</small><span class="eq">½C<sub>oss</sub>V<sub>s</sub>²</span></div></div></div>
+  <aside class="notes">
+    <p>Dashed: hard switching.</p>
+    <ul>
+      <li><b>ZVS</b> suits MOSFETs, because C<sub>oss</sub> is part of C<sub>r</sub>.</li>
+      <li><b>ZCS</b> suits devices with a tail current.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ZCS buck">
+  <div class="sh"><div><h2>ZCS buck: the current returns to zero</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"zcs","schW":760,"wh":430}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Current ramp</small><span class="eq">t<sub>1</sub> = <span class="fr"><i>I<sub>o</sub>L<sub>r</sub></i><i>V<sub>s</sub></i></span></span></div><div class="fxc"><small>Resonance</small><span class="eq">t<sub>2</sub> − t<sub>1</sub> = <span class="fr"><i>π + sin<sup>−1</sup>(I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>)</i><i>ω<sub>0</sub></i></span></span></div><div class="fxc"><small>Discharge</small><span class="eq">t<sub>3</sub> − t<sub>2</sub> = <span class="fr"><i>C<sub>r</sub>v<sub>C</sub>(t<sub>2</sub>)</i><i>I<sub>o</sub></i></span></span></div><div class="fxc key"><small>Output voltage</small><span class="eq">V<sub>o</sub> = V<sub>s</sub>f<sub>s</sub>(<span class="fr"><i>t<sub>1</sub></i><i>2</i></span> + t<sub>3</sub> − t<sub>1</sub>)</span></div></div></div>
+  <aside class="notes">
+    <p>L<sub>r</sub> limits the current at turn-on. The resonance brings i<sub>L</sub> back to zero, where S opens. S must open before v<sub>C</sub> falls below V<sub>s</sub>.</p>
+    <p>Z<sub>0</sub> = √(L<sub>r</sub>/C<sub>r</sub>), ω<sub>0</sub> = 1/√(L<sub>r</sub>C<sub>r</sub>).</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ZCS limits">
+  <div class="sh"><div><h2>ZCS: I<sub>o</sub>Z<sub>0</sub> ≤ V<sub>s</sub>, lost at heavy load</h2></div></div>
+  <div class="body"><div data-sim="zcslab"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak switch current</small><span class="eq">i<sub>pk</sub> = I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub></span></div><div class="fxc"><small>Diode voltage</small><span class="eq">2V<sub>s</sub></span></div><div class="fxc"><small>Window to open S</small><span class="eq"><span class="fr"><i>C<sub>r</sub>V<sub>s</sub></i><i>I<sub>o</sub></i></span>√(1 − (I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>)²)</span></div></div></div>
+  <aside class="notes">
+    <p>V<sub>o</sub> rises with f<sub>s</sub>: more pulses per second.</p>
+    <ul>
+      <li>Click 2: I<sub>o</sub>Z<sub>0</sub> is above V<sub>s</sub>. The current never returns to zero.</li>
+      <li>Click 3: A larger C<sub>r</sub> lowers Z<sub>0</sub> and restores ZCS.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ZVS buck">
+  <div class="sh"><div><h2>ZVS buck: the voltage returns to zero</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"zvs","schW":760,"wh":400}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage ramp</small><span class="eq">t<sub>1</sub> = <span class="fr"><i>V<sub>s</sub>C<sub>r</sub></i><i>I<sub>o</sub></i></span></span></div><div class="fxc"><small>Resonance</small><span class="eq">t<sub>2</sub> − t<sub>1</sub> = <span class="fr"><i>π + sin<sup>−1</sup>(V<sub>s</sub>/(I<sub>o</sub>Z<sub>0</sub>))</i><i>ω<sub>0</sub></i></span></span></div><div class="fxc"><small>Current ramp</small><span class="eq">t<sub>3</sub> − t<sub>2</sub> = <span class="fr"><i>L<sub>r</sub>[I<sub>o</sub> − i<sub>L</sub>(t<sub>2</sub>)]</i><i>V<sub>s</sub></i></span></span></div><div class="fxc key"><small>Output voltage</small><span class="eq">V<sub>o</sub> = V<sub>s</sub>[1 − f<sub>s</sub>(t<sub>3</sub> − <span class="fr"><i>t<sub>1</sub></i><i>2</i></span>)]</span></div></div></div>
+  <aside class="notes">
+    <p>C<sub>r</sub> keeps the voltage low at turn-off. The resonance brings v<sub>C</sub> back to zero, and D<sub>s</sub> holds it there while S turns on.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="ZVS limits">
+  <div class="sh"><div><h2>ZVS: I<sub>o</sub>Z<sub>0</sub> ≥ V<sub>s</sub>, lost at light load</h2></div></div>
+  <div class="body"><div data-sim="zvslab"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak switch voltage</small><span class="eq">v<sub>pk</sub> = V<sub>s</sub> + I<sub>o</sub>Z<sub>0</sub></span></div><div class="fxc"><small>Residual voltage when ZVS is lost</small><span class="eq">V<sub>s</sub> − I<sub>o</sub>Z<sub>0</sub></span></div><div class="fxc"><small>Window to close S</small><span class="eq"><span class="fr"><i>L<sub>r</sub>I<sub>o</sub></i><i>V<sub>s</sub></i></span>√(1 − (V<sub>s</sub>/(I<sub>o</sub>Z<sub>0</sub>))²)</span></div></div></div>
+  <aside class="notes">
+    <p>V<sub>o</sub> falls when f<sub>s</sub> rises: more off-intervals per second.</p>
+    <ul>
+      <li>Click 2: I<sub>o</sub>Z<sub>0</sub> is below V<sub>s</sub>, and v<sub>C</sub> stops at 13 V.</li>
+      <li>Click 3: A larger Z<sub>0</sub> restores ZVS, with more voltage stress at full load.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="The stress">
+  <div class="sh"><div><h2>The trade-off: at least 2I<sub>o</sub> or 2V<sub>s</sub></h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="qrstress" data-config='{"h":530}'></div>
+    <div class="callout">Wide load range: the ZVS switch must block V<sub>s</sub>(1 + I<sub>max</sub>/I<sub>min</sub>)</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>ZCS</small><span class="eq">i<sub>pk</sub>/I<sub>o</sub> = 1 + V<sub>s</sub>/(I<sub>o</sub>Z<sub>0</sub>)</span></div><div class="fxc"><small>ZVS</small><span class="eq">v<sub>pk</sub>/V<sub>s</sub> = 1 + I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>ZCS works left of 1, ZVS right of 1.</p>
+    <p>With Z<sub>0</sub> = V<sub>s</sub>/I<sub>min</sub>, a 5:1 load range gives 6V<sub>s</sub>. Bridges such as the PSFB and LLC clamp the switch at the input voltage and avoid this.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Design recipe">
+  <div class="sh"><div><h2>Design recipe</h2></div></div>
+  <div class="body cols-2" style="gap:60px; align-items:center">
+    <div class="tcard" style="padding:30px; gap:16px"><h3>ZCS buck</h3>
+      <ol style="gap:16px">
+        <li>Z<sub>0</sub> ≤ V<sub>s</sub>/I<sub>o,max</sub>, with margin</li>
+        <li>f<sub>0</sub> from the chart, for f<sub>s</sub> at full load</li>
+        <li>L<sub>r</sub> = Z<sub>0</sub>/ω<sub>0</sub>, C<sub>r</sub> = 1/(Z<sub>0</sub>ω<sub>0</sub>)</li>
+        <li>Switch: I<sub>o</sub> + V<sub>s</sub>/Z<sub>0</sub>. Diode: 2V<sub>s</sub></li>
+        <li>Constant on-time, vary f<sub>s</sub></li>
+      </ol></div>
+    <div class="tcard" style="padding:30px; gap:16px"><h3>ZVS buck</h3>
+      <ol style="gap:16px">
+        <li>Z<sub>0</sub> ≥ V<sub>s</sub>/I<sub>o,min</sub>, with margin</li>
+        <li>f<sub>0</sub> from the chart, for f<sub>s</sub> at full load</li>
+        <li>L<sub>r</sub> = Z<sub>0</sub>/ω<sub>0</sub>, C<sub>r</sub> = 1/(Z<sub>0</sub>ω<sub>0</sub>), C<sub>oss</sub> included</li>
+        <li>Switch: V<sub>s</sub> + I<sub>o,max</sub>Z<sub>0</sub>. Diode: V<sub>s</sub></li>
+        <li>Constant off-time, vary f<sub>s</sub></li>
+      </ol></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>ZCS chart</small><span class="eq"><span class="fr"><i>V<sub>o</sub></i><i>V<sub>s</sub></i></span> = <span class="fr"><i>f<sub>s</sub></i><i>2πf<sub>0</sub></i></span>(<span class="fr"><i>y</i><i>2</i></span> + π + sin<sup>−1</sup>y + <span class="fr"><i>1 + √(1 − y²)</i><i>y</i></span>)</span></div><div class="fxc"><small>ZVS chart</small><span class="eq"><span class="fr"><i>V<sub>o</sub></i><i>V<sub>s</sub></i></span> = 1 − <span class="fr"><i>f<sub>s</sub></i><i>2πf<sub>0</sub></i></span>(<span class="fr"><i>1</i><i>2y</i></span> + π + sin<sup>−1</sup><span class="fr"><i>1</i><i>y</i></span> + y + √(y² − 1))</span></div></div></div>
+  <aside class="notes">
+    <p>y = I<sub>o</sub>Z<sub>0</sub>/V<sub>s</sub>. The two chart equations give f<sub>0</sub> for a wanted f<sub>s</sub> and V<sub>o</sub>.</p>
+    <p>Check that t<sub>3</sub> &lt; T at the highest f<sub>s</sub>.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

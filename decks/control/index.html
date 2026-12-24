@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control and Modelling — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Control and Modelling" data-author="İlker Şahin" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Control and Modelling of Power Converters</div>
+    <div class="sub">Average the switching away, linearise, then close the loop</div>
+    <div class="src">Interactive version of the slides by İlker Şahin, based on Lectures 24–27 of MIT 6.622 by David Perreault</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Every plot in this deck is computed in the browser from the equations on the slides.</p>
+    <p>After this module you should be able to derive the averaged model of a converter, linearise it into a control-to-output transfer function, read the phase and gain margin of a loop, and say when peak current-mode control needs a compensation ramp.</p>
+    <p>One boost converter runs through the module: V<sub>in</sub> = 12 V, V<sub>o</sub> = 24 V, D = 0.5, L = 40 µH, f<sub>s</sub> = 100 kHz. These values are chosen for this version of the slides.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack">
+      <h3>Read</h3>
+      <ul>
+        <li>R. W. Erickson, D. Maksimović, <i>Fundamentals of Power Electronics</i>, 3rd ed., Springer, 2020</li>
+        <li>J. G. Kassakian, D. J. Perreault, G. C. Verghese, M. F. Schlecht, <i>Principles of Power Electronics</i>, Cambridge University Press, 2023</li>
+        <li>MIT 6.622 <i>Power Electronics</i>, D. Perreault, Lectures 24–27: material on MIT OpenCourseWare, videos on YouTube</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>Application notes on current mode</h3>
+      <ul>
+        <li>Analog Devices: <i>Peak Current Mode and Continuous Current Mode DC-to-DC Converter Modeling and Loop Compensation Design Considerations</i></li>
+        <li>TI: <i>Understanding and Applying Current-Mode Control Theory</i></li>
+        <li>TI: <i>Peak Current Control Realization for Boost Circuit Based On C2000™ MCU</i></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Erickson: Chapter 7 for averaging, Chapter 8 for transfer functions, Chapter 9 for the controller, Chapter 18 for the PFC rectifier.</p><p>This module covers the main ideas of these chapters with one boost converter: V<sub>in</sub> = 12 V, V<sub>o</sub> = 24 V, D = 0.5, L = 40 µH, f<sub>s</sub> = 100 kHz.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="3" data-title="Why feedback">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>A fixed duty cycle does not hold the output voltage</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlopen" data-config='{"h":660}'></div>
+    <div class="strip">
+      <div class="callout">Losses: the real output is <b>below</b> V<sub>in</sub>/(1 − D)</div>
+      <div class="callout" data-step="1">Load removed: the output <b>rises</b>, far above 24 V</div>
+      <div class="callout" data-step="2">Input drops to 9 V: the output <b>follows</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>CCM with losses</small><span class="eq">V<sub>o</sub> = <span class="fr"><i>V<sub>in</sub> − r<sub>L</sub> I<sub>o</sub>/(1 − D)</i><i>1 − D</i></span> − V<sub>F</sub></span></div><div class="fxc"><small>DCM, light load</small><span class="eq">V<sub>o</sub> = V<sub>in</sub> + <span class="fr"><i>V<sub>in</sub>² D²</i><i>2L f<sub>s</sub> I<sub>o</sub></i></span> − V<sub>F</sub></span></div><div class="fxc"><small>Limit between CCM and DCM</small><span class="eq">I<sub>o,crit</sub> = <span class="fr"><i>V<sub>o</sub> D(1 − D)²</i><i>2L f<sub>s</sub></i></span> = 0.375 A</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> A boost converter with a constant D = 0.5. The formula V<sub>o</sub> = V<sub>in</sub>/(1 − D) gives 24 V.</p>
+    <ul>
+      <li>Click 0: with an inductor resistance of 0.15 Ω and a diode drop of 0.5 V the output is 22.3 V at 2 A. The formula assumes an ideal converter.</li>
+      <li>Click 1: At 60 mA the converter is in discontinuous conduction. Each period still brings a packet of energy to the output, and the small load cannot use it. With no load at all, the voltage grows until something breaks down.</li>
+      <li>Click 2: A change of the input goes directly to the output.</li>
+    </ul>
+    <p>Control has to hold the output for every load R<sub>min</sub> &lt; R &lt; R<sub>max</sub> and every input V<sub>in,min</sub> &lt; V<sub>in</sub> &lt; V<sub>in,max</sub>.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="The feedback loop">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>The loop: measure, compare, correct</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="blk" data-config='{"b":"loop"}'></div>
+    <div class="strip n4">
+      <div class="callout" data-step="1"><b>Measure</b> v<sub>o</sub> and subtract it from the reference</div>
+      <div class="callout" data-step="2"><b>Compensator:</b> high gain at low frequency</div>
+      <div class="callout" data-step="3"><b>PWM:</b> a voltage becomes a duty cycle</div>
+      <div class="callout" data-step="4"><b>Converter:</b> we need a model of this block</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>PWM, ramp of amplitude V<sub>M</sub></small><span class="eq">G<sub>PWM</sub> = <span class="fr"><i>d</i><i>v<sub>c</sub></i></span> = <span class="fr"><i>1</i><i>V<sub>M</sub></i></span></span></div><div class="fxc key"><small>Loop gain</small><span class="eq">T(s) = C(s) · <span class="fr"><i>1</i><i>V<sub>M</sub></i></span> · P(s) · H(s)</span></div><div class="fxc"><small>Output against reference</small><span class="eq"><span class="fr"><i>v<sub>o</sub></i><i>v<sub>ref</sub></i></span> = <span class="fr"><i>1</i><i>H</i></span> · <span class="fr"><i>T</i><i>1 + T</i></span></span></div><div class="fxc"><small>Error that remains</small><span class="eq"><span class="fr"><i>v<sub>err</sub></i><i>v<sub>ref</sub></i></span> = <span class="fr"><i>1</i><i>1 + T</i></span></span></div></div></div>
+  <aside class="notes"><p>In voltage-mode control the output voltage alone sets the duty cycle.</p><ul><li>Click 1: A sensor scales V<sub>o</sub> to the level of the reference. The difference is the error.</li><li>Click 2: the compensator amplifies the error. A high gain at low frequency makes the remaining error small, because it is 1/(1 + T) of the reference.</li><li>Click 3: the PWM compares v<sub>c</sub> with a ramp. The switch is on while the ramp is below v<sub>c</sub>.</li><li>Click 4: the converter switches, has two states (i<sub>L</sub> and v<sub>o</sub>) and is not linear. It has no transfer function yet.</li></ul><p>An unsuitable compensator gives slow regulation, oscillation or an unstable supply. The next slides derive P(s) for frequencies well below f<sub>s</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="averaging" data-min="3" data-title="The local average">
+  <div class="sh"><div><div class="kicker"><b>Averaging</b></div><h2>A moving average over one period removes the ripple</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctllao" data-config='{"h":690}'></div>
+    <div class="strip">
+      <div class="callout">T too short: ripple remains</div>
+      <div class="callout" data-step="1"><b>T = T<sub>s</sub>:</b> gain 0 at f<sub>s</sub> and all its harmonics</div>
+      <div class="callout" data-step="2">T too long: the signal we want is lost too</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Transfer function of the average</small><span class="eq">H(jω) = <span class="fr"><i>1 − e<sup>−jωT</sup></i><i>jωT</i></span> = sinc(fT) · e<sup>−jωT/2</sup></span></div><div class="fxc key"><small>Zeros of the gain</small><span class="eq">f = <span class="fr"><i>1</i><i>T</i></span>, <span class="fr"><i>2</i><i>T</i></span>, <span class="fr"><i>3</i><i>T</i></span>, …</span></div><div class="fxc"><small>Here, with T = T<sub>s</sub></small><span class="eq">|H(f<sub>s</sub>/12)| = 0.99</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> Blue: a slow variation (12 switching periods long) with a switching ripple. Red: its average over the last T seconds, the yellow window.</p>
+    <ul>
+      <li>The gain is 1 at DC and 0 at 1/T, 2/T, 3/T, with sinc(x) = sin(πx)/(πx).</li>
+      <li>Blue dots on the right: the switching frequency and its harmonics. Black dot: the slow signal. With T = T<sub>s</sub> the slow signal keeps 99 % of its amplitude.</li>
+      <li>The phase is that of a delay of half a period. It is the first hint that a model based on averages is only valid well below f<sub>s</sub>.</li>
+      <li>Click 2: with T = 6T<sub>s</sub> the ripple is gone as well, but the slow signal has lost 36 % and arrives three periods late.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="averaging" data-min="3" data-title="Switches become sources">
+  <div class="sh"><div><div class="kicker"><b>Averaging</b></div><h2>Only the switches need work: replace them with sources</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div class="figrow cols-2" style="gap:30px">
+      <figure class="fig"><div data-sim="circ" data-config='{"c":"boost","state":"on","steps":{"1":"off"}}' style="flex:1; min-height:0"></div><figcaption>The converter: q = 1 when the transistor is on</figcaption></figure>
+      <figure class="fig" data-step="2"><div data-sim="cx" data-config='{"c":"boostq"}' style="flex:1; min-height:0"></div><figcaption>The same voltages and currents at every instant</figcaption></figure>
+    </div>
+    <div class="strip">
+      <div class="callout"><b>KVL and KCL</b> are sums: they hold for the averages</div>
+      <div class="callout" data-step="1"><b>R, L and C</b> are linear: v̄<sub>L</sub> = L dī<sub>L</sub>/dt</div>
+      <div class="callout" data-step="2"><b>Q</b> sets (1 − q)v<sub>o</sub>, <b>D</b> carries (1 − q)i<sub>L</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "boost", "head": "Interval", "rows": [{"st": "on", "t": "Q on, q = 1", "eq": "v<sub>L</sub> = V<sub>in</sub>,  i<sub>C</sub> = −v<sub>o</sub>/R", "k": 0}, {"st": "off", "t": "Q off, q = 0", "eq": "v<sub>L</sub> = V<sub>in</sub> − v<sub>o</sub>, i<sub>C</sub> = i<sub>L</sub> − v<sub>o</sub>/R", "k": 1}]}'></div><div class="fxr"><div class="fxc"><small>Transistor voltage</small><span class="eq">v<sub>Q</sub> = (1 − q) v<sub>o</sub></span></div><div class="fxc"><small>Diode current</small><span class="eq">i<sub>D</sub> = (1 − q) i<sub>L</sub></span></div><div class="fxc"><small>Average of a derivative</small><span class="eq">avg(dx/dt) = d<span class="ob">x</span>/dt</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The local average is linear and time-invariant: the average of a sum is the sum of the averages, and the average of a derivative is the derivative of the average. So all the circuit laws except those of the switches pass through unchanged.</p>
+    <ul>
+      <li>Click 0: q = 1. The transistor voltage is zero and the diode current is zero. C feeds the load.</li>
+      <li>Click 1: q = 0. The transistor voltage is v<sub>o</sub> and the diode carries i<sub>L</sub>.</li>
+      <li>Click 2: So the transistor behaves as a voltage source (1 − q)v<sub>o</sub> and the diode as a current source (1 − q)i<sub>L</sub>. This circuit still switches and still has ripple. The average comes next.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="averaging" data-min="2.5" data-title="The average of a product">
+  <div class="sh"><div><div class="kicker"><b>Averaging</b></div><h2>Average of a product = product of averages, if one factor is slow</h2></div></div>
+  <div class="body"><div data-sim="ctlprod" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Needed for the averaged circuit</small><span class="eq">avg[(1 − q) i<sub>L</sub>] ≈ d' · <span class="ob">i</span><sub>L</sub></span></div><div class="fxc"><small>Small ripple</small><span class="eq">Δi<sub>L</sub> ≪ <span class="ob">i</span><sub>L</sub></span></div><div class="fxc"><small>Slow change</small><span class="eq">|d<span class="ob">i</span><sub>L</sub>/dt| · T<sub>s</sub> ≪ <span class="ob">i</span><sub>L</sub></span></div><div class="fxc"><small>Error of the approximation</small><span class="eq"><span class="fr"><i>D D'</i><i>2</i></span> · T<sub>s</sub> · <span class="fr"><i>d<span class="ob">i</span><sub>L</sub></i><i>dt</i></span></span></div></div></div>
+  <aside class="notes">
+    <p><b>2.5 min.</b> We need the average of (1 − q)·v<sub>o</sub>. In general the average of a product is not the product of the averages.</p>
+    <ul>
+      <li>Click 0: q and 1 − q both average 0.5, but their product is always zero, not 0.25.</li>
+      <li>Click 1: the inductor current has a small ripple and changes slowly. The approximation holds. For a straight-line ripple in steady state it is exact, because the current averages the same over the off-time as over the whole period.</li>
+      <li>Click 2: the current rises by 45 % of its average in each period. The off-time now sees a higher current than the period as a whole, and the error appears.</li>
+    </ul>
+    <p>Two conditions: small ripple compared with the signal, and slow variation. Inductor currents and capacitor voltages normally meet both.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="averaging" data-min="3" data-title="The averaged model">
+  <div class="sh"><div><div class="kicker"><b>Averaging</b></div><h2>The averaged boost: no switch left, but not linear yet</h2></div></div>
+  <div class="body" style="grid-template-columns: 760px 1fr; gap:44px; align-items:center">
+    <div data-sim="cx" data-config='{"c":"boostd"}' style="height:500px"></div>
+    <div class="eqs" style="gap:24px">
+      <span class="eq"><span class="ob"><span class="m">q</span></span> = <span class="m">d</span>, &nbsp; <span class="m">d'</span> = 1 − <span class="m">d</span></span>
+      <span class="eq box" data-step="1"><span class="fr"><i>d<span class="ob"><span class="m">i</span></span><sub>L</sub></i><i>d<span class="m">t</span></i></span> = <span class="fr"><i>1</i><i><span class="m">L</span></i></span> (<span class="m">V</span><sub>in</sub> − <span class="m">d'</span> <span class="ob"><span class="m">v</span></span><sub>o</sub>)</span>
+      <span class="eq box" data-step="1"><span class="fr"><i>d<span class="ob"><span class="m">v</span></span><sub>o</sub></i><i>d<span class="m">t</span></i></span> = <span class="fr"><i>1</i><i><span class="m">C</span></i></span> (<span class="m">d'</span> <span class="ob"><span class="m">i</span></span><sub>L</sub> − <span class="fr"><i><span class="ob"><span class="m">v</span></span><sub>o</sub></i><i><span class="m">R</span></i></span>)</span>
+      <div class="callout" data-step="2"><b>State-space averaging</b> gives the same two equations</div>
+      <div class="callout" data-step="3">d' multiplies a state: <b>nonlinear</b>, so no Laplace transform yet</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Before averaging, with q(t)</small><span class="eq">L <span class="fr"><i>di<sub>L</sub></i><i>dt</i></span> = q V<sub>in</sub> + (1 − q)(V<sub>in</sub> − v<sub>o</sub>)</span></div><div class="fxc"><small>State-space form, x = [i<sub>L</sub>, v<sub>o</sub>]</small><span class="eq">d<span class="ob">x</span>/dt = (d A<sub>1</sub> + d' A<sub>2</sub>) <span class="ob">x</span> + B V<sub>in</sub></span></div><div class="fxc key"><small>Steady state, derivatives = 0</small><span class="eq">V<sub>o</sub> = <span class="fr"><i>V<sub>in</sub></i><i>D'</i></span>, I<sub>L</sub> = <span class="fr"><i>V<sub>o</sub></i><i>D'R</i></span></span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The average of (1 − q)v<sub>o</sub> becomes d'·v̄<sub>o</sub>, where d is the local average of q, the duty cycle.</p>
+    <ul>
+      <li>Click 1: KVL around the left loop and KCL at the capacitor node.</li>
+      <li>Click 2: state-space averaging reaches the same point from the other side. It writes the equation of each interval, weights them with q and 1 − q, and takes the average.</li>
+      <li>Click 3: d'·v̄<sub>o</sub> and d'·ī<sub>L</sub> are products of the control input and a state. The Laplace transform of a product would need a convolution.</li>
+    </ul>
+    <p>The averaged circuit still varies with time, only the switching is gone. It is good for low-frequency modelling and useless for switching loss or ripple. In the drawing v<sub>o</sub> and i<sub>L</sub> stand for the averaged quantities.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="averaging" data-min="3" data-title="Switched and averaged">
+  <div class="sh"><div><div class="kicker"><b>Averaging</b></div><h2>The averaged model: the same motion without the ripple</h2></div></div>
+  <div class="body"><div data-sim="ctlavg" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Slow motion</small><span class="eq">f<sub>0</sub> = <span class="fr"><i>D'</i><i>2π√(LC)</i></span> = 2.8 kHz</span></div><div class="fxc"><small>Its damping</small><span class="eq">τ = 2RC = 240 µs at 6 Ω</span></div><div class="fxc"><small>Current ripple</small><span class="eq">Δi<sub>L</sub> = <span class="fr"><i>V<sub>in</sub> D</i><i>L f<sub>s</sub></i></span> = 1.5 A</span></div><div class="fxc"><small>Voltage ripple</small><span class="eq">Δv<sub>o</sub> = <span class="fr"><i>I<sub>o</sub> D</i><i>C f<sub>s</sub></i></span> = 1 V at 4 A</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The boost converter starts from zero at a fixed duty cycle. At 1 ms the load resistance is halved, from 6 Ω to 3 Ω.</p>
+    <ul>
+      <li>Click 0: the switched converter. Two motions: a slow second-order response from L and C, and a fast ripple.</li>
+      <li>Click 1: the averaged model: two differential equations without a switch.</li>
+      <li>Click 2: both. The averaged curve runs through the middle of the ripple, also during the load step. A small difference stays from the start-up, where the changes are fast compared with the switching period.</li>
+    </ul>
+    <p>Open loop, the output returns to 24 V in this lossless model, but with a dip of several volts and a slow recovery. With a light load (high R) the current can reach zero; then the converter enters DCM and this averaged model is no longer valid.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="transfer function" data-min="4" data-title="Perturb and linearise">
+  <div class="sh"><div><div class="kicker"><b>Transfer function</b></div><h2>Small changes around an operating point make it linear</h2></div></div>
+  <div class="body" style="grid-template-columns: 560px 1fr; gap:44px; align-items:center">
+    <div data-sim="ctltan" data-config='{"w":560,"h":620}'></div>
+    <div class="eqs" style="gap:19px">
+      <span class="eq sm"><span class="m">d</span> = <span class="m">D</span> + <span class="m">d̃</span>, &nbsp; <span class="ob"><span class="m">v</span></span><sub>o</sub> = <span class="m">V</span><sub>o</sub> + <span class="m">ṽ</span><sub>o</sub>, &nbsp; <span class="ob"><span class="m">i</span></span><sub>L</sub> = <span class="m">I</span><sub>L</sub> + <span class="m">ĩ</span><sub>L</sub></span>
+      <span class="eq sm" data-step="1">(<span class="m">V</span><sub>o</sub> + <span class="m">ṽ</span><sub>o</sub>)(<span class="m">D'</span> − <span class="m">d̃</span>) = <span class="m">V</span><sub>o</sub><span class="m">D'</span> + <span class="m">D'ṽ</span><sub>o</sub> − <span class="m">V</span><sub>o</sub><span class="m">d̃</span> − <s style="color:var(--accent)"><span class="m">ṽ</span><sub>o</sub><span class="m">d̃</span></s></span>
+      <span class="eq sm" data-step="2"><span class="m">L</span> <span class="fr"><i>d<span class="m">ĩ</span><sub>L</sub></i><i>d<span class="m">t</span></i></span> = −<span class="m">D'ṽ</span><sub>o</sub> + <span class="m">V</span><sub>o</sub><span class="m">d̃</span></span>
+      <span class="eq sm" data-step="2"><span class="m">C</span> <span class="fr"><i>d<span class="m">ṽ</span><sub>o</sub></i><i>d<span class="m">t</span></i></span> = <span class="m">D'ĩ</span><sub>L</sub> − <span class="m">I</span><sub>L</sub><span class="m">d̃</span> − <span class="fr"><i><span class="m">ṽ</span><sub>o</sub></i><i><span class="m">R</span></i></span></span>
+      <span class="eq box" data-step="3"><span class="fr"><i><span class="m">ṽ</span><sub>o</sub></i><i><span class="m">d̃</span></i></span> = <span class="fr"><i>−<span class="m">s</span> <span class="fr"><i><span class="m">I</span><sub>L</sub></i><i><span class="m">C</span></i></span> + <span class="fr"><i><span class="m">V</span><sub>o</sub><span class="m">D'</span></i><i><span class="m">LC</span></i></span></i><i><span class="m">s</span>² + <span class="fr"><i><span class="m">s</span></i><i><span class="m">RC</span></i></span> + <span class="fr"><i><span class="m">D'</span>&nbsp;²</i><i><span class="m">LC</span></i></span></i></span></span>
+      <span class="eq sm" data-step="3">with <span class="m">I</span><sub>L</sub> = <span class="m">V</span><sub>o</sub>/(<span class="m">RD'</span>)</span>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr tight"><div class="fxc" data-step="1"><small>Linearisation</small><span class="eq">f(X + x̃) ≈ f(X) + f '(X) · x̃</span></div><div class="fxc" data-step="2"><small>s-domain, inductor</small><span class="eq">sL ĩ<sub>L</sub> = −D' ṽ<sub>o</sub> + V<sub>o</sub> d̃</span></div><div class="fxc" data-step="2"><small>s-domain, capacitor</small><span class="eq">(sC + 1/R) ṽ<sub>o</sub> = D' ĩ<sub>L</sub> − I<sub>L</sub> d̃</span></div><div class="fxc" data-step="3"><small>At s = 0: the slope</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>d̃</i></span> = <span class="fr"><i>V<sub>in</sub></i><i>D'²</i></span> = 48 V</span></div></div></div>
+  <aside class="notes">
+    <p><b>4 min.</b> Write every quantity as a DC value plus a small variation. V<sub>in</sub> is taken as constant here.</p>
+    <ul>
+      <li>The figure shows the static curve V<sub>o</sub>(D) and its tangent at D = 0.5. For a step of 0.05 the tangent gives 2.40 V and the curve 2.67 V. Close to the point the two agree.</li>
+      <li>Click 1: the product of two small terms is dropped. This is the only approximation of this step.</li>
+      <li>Click 2: the DC terms cancel (they are the steady state), and two linear equations remain.</li>
+      <li>Click 3: Go to the s-domain and eliminate ĩ<sub>L</sub>. The result has two poles and one zero.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="transfer function" data-min="3" data-title="Two poles and a zero that move">
+  <div class="sh"><div><div class="kicker"><b>Transfer function</b></div><h2>The output first moves the wrong way: a right-half-plane zero</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlpz" data-config='{"h":690}'></div>
+    <div class="strip">
+      <div class="callout"><b>ω<sub>0</sub> = D'/√(LC)</b>, Q = D'R√(C/L)</div>
+      <div class="callout" data-step="1"><b>ω<sub>z</sub> = D'²R/L</b>: lower at heavy load</div>
+      <div class="callout" data-step="2">Every pole and zero <b>moves</b> with D and R</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Standard form</small><span class="eq">G<sub>vd</sub> = <span class="fr"><i>V<sub>in</sub></i><i>D'²</i></span> · <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + s/(Qω<sub>0</sub>) + s²/ω<sub>0</sub>²</i></span></span></div><div class="fxc"><small>Poles</small><span class="eq">s = −<span class="fr"><i>1</i><i>2RC</i></span> ± jω<sub>0</sub> √(1 − <span class="fr"><i>1</i><i>4Q²</i></span>)</span></div><div class="fxc"><small>Slope at the first instant</small><span class="eq">dṽ<sub>o</sub>/dt = −<span class="fr"><i>I<sub>L</sub></i><i>C</i></span> d̃</span></div><div class="fxc"><small>Position of the zero</small><span class="eq"><span class="fr"><i>ω<sub>z</sub></i><i>ω<sub>0</sub></i></span> = Q</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> The model is of second order, as expected from L and C: two poles in the left half plane and one zero in the right half plane.</p>
+    <ul>
+      <li>Physical reason for the zero: a larger d keeps the transistor on for longer, so at first less current reaches the output. The capacitor voltage falls. Only later, when i<sub>L</sub> has grown, does the output rise.</li>
+      <li>Click 1: At R = 4 Ω the zero drops to 4 kHz and the response is better damped.</li>
+      <li>Click 2: At D = 0.7 the DC gain is 133 V, the resonance falls to 1.7 kHz and the zero to 4.3 kHz.</li>
+    </ul>
+    <p>A controller designed at one operating point has to be checked at the others. For a boost converter the worst case for the zero is the lowest input voltage at full load.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="stability" data-min="4" data-title="Nyquist and Bode">
+  <div class="sh"><div><div class="kicker"><b>Stability</b> · loop gain T(s) = C(s)·P(s), with the sensor and modulator gains</div><h2>Stay away from −1: phase margin and gain margin</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlnyq" data-config='{"h":655}'></div>
+    <div class="strip n4">
+      <div class="callout">Nyquist: the Bode plot in <b>polar form</b></div>
+      <div class="callout" data-step="1"><b>PM:</b> phase above −180° where |T| = 1</div>
+      <div class="callout" data-step="2"><b>GM:</b> gain below 0 dB where the phase is −180°</div>
+      <div class="callout" data-step="3">Too much gain: −1 is <b>encircled</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr tight"><div class="fxc"><small>Loop gain in the figure</small><span class="eq">T = <span class="fr"><i>K</i><i>(1 + s/ω<sub>1</sub>)(1 + s/ω<sub>2</sub>)(1 + s/ω<sub>3</sub>)</i></span></span></div><div class="fxc key" data-step="1"><small>Phase margin</small><span class="eq">PM = 180° + ∠T(jω<sub>c</sub>), |T(jω<sub>c</sub>)| = 1</span></div><div class="fxc" data-step="2"><small>Gain margin</small><span class="eq">GM = −20 log|T(jω<sub>180</sub>)|</span></div><div class="fxc" data-step="3"><small>Limit</small><span class="eq">T = −1: K = 105</span></div></div></div>
+  <aside class="notes"><p>The closed loop is T/(1 + T). It fails where T = −1: a gain of one and a phase of −180°.</p><ul><li>Click 0: A loop with poles at 100 Hz, 2 kHz and 8 kHz. The red point runs through the same frequencies in both plots. Its radius is the gain, its angle the phase.</li><li>Click 1: the curve crosses the unit circle. This is the gain crossover frequency f<sub>c</sub>, which sets the bandwidth. PM = 60°.</li><li>Click 2: the phase is −180° and the gain is 0.12. GM = 19 dB.</li><li>Click 3: K = 151. The curve goes around −1 and both margins are negative: unstable.</li></ul><p>Rule of thumb: f<sub>c</sub> ≈ f<sub>s</sub>/10. Higher is not always better. In a boost converter f<sub>c</sub> also has to stay well below the right-half-plane zero.</p></aside>
+</section>
+
+<section class="slide p1" data-section="stability" data-min="2.5" data-title="Phase margin and response">
+  <div class="sh"><div><div class="kicker"><b>Stability</b></div><h2>45° to 60° of phase margin gives one clean overshoot</h2></div></div>
+  <div class="body"><div data-sim="ctlpm" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Loop gain in the figure</small><span class="eq">T = <span class="fr"><i>ω<sub>n</sub>²</i><i>s(s + 2ζω<sub>n</sub>)</i></span></span></div><div class="fxc"><small>Phase margin</small><span class="eq">tan PM = <span class="fr"><i>2ζ</i><i>√(√(1 + 4ζ<sup>4</sup>) − 2ζ²)</i></span></span></div><div class="fxc"><small>Overshoot</small><span class="eq">e<sup>−πζ/√(1 − ζ²)</sup></span></div><div class="fxc key"><small>Rule of thumb, PM below 60°</small><span class="eq">ζ ≈ <span class="fr"><i>PM</i><i>100°</i></span></span></div></div></div>
+  <aside class="notes"><p>The step response of a closed loop whose loop gain has an integrator and one more pole. This is the simplest loop with an adjustable margin.</p><ul><li>Click 0: 60°. The overshoot is 9 %.</li><li>Click 1: 45°. The overshoot is 23 %, with one or two visible swings.</li><li>Click 2: 20°. The overshoot is 57 %, and the output rings many times.</li><li>Click 3: 0°. A constant oscillation, the border of stability. With a negative margin it grows until something saturates or fails.</li></ul><p>The green band is ±5 % of the final value. Other loops give slightly different numbers at the same margin.</p></aside>
+</section>
+
+<section class="slide p1" data-section="stability" data-min="3" data-title="Good and bad loops">
+  <div class="sh"><div><div class="kicker"><b>Stability</b></div><h2>Three loops: good, unstable, and good only on paper</h2></div></div>
+  <div class="body"><div data-sim="ctlcases" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr tight"><div class="fxc"><small>Loop A</small><span class="eq">T = <span class="fr"><i>100 (1 + s/ω<sub>z</sub>)</i><i>1 + s/(Qω<sub>0</sub>) + s²/ω<sub>0</sub>²</i></span></span></div><div class="fxc"><small>Loop B</small><span class="eq">T = <span class="fr"><i>100</i><i>(1 + s/(Qω<sub>0</sub>) + s²/ω<sub>0</sub>²)(1 + s/ω<sub>p</sub>)</i></span></span></div><div class="fxc"><small>Loop C, p = s/(2π · 2.5 kHz)</small><span class="eq">T = <span class="fr"><i>0.38 (p² + 0.1p + 0.55)</i><i>p(p + 1)(p² + 0.06p + 0.5)</i></span></span></div><div class="fxc key"><small>Distance to −1</small><span class="eq">s<sub>m</sub> = min |1 + T|</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: <b>Loop A</b> has a DC gain of 40 dB and a resonance at 35 Hz. At the crossover, 830 Hz, the zero at 150 Hz has given back 80° of phase. The gain falls with −20 dB per decade.</li><li>Click 1: <b>Loop B</b> has a pole at 120 Hz instead of the zero. The gain crosses 0 dB with −60 dB per decade and the phase margin is −62°.</li><li>Click 2: <b>Loop C</b> has a phase margin of 70° and its phase never reaches −180°. Still, a lightly damped resonance after the crossover brings the curve to a distance of 0.27 from −1. The step response shows it as a fast ringing, and a small change of a component can make the loop unstable.</li></ul><p>A distance to −1 above 0.5 is a common target. The whole Nyquist curve counts, not only two numbers.</p><p>A and B follow Erickson, Fig. 9.8 and 9.9. C is an example of Åström and Murray, scaled to kHz.</p></aside>
+</section>
+
+<section class="slide p1" data-section="stability" data-min="4" data-title="Try it: design a loop">
+  <div class="sh"><div><div class="kicker"><b>Stability</b></div><h2>Shape the loop: integrator, two zeros, two poles</h2></div></div>
+  <div class="body"><div data-sim="ctldesign" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr tight"><div class="fxc"><small>Compensator</small><span class="eq">C(s) = <span class="fr"><i>K (1 + s/ω<sub>z1</sub>)²</i><i>s (1 + s/ω<sub>p1</sub>)²</i></span></span></div><div class="fxc"><small>Condition at the crossover</small><span class="eq">|C(jω<sub>c</sub>)| · |P(jω<sub>c</sub>)| = 1</span></div><div class="fxc"><small>Output impedance, open loop</small><span class="eq">Z<sub>o</sub> = <span class="fr"><i>s/C</i><i>s² + s/(RC) + D'²/(LC)</i></span></span></div><div class="fxc key"><small>Response to a load step</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>o</sub></i></span> = −<span class="fr"><i>Z<sub>o</sub></i><i>1 + T</i></span></span></div></div></div>
+  <aside class="notes"><p>The boost converter with C = 100 µF. Its resonance (1.26 kHz) is then well below the right-half-plane zero (11.9 kHz).</p><ul><li>Click 0: almost an integrator only. The crossover stays near 30 Hz, or the resonance peak would cross 0 dB. The output is slow and rings.</li><li>Click 1: two zeros at 630 Hz give back the phase that the resonance takes. Two poles at 100 kHz limit the gain at f<sub>s</sub>. Crossover 2.7 kHz, margin 51°.</li><li>Click 2: more gain, 5.7 kHz. Faster, but the gain margin falls from 13 to 7 dB.</li><li>Click 3: poles at 20 kHz and a crossover at 10 kHz, which is f<sub>s</sub>/10. This is too close to the right-half-plane zero: the margin is −11° and the loop is unstable.</li></ul><p>For a boost converter f<sub>s</sub>/10 is an upper limit, not a target. The delay of a digital controller is not included.</p></aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="3" data-title="Current-mode control">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b></div><h2>Use both states: a fast current loop inside a slow voltage loop</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="blk" data-config='{"b":"nest"}'></div>
+    <div class="cards" style="grid-template-rows:auto">
+      <div class="tcard gain" data-step="1"><h3>Faster response</h3><p>i<sub>L</sub> follows its reference. The voltage loop sees a current source: one pole fewer.</p></div>
+      <div class="tcard gain" data-step="2"><h3>Overcurrent protection</h3><p>Limit I<sub>ref</sub>, or trip the PWM latch at once. No wait for the slow loop.</p></div>
+      <div class="tcard gain" data-step="3"><h3>Current sharing</h3><p>Parallel modules regulate their own current from one shared reference.</p></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" data-step="1"><small>Current error</small><span class="eq">e<sub>i</sub> = I<sub>ref</sub> − i<sub>L</sub></span></div><div class="fxc" data-step="1"><small>Plant for the voltage loop</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>ĩ<sub>L</sub></i></span> = <span class="fr"><i>D'R</i><i>2</i></span> · <span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + sRC/2</i></span></span></div><div class="fxc" data-step="2"><small>Current limit</small><span class="eq">i<sub>L</sub> ≤ I<sub>ref,max</sub></span></div><div class="fxc" data-step="3"><small>Bandwidths</small><span class="eq">f<sub>c,voltage</sub> ≪ f<sub>c,current</sub> &lt; f<sub>s</sub>/2</span></div></div></div>
+  <aside class="notes"><p>Voltage mode uses only the output voltage. Current mode also uses the inductor current. The red point runs in the fast inner loop, the blue point in the slow outer loop.</p><ul><li>Click 1: with peak control the current follows its reference within about one switching period. The outer loop then sees one dominant pole instead of two. In a boost converter the right-half-plane zero stays.</li><li>Click 2: the reference is also a limit. If the current reaches a hardware threshold, the latch is reset at once. A short circuit is caught within microseconds.</li><li>Click 3: each parallel module regulates its own current, so the load is shared without a separate balancing circuit.</li></ul><p>If the current is above its reference, e<sub>i</sub> is negative and the duty cycle falls.</p></aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="2.5" data-title="Where the duty cycle comes from">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b></div><h2>In peak current mode the inductor current is the ramp</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlpwm" data-config='{"h":680}'></div>
+    <div class="strip n2">
+      <div class="callout">The duty cycle is <b>calculated</b>, then compared with a ramp</div>
+      <div class="callout" data-step="1">The clock turns Q on; the <b>comparator</b> turns it off at the peak</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage mode, ramp V<sub>M</sub></small><span class="eq">d = <span class="fr"><i>v<sub>c</sub></i><i>V<sub>M</sub></i></span></span></div><div class="fxc" data-step="1"><small>Peak current mode</small><span class="eq">i<sub>L</sub>(0) + m<sub>1</sub> d T<sub>s</sub> = I<sub>ref</sub></span></div><div class="fxc key" data-step="1"><small>so the duty cycle is a result</small><span class="eq">d = <span class="fr"><i>I<sub>ref</sub> − i<sub>L</sub>(0)</i><i>m<sub>1</sub> T<sub>s</sub></i></span></span></div><div class="fxc" data-step="1"><small>Slopes of the boost</small><span class="eq">m<sub>1</sub> = <span class="fr"><i>V<sub>in</sub></i><i>L</i></span>, m<sub>2</sub> = <span class="fr"><i>V<sub>o</sub> − V<sub>in</sub></i><i>L</i></span></span></div></div></div>
+  <aside class="notes">
+    <p><b>2.5 min.</b> <b>Left:</b> the controller computes a control voltage. The transistor is on while the ramp is below it. Average current mode works in the same way, with the output of the current controller as the control voltage.</p>
+    <p><b>Right:</b> a clock starts every period. The transistor turns off when the inductor current reaches the reference. When the reference steps up at 2T<sub>s</sub>, the current follows in the same period. The duty cycle is a result, not a command, and every pulse is limited by the reference.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="current mode" data-min="4" data-title="Subharmonic oscillation">
+  <div class="sh"><div><div class="kicker"><b>Current mode</b></div><h2>Above D = 0.5 a small error grows, unless a ramp is added</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlsub" data-config='{"h":650}'></div>
+    <div class="strip n4">
+      <div class="callout">D &lt; 0.5: the error <b>dies out</b></div>
+      <div class="callout" data-step="1">D &gt; 0.5: it <b>grows</b> and changes sign every period</div>
+      <div class="callout" data-step="2">Ramp = 0.5 × falling slope: <b>stable</b> for every D</div>
+      <div class="callout" data-step="3">Ramp = 1 × falling slope: gone in <b>one period</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Error after one period</small><span class="eq">Δi<sub>n+1</sub> = −<span class="fr"><i>m<sub>2</sub> − m<sub>c</sub></i><i>m<sub>1</sub> + m<sub>c</sub></i></span> · Δi<sub>n</sub></span></div><div class="fxc"><small>Slopes in steady state</small><span class="eq"><span class="fr"><i>m<sub>2</sub></i><i>m<sub>1</sub></i></span> = <span class="fr"><i>D</i><i>1 − D</i></span></span></div><div class="fxc"><small>Without a ramp</small><span class="eq">|ratio| = <span class="fr"><i>D</i><i>1 − D</i></span> &lt; 1 only for D &lt; 0.5</span></div><div class="fxc" data-step="2"><small>Condition for a stable loop</small><span class="eq">m<sub>c</sub> &gt; <span class="fr"><i>m<sub>2</sub> − m<sub>1</sub></i><i>2</i></span></span></div></div></div>
+  <aside class="notes">
+    <p><b>4 min.</b> m<sub>1</sub>: rising slope, m<sub>2</sub>: falling slope, m<sub>c</sub>: slope of the ramp that is subtracted from the reference (or added to the measured current).</p>
+    <p>The triangles of one period give the error at the start of the next one. The minus sign is the change of sign in the bars.</p>
+    <ul>
+      <li>Click 0: D = 0.4, ratio −0.67. The error shrinks.</li>
+      <li>Click 1: D = 0.6, ratio −1.5. The error grows until the current settles in an irregular or period-two pattern. This is the subharmonic oscillation at f<sub>s</sub>/2.</li>
+      <li>Click 2: m<sub>c</sub> = m<sub>2</sub>/2. The ratio is −0.43 at D = 0.6 and stays above −1 for every D &lt; 1.</li>
+      <li>Click 3: m<sub>c</sub> = m<sub>2</sub>. The error is removed in one period.</li>
+    </ul>
+    <p>A ramp slope of 0.5 to 1 times the falling slope is adequate. A larger ramp moves the control towards voltage mode, and the true current limit falls as D grows.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="case study: PFC" data-min="3" data-title="The diode rectifier">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · power factor correction</div><h2>A diode rectifier with a capacitor draws short current pulses</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="ctlrect" data-config='{"h":650}'></div>
+    <div class="strip n2">
+      <div class="callout">The diodes conduct only when <b>|v<sub>s</sub>| is above the capacitor voltage</b></div>
+      <div class="callout" data-step="1">A large inductor lowers the harmonics, but the <b>power factor stays below 0.8</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Conduction</small><span class="eq">|v<sub>s</sub>| &gt; v<sub>C</sub></span></div><div class="fxc"><small>Power factor</small><span class="eq">PF = <span class="fr"><i>P</i><i>V<sub>rms</sub> I<sub>rms</sub></i></span> = <span class="fr"><i>cos φ<sub>1</sub></i><i>√(1 + THD²)</i></span></span></div><div class="fxc"><small>Distortion</small><span class="eq">THD = <span class="fr"><i>√(I<sub>3</sub>² + I<sub>5</sub>² + …)</i><i>I<sub>1</sub></i></span></span></div><div class="fxc"><small>Class D limit, third harmonic</small><span class="eq">3.4 mA/W · 600 W = 2.04 A</span></div></div></div>
+  <aside class="notes">
+    <p><b>3 min.</b> A single-phase diode bridge with a 1 mF capacitor at 230 V, 50 Hz, with a constant-power load.</p>
+    <ul>
+      <li>Click 0: At 600 W the current flows in pulses of about 12 A peak. The third harmonic is almost as large as the fundamental and the power factor is 0.63.</li>
+      <li>The bars compare the RMS harmonics with the Class D limits of IEC 61000-3-2: 3.4, 1.9, 1.0, 0.5 and 0.35 mA/W for the orders 3 to 11, then 3.85/n mA/W, with absolute limits of 2.30, 1.14, 0.77, 0.40 and 0.33 A.</li>
+      <li>Click 1: A 20 mH inductor in the line passes the limits, but it is heavy, and the power factor is still only 0.76.</li>
+    </ul>
+    <p>The standard answer is to control the shape of the current with a converter: the boost PFC.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="case study: PFC" data-min="4" data-title="Boost PFC">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · power factor correction</div><h2>Boost PFC: the current loop copies the shape of the line voltage</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 430px; gap:30px">
+    <div data-sim="cx" data-config='{"c":"pfc","state":"p","steps":{"1":"shape","2":"inner","3":"outer"}}'></div>
+    <div class="stack" style="gap:18px; justify-content:center">
+      <div class="callout">A boost converter after the rectifier: V<sub>o</sub> above the line peak</div>
+      <div class="callout" data-step="1"><b>Shape:</b> current reference = |v<sub>ac</sub>| × v<sub>control</sub></div>
+      <div class="callout" data-step="2"><b>Fast inner loop:</b> i<sub>L</sub> follows this reference</div>
+      <div class="callout" data-step="3"><b>Slow outer loop:</b> v<sub>control</sub> sets the amplitude and holds V<sub>o</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "pfc", "head": "Interval", "rows": [{"st": "ton", "t": "Q on", "eq": "v<sub>L</sub> = |v<sub>ac</sub>|, i<sub>L</sub> rises"}, {"st": "p", "t": "Q off", "eq": "v<sub>L</sub> = |v<sub>ac</sub>| − V<sub>o</sub>, i<sub>L</sub> falls"}]}'></div><div class="fxr"><div class="fxc" data-step="1"><small>Current reference</small><span class="eq">i<sub>ref</sub> = k · |v<sub>ac</sub>| · v<sub>control</sub></span></div><div class="fxc" data-step="2"><small>Duty cycle that results</small><span class="eq">d = 1 − <span class="fr"><i>v<sub>in</sub></i><i>V<sub>o</sub></i></span>, v<sub>in</sub> = |v<sub>ac</sub>|</span></div><div class="fxc" data-step="3"><small>Ripple at twice the line frequency</small><span class="eq">ΔV<sub>o,pp</sub> = <span class="fr"><i>P</i><i>ω<sub>line</sub> C V<sub>o</sub></i></span></span></div><div class="fxc" data-step="3"><small>Voltage loop</small><span class="eq">f<sub>c</sub> ≪ 100 Hz</span></div></div></div>
+  <aside class="notes"><p>The source |v<sub>ac</sub>| is the line voltage after the diode bridge.</p><ul><li>Click 1: the multiplier takes the shape from the rectified line voltage and the amplitude from the voltage controller.</li><li>Click 2: the voltage across R<sub>s</sub> gives the measured current. G<sub>c</sub>(s) and the PWM drive the transistor, so that i<sub>L</sub> follows the reference. The bandwidth is several kilohertz or more.</li><li>Click 3: the outer loop compares V<sub>o</sub> with its reference. It must be slow: V<sub>o</sub> has a ripple at 100 Hz, and a fast loop would react to it and distort the line current.</li></ul><p>This is the nested structure of current-mode control: a fast inner loop and a slow outer loop. See Erickson, Chapter 18.</p></aside>
+</section>
+
+<section class="slide p1" data-section="case study: PFC" data-min="2.5" data-title="Conduction modes">
+  <div class="sh"><div><div class="kicker"><b>Case study</b> · power factor correction</div><h2>Three ways to follow the same average current</h2></div></div>
+  <div class="body"><div data-sim="ctlmodes" data-config='{"h":780}'></div></div>
+  <div class="fx"><div class="fxr tight"><div class="fxc"><small>DCM, constant d</small><span class="eq"><span class="ob">i</span><sub>L</sub> = <span class="fr"><i>v<sub>in</sub> d²</i><i>2L f<sub>s</sub></i></span> · <span class="fr"><i>V<sub>o</sub></i><i>V<sub>o</sub> − v<sub>in</sub></i></span></span></div><div class="fxc"><small>CrCM, constant t<sub>on</sub></small><span class="eq">i<sub>pk</sub> = <span class="fr"><i>v<sub>in</sub> t<sub>on</sub></i><i>L</i></span> = 2 <span class="ob">i</span><sub>L</sub></span></div><div class="fxc"><small>CrCM, frequency</small><span class="eq">f<sub>s</sub> = <span class="fr"><i>1 − v<sub>in</sub>/V<sub>o</sub></i><i>t<sub>on</sub></i></span></span></div><div class="fxc"><small>CCM, ripple</small><span class="eq">Δi<sub>L</sub> = <span class="fr"><i>v<sub>in</sub></i><i>L f<sub>s</sub></i></span> (1 − <span class="fr"><i>v<sub>in</sub></i><i>V<sub>o</sub></i></span>)</span></div></div></div>
+  <aside class="notes">
+    <p><b>2.5 min.</b> Half a line period drawn with few switching periods. All three carry the same average power: 325 V line peak, 400 V output.</p>
+    <ul>
+      <li><b>DCM:</b> constant on-time at a fixed frequency. No current loop is needed, but the peak is high and the average is not an exact sine: it is too high near the crest.</li>
+      <li><b>CrCM:</b> constant on-time, and the switch turns on again when the current reaches zero. The average is exactly half of the peak, so it is a clean sine. The RMS current is √(4/3) = 1.15 times that of the sine.</li>
+      <li><b>CCM:</b> average current control at a fixed frequency. The lowest current stress and the easiest EMI filter. The diode turns off with current in it, so its reverse recovery matters.</li>
+    </ul>
+    <p>As a rule, DCM and CrCM are used at low power and CCM at high power.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="summary" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Average</h3><p>Over one switching period. The switches become sources, d'v<sub>o</sub> and d'i<sub>L</sub>.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Linearise</h3><p>Two poles and a right-half-plane zero for the boost. They move with D and R.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Check the margins</h3><p>PM of 45° to 60°, f<sub>c</sub> ≈ f<sub>s</sub>/10 and well below the RHP zero.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Control the current</h3><p>Faster and protected. Peak mode above D = 0.5 needs a ramp.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p><b>Question:</b> why does the output of a boost converter fall first when the duty cycle is increased?</p><p><b>Answer:</b> the diode conducts for a shorter time, before the inductor current has had time to grow.</p><p>The module on controller design applies these steps to a 12 V to 24 V, 2 A converter, down to the resistor values.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

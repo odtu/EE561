@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Clamp Flyback and Forward — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Active Clamp Flyback and Forward" data-author="Ali Tarık Birsoy" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Active Clamp Flyback and Forward Converters</div>
+    <div class="sub">Recycle the leakage energy, then use it to switch at zero voltage</div>
+    <div class="src">Interactive version of the slides by Ali Tarık Birsoy</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p>Two single-switch isolated converters with the same problem: energy that is left in the transformer when the switch turns off.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body" style="align-content:start">
+    <ul style="gap:22px">
+      <li>P. Liu, “Design consideration of active clamp flyback converter with highly nonlinear junction capacitance”, <i>IEEE APEC</i>, 2018, pp. 783–790</li>
+      <li><a href="https://www.researchgate.net/publication/287219670_Analysis_of_Active_Clamp_Fly_Back_Converter">Analysis of Active Clamp Fly Back Converter</a> (ResearchGate)</li>
+      <li><a href="https://www.ti.com/en-us/design-development/educational-resources/video/5734044443001">Texas Instruments training video</a></li>
+    </ul>
+  </div>
+  <aside class="notes">
+    <p>These are the sources of the original slides. The seven intervals of the flyback follow the Texas Instruments material.</p>
+    <p><b>Names:</b> Q<sub>L</sub> main switch, Q<sub>H</sub> clamp switch, N = N<sub>p</sub>/N<sub>s</sub>, L<sub>k</sub> leakage inductance seen from the primary, C<sub>sw</sub> all capacitance at the switch node (both output capacitances, the winding, the reflected rectifier).</p>
+    <p><b>Example used in all plots:</b> V<sub>in</sub> = 150 V, V<sub>o</sub> = 20 V, N = 6, so NV<sub>o</sub> = 120 V. 65 W, 150 kHz, L<sub>m</sub> = 150 µH, L<sub>k</sub> = 3 µH, C<sub>sw</sub> = 150 pF. It is illustrative, not a commercial design.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="flyback" data-min="2" data-title="The flyback">
+  <div class="sh"><div><div class="kicker"><b>Flyback</b></div><h2>Store in the core, then release to the output</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"c":"fb","figs":[{"state":"on","cap":"<b>Switch on:</b> V<sub>in</sub> fills the core. C<sub>o</sub> feeds the load"},{"state":"off","step":1,"cap":"<b>Switch off:</b> the core feeds the output"}]}'></div>
+    <div class="strip">
+      <div class="callout">One switch, one diode, <b>no output inductor</b></div>
+      <div class="callout" data-step="1">Switch voltage when off: <b>V<sub>in</sub> + NV<sub>o</sub></b></div>
+      <div class="callout" data-step="1">Common below about <b>150 W</b>, several outputs</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "fb", "head": "State", "rows": [{"st": "on", "t": "Switch on", "eq": "v<sub>Lm</sub> = +V<sub>in</sub>, &nbsp;di<sub>m</sub>/dt = V<sub>in</sub>/L<sub>m</sub>", "k": 0}, {"st": "off", "t": "Switch off", "eq": "v<sub>Lm</sub> = −NV<sub>o</sub>, &nbsp;di<sub>m</sub>/dt = −NV<sub>o</sub>/L<sub>m</sub>", "k": 1}]}'></div><div class="fxr"><div class="fxc key"><small>Volt-second balance</small><span class="eq">V<sub>in</sub>D = NV<sub>o</sub>(1 − D)</span></div><div class="fxc"><small>Duty D: share of the period with S on</small><span class="eq">D = <span class="fr"><i>NV<sub>o</sub></i><i>V<sub>in</sub> + NV<sub>o</sub></i></span> = 0.44</span></div><div class="fxc"><small>Average of i<sub>m</sub></small><span class="eq">I<sub>m</sub> = <span class="fr"><i>I<sub>o</sub></i><i>N(1 − D)</i></span> = 0.98 A</span></div><div class="fxc"><small>Diode voltage when off</small><span class="eq">V<sub>o</sub> + V<sub>in</sub>/N = 45 V</span></div></div></div>
+  <aside class="notes">
+    <p>The flyback is a buck-boost converter whose inductor has two windings. The two windings never conduct at the same time, so the core stores all the energy of one period.</p>
+    <ul>
+      <li><b>Switch on.</b> The dotted ends are positive. The diode blocks, i<sub>m</sub> rises and the output capacitor feeds the load.</li>
+      <li>Click 1: <b>Switch off.</b> All winding voltages reverse. The diode conducts, and the output appears on the primary as NV<sub>o</sub>. The switch blocks V<sub>in</sub> + NV<sub>o</sub>.</li>
+    </ul>
+    <p>The average winding voltage must be zero in steady state. This gives the voltage ratio.</p>
+    <p>Few parts and easy extra outputs make the flyback common at low power.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="flyback" data-min="3" data-title="The leakage spike">
+  <div class="sh"><div><div class="kicker"><b>Flyback</b></div><h2>Leakage current has nowhere to go: the drain voltage rings</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="acfspike" data-config='{"h":660}'></div>
+    <div class="strip n2">
+      <div class="callout"><span class="eq sm" style="padding:0"><span class="m">V</span><sub>pk</sub> ≈ <span class="m">V</span><sub>in</sub> + <span class="m">NV</span><sub>o</sub> + <span class="m">I</span><sub>pk</sub>√(<span class="m">L</span><sub>k</sub>/<span class="m">C</span><sub>sw</sub>)</span></div>
+      <div class="callout">½L<sub>k</sub>I<sub>pk</sub>² must go <b>somewhere</b> in every period</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Energy balance</small><span class="eq">½L<sub>k</sub>I<sub>pk</sub>² = ½C<sub>sw</sub>ΔV²</span></div><div class="fxc"><small>Characteristic impedance</small><span class="eq">Z<sub>k</sub> = √(<span class="fr"><i>L<sub>k</sub></i><i>C<sub>sw</sub></i></span>) = 141 Ω</span></div><div class="fxc"><small>Ringing frequency</small><span class="eq">f = <span class="fr"><i>1</i><i>2π√(L<sub>k</sub>C<sub>sw</sub>)</i></span> = 7.5 MHz</span></div></div></div>
+  <aside class="notes">
+    <p>Some primary flux does not reach the secondary. It acts as a series inductance L<sub>k</sub>.</p>
+    <p>At turn-off the secondary takes over i<sub>m</sub>, but not the current in L<sub>k</sub>. That current charges C<sub>sw</sub>, and the two ring around V<sub>in</sub> + NV<sub>o</sub>.</p>
+    <ul>
+      <li><b>2.4 A, 3 µH:</b> the peak is 584 V. Without damping it would be 609 V.</li>
+      <li>Click 1: <b>9 µH:</b> 814 V, far above the rating of a 650 V switch. A real switch would go into avalanche.</li>
+      <li>Click 2: <b>Half the current:</b> the spike halves and the energy falls to one quarter.</li>
+    </ul>
+    <p>v = L·di/dt says that a spike exists. The energy balance says how high it is.</p>
+    <p>Damping ratio in the plot: 0.05. Avalanche is not modelled.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="flyback" data-min="2" data-title="The RCD snubber">
+  <div class="sh"><div><div class="kicker"><b>Flyback</b></div><h2>The RCD snubber catches the energy and burns it</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"c":"fbrcd","figs":[{"state":"a","cap":"<b>Just after turn-off:</b> the leakage current flows through D<sub>cl</sub> into C<sub>cl</sub>"},{"state":"b","step":1,"cap":"<b>Rest of the period:</b> C<sub>cl</sub> discharges into R<sub>cl</sub>"}]}'></div>
+    <div class="strip">
+      <div class="callout">Drain voltage limited to <b>V<sub>in</sub> + V<sub>cl</sub></b></div>
+      <div class="callout" data-step="1">Simple, cheap, passive</div>
+      <div class="callout" data-step="1">Heat in every period, and turn-on is <b>still hard</b></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "fbrcd", "head": "State", "rows": [{"st": "a", "t": "After turn-off", "eq": "L<sub>k</sub>·di<sub>k</sub>/dt = −(V<sub>cl</sub> − NV<sub>o</sub>)", "k": 0}, {"st": "b", "t": "Rest of the off-time", "eq": "C<sub>cl</sub>·dv<sub>cl</sub>/dt = −v<sub>cl</sub>/R<sub>cl</sub>", "k": 1}]}'></div><div class="fxr"><div class="fxc key"><small>Time to empty L<sub>k</sub></small><span class="eq">t<sub>r</sub> = <span class="fr"><i>L<sub>k</sub>I<sub>pk</sub></i><i>V<sub>cl</sub> − NV<sub>o</sub></i></span> = 0.12 µs</span></div><div class="fxc"><small>Clamp voltage in steady state</small><span class="eq">V<sub>cl</sub>² = P·R<sub>cl</sub></span></div><div class="fxc"><small>Ripple of V<sub>cl</sub></small><span class="eq">ΔV ≈ <span class="fr"><i>V<sub>cl</sub></i><i>R<sub>cl</sub>C<sub>cl</sub>f<sub>s</sub></i></span></span></div></div></div>
+  <aside class="notes">
+    <p>D<sub>cl</sub> conducts when the drain rises above V<sub>in</sub> + V<sub>cl</sub>.</p>
+    <ul>
+      <li><b>Just after turn-off.</b> L<sub>k</sub> sees V<sub>cl</sub> − NV<sub>o</sub> in the direction that lowers its current. The current falls to zero in t<sub>r</sub>. Meanwhile the secondary current rises (blue).</li>
+      <li>Click 1: <b>Rest of the period.</b> D<sub>cl</sub> blocks. C<sub>cl</sub> holds the voltage and R<sub>cl</sub> turns its charge into heat.</li>
+    </ul>
+    <p>R<sub>cl</sub> sets V<sub>cl</sub>: in steady state it burns exactly what L<sub>k</sub> delivers.</p>
+    <p>The switch voltage is now limited, but two losses remain, the clamp loss and the hard turn-on. Both grow with frequency, so they limit how small the transformer can be.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="flyback" data-min="2.5" data-title="RCD loss">
+  <div class="sh"><div><div class="kicker"><b>Flyback</b></div><h2>The resistor burns more than the leakage energy</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="acfrcd" data-config='{"h":640}'></div>
+    <div class="strip n2">
+      <div class="callout"><span class="eq sm" style="padding:0"><span class="m">P</span> = ½<span class="m">L</span><sub>k</sub><span class="m">I</span><sub>pk</sub>²<span class="m">f</span><sub>s</sub> · <span class="fr"><i><span class="m">V</span><sub>cl</sub></i><i><span class="m">V</span><sub>cl</sub> − <span class="m">NV</span><sub>o</sub></i></span></span></div>
+      <div class="callout" style="align-content:center">Low clamp voltage: <b>more loss</b>. High clamp voltage: <b>higher rating</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Charge into the clamp per period</small><span class="eq">Q = ½I<sub>pk</sub>t<sub>r</sub></span></div><div class="fxc key"><small>Loss</small><span class="eq">P = QV<sub>cl</sub>f<sub>s</sub></span></div><div class="fxc"><small>Leakage power alone, example</small><span class="eq">½·3 µ·2.4²·150 k = 1.3 W</span></div></div></div>
+  <aside class="notes">
+    <p>While L<sub>k</sub> discharges, the output voltage NV<sub>o</sub> is in series with it and also pushes energy into the clamp. The loss is therefore larger than ½L<sub>k</sub>I²f<sub>s</sub>.</p>
+    <ul>
+      <li><b>V<sub>cl</sub> = 180 V:</b> 3 times the leakage power, 3.9 W, or 6 % of 65 W.</li>
+      <li>Click 1: <b>135 V,</b> close to NV<sub>o</sub>: 9 times the leakage power.</li>
+      <li>Click 2: <b>300 V:</b> only 1.7 times, but the switch now sees 450 V.</li>
+    </ul>
+    <p>So the clamp voltage trades loss against switch rating.</p>
+    <p>The formula neglects the energy that charges C<sub>sw</sub>, so it is an upper bound. A time-domain check gives 4 % less at 180 V and 30 % less at 300 V.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="active clamp" data-min="2.5" data-title="The active clamp">
+  <div class="sh"><div><div class="kicker"><b>Active clamp</b></div><h2>Replace the resistor by a switch: the energy comes back</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"c":"acf","figs":[{"state":"4","cap":"<b>Store:</b> the leakage current charges C<sub>cl</sub> through Q<sub>H</sub>"},{"state":"5","step":1,"cap":"<b>Return:</b> the current reverses and C<sub>cl</sub> gives the energy to the output"}]}'></div>
+    <div class="strip">
+      <div class="callout"><b>Q<sub>L</sub></b> main switch, <b>Q<sub>H</sub></b> clamp switch: on in turn, with dead times</div>
+      <div class="callout" data-step="1"><b>C<sub>cl</sub></b> holds about NV<sub>o</sub> and limits v<sub>DS</sub></div>
+      <div class="callout" data-step="1">The reversed current later <b>discharges C<sub>sw</sub></b>: ZVS</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "acf", "head": "State", "rows": [{"st": "4", "t": "Store", "eq": "i<sub>clamp</sub> &gt; 0, &nbsp;v<sub>cl</sub> rises", "k": 0}, {"st": "5", "t": "Return", "eq": "i<sub>clamp</sub> &lt; 0, &nbsp;v<sub>cl</sub> falls", "k": 1}]}'></div><div class="fxr"><div class="fxc"><small>Charge balance of C<sub>cl</sub></small><span class="eq">∫ i<sub>clamp</sub> dt = 0</span></div><div class="fxc key"><small>Clamp voltage</small><span class="eq">V<sub>cl</sub> = <span class="fr"><i>D</i><i>1 − D</i></span>V<sub>in</sub> ≈ NV<sub>o</sub></span></div><div class="fxc"><small>Switch voltage</small><span class="eq">v<sub>DS</sub> = V<sub>in</sub> + V<sub>cl</sub> = <span class="fr"><i>V<sub>in</sub></i><i>1 − D</i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The <b>clamp current</b> i<sub>clamp</sub> is the current in the branch Q<sub>H</sub>–C<sub>cl</sub>. Positive means that it charges C<sub>cl</sub>. The next slide shows it on the circuit.</p><p>Unlike the diode D<sub>cl</sub>, a switch conducts in both directions. In steady state the average current of C<sub>cl</sub> is zero: the charge that enters also leaves in the same off-time.</p>
+    <ul>
+      <li><b>Store.</b> The leakage current charges C<sub>cl</sub> through Q<sub>H</sub>.</li>
+      <li>Click 1: <b>Return.</b> The current reverses. C<sub>cl</sub> sends the energy through the transformer to the output.</li>
+    </ul>
+    <p>Orange: current in L<sub>k</sub>. Blue: the part of i<sub>m</sub> that goes to the output.</p>
+    <p><b>Gains:</b> the leakage energy is recycled, the drain voltage has no ringing, and Q<sub>L</sub> can turn on at zero voltage. Less switching loss allows a higher frequency and a smaller transformer.</p>
+    <p><b>Price:</b> a second switch, its driver, and more RMS current.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="active clamp" data-min="3" data-title="The symbols">
+  <div class="sh"><div><div class="kicker"><b>Active clamp</b> · notation</div><h2>Six quantities to know before the intervals</h2></div></div>
+  <div class="body"><div data-sim="symbols" data-config='{"m":"acf","schW":850}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Current law at the top of L<sub>m</sub></small><span class="eq">i<sub>Lk</sub> + i<sub>sec</sub>/N = i<sub>m</sub></span></div><div class="fxc"><small>Q<sub>L</sub> on</small><span class="eq">i<sub>Lk</sub> = i<sub>m</sub>, &nbsp;i<sub>clamp</sub> = 0</span></div><div class="fxc"><small>Q<sub>L</sub> off, clamp conducting</small><span class="eq">i<sub>Lk</sub> = i<sub>clamp</sub></span></div><div class="fxc key"><small>So</small><span class="eq">i<sub>sec</sub> = N(i<sub>m</sub> − i<sub>clamp</sub>)</span></div></div></div>
+  <aside class="notes"><p>The equations of the next slides use these six quantities. Each step marks one of them on the circuit.</p>
+<p><b>Where the clamp current comes from.</b> While Q<sub>L</sub> is on, the current flows from V<sub>in</sub> through L<sub>k</sub> and L<sub>m</sub> to ground. When Q<sub>L</sub> turns off, this current cannot stop, because an inductor current cannot jump. The leakage inductance L<sub>k</sub> has no winding on the output side, so its current needs a path on the primary. That path is Q<sub>H</sub> and C<sub>cl</sub>.</p>
+<p><b>Why its average is zero.</b> C<sub>cl</sub> can only store charge. In steady state all the charge that enters must also leave, here 2.3 µC in each direction.</p>
+<p>The values belong to the waveforms of the interval slides: 150 V in, 20 V out, N = 6, 60 W.</p></aside>
+</section>
+
+<section class="slide p1" data-section="active clamp" data-min="3" data-title="What is the duty?">
+  <div class="sh"><div><div class="kicker"><b>Active clamp</b> · timing</div><h2>Duty D: the share of the period with Q<sub>L</sub> on</h2></div></div>
+  <div class="body"><div data-sim="acfduty"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Definition</small><span class="eq">D = <span class="fr"><i>t<sub>on</sub>(Q<sub>L</sub>)</i><i>T<sub>s</sub></i></span>, &nbsp;T<sub>s</sub> = <span class="fr"><i>1</i><i>f<sub>s</sub></i></span></span></div><div class="fxc"><small>Rise of i<sub>m</sub> = fall of i<sub>m</sub></small><span class="eq">V<sub>in</sub>·D = V<sub>cl</sub>·(1 − D)</span></div><div class="fxc key"><small>Clamp voltage</small><span class="eq">V<sub>cl</sub> = <span class="fr"><i>D</i><i>1 − D</i></span> V<sub>in</sub></span></div><div class="fxc"><small>D = 0.44</small><span class="eq"><span class="fr"><i>0.44</i><i>0.56</i></span> · 150 V = 118 V</span></div></div></div>
+  <aside class="notes"><p><b>Duty D</b> is the share of the switching period during which the main switch Q<sub>L</sub> is on. D = 0.44 means on for 44 % of the time.</p>
+<p>Q<sub>H</sub> works in the opposite way: it is on for the rest of the period, 1 − D. Between the two there is a short <b>dead time</b> with both switches off, so that they never short the supply.</p>
+<ul><li>Click 0: 0.44: on for 2.93 µs, off for 3.73 µs.</li><li>Click 1: 0.30: L<sub>m</sub> is charged for a shorter time. The output voltage and V<sub>cl</sub> are lower.</li><li>Click 2: 0.55: V<sub>cl</sub> and the voltage on the switch are higher.</li></ul>
+<p><b>Why D sets V<sub>cl</sub>.</b> i<sub>m</sub> must return to its starting value in every period. It rises with V<sub>in</sub> for D·T<sub>s</sub> and falls with V<sub>cl</sub> for (1 − D)·T<sub>s</sub>. Rise and fall are equal, which gives the formula in red.</p></aside>
+</section>
+
+<section class="slide p1" data-section="active clamp" data-min="3" data-title="No clamp, RCD, active clamp">
+  <div class="sh"><div><div class="kicker"><b>Active clamp</b></div><h2>Same converter, three clamps</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="acfcmp" data-config='{"h":580}'></div>
+    <table class="tb md">
+      <tr><th></th><th>RCD</th><th>Active clamp</th></tr>
+      <tr><td><b>Leakage energy</b></td><td class="r">heat in R<sub>cl</sub></td><td class="g">recycled</td></tr>
+      <tr><td><b>Main switch turn-on</b></td><td class="r">hard</td><td class="g">ZVS possible</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Peak, no clamp</small><span class="eq">V<sub>in</sub> + NV<sub>o</sub> + I<sub>pk</sub>Z<sub>k</sub></span></div><div class="fxc"><small>Peak, RCD</small><span class="eq">V<sub>in</sub> + V<sub>cl</sub></span></div><div class="fxc"><small>Peak, active clamp</small><span class="eq">V<sub>in</sub>/(1 − D) + ripple</span></div><div class="fxc"><small>Hard turn-on loss</small><span class="eq">P = ½C<sub>sw</sub>V²f<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>One period of the switched model in steady state at 65 W.</p>
+    <ul>
+      <li><b>No clamp:</b> the peak is about 590 V and the ringing lasts for much of the off-time.</li>
+      <li>Click 1: <b>RCD,</b> V<sub>cl</sub> = 180 V: the peak is 330 V. R<sub>cl</sub> burns 3.2 W, and Q<sub>L</sub> turns on with about 250 V across it, which costs another 0.7 W.</li>
+      <li>Click 2: <b>Active clamp:</b> a flat top at 277 V, no resistor, and v<sub>DS</sub> is zero before Q<sub>L</sub> turns on.</li>
+    </ul>
+    <p><b>Compare the lower trace.</b> The RCD clamp current is one short positive pulse. The active clamp current is first positive, then negative, with zero average.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="active clamp" data-min="2.5" data-title="High side or low side">
+  <div class="sh"><div><div class="kicker"><b>Active clamp</b></div><h2>High side: N-channel. Low side: P-channel</h2></div></div>
+  <div class="body" style="grid-template-columns: 860px 1fr; gap:36px">
+    <div data-sim="acfclamps" data-config='{"figs":[{"c":"clhs","state":"p","cap":"<b>High side:</b> clamp to V<sub>in</sub>"},{"c":"clls","state":"p","step":1,"cap":"<b>Low side:</b> clamp to ground"}]}'></div>
+    <table class="tb sm" style="align-self:center">
+      <tr><th></th><th>High side</th><th data-step="1">Low side</th></tr>
+      <tr><td><b>Q<sub>2</sub> source at</b></td><td>switch node</td><td data-step="1">ground</td></tr>
+      <tr><td><b>Device</b></td><td>N-channel, or GaN</td><td data-step="1">P-channel</td></tr>
+      <tr><td><b>Gate drive</b></td><td>floating: bootstrap or isolated</td><td data-step="1">ground-referenced, <b>negative</b> pulse</td></tr>
+      <tr><td><b>V<sub>cl</sub></b></td><td>V<sub>in</sub>D/(1 − D)</td><td data-step="1">V<sub>in</sub>/(1 − D)</td></tr>
+      <tr><td><b>Weak point</b></td><td>driver with fast dv/dt</td><td data-step="1">higher R<sub>DS(on)</sub> or C<sub>oss</sub>, few high-voltage parts</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Voltage on Q1 and on Q2</small><span class="eq">V<sub>in</sub>/(1 − D)</span></div><div class="fxc"><small>Gate of an N-channel Q2, on</small><span class="eq">v<sub>G</sub> &gt; v<sub>sw</sub></span></div><div class="fxc" data-step="1"><small>Gate of a P-channel Q2, on</small><span class="eq">v<sub>G</sub> &lt; 0</span></div><div class="fxc" data-step="1"><small>Difference of the two V<sub>cl</sub></small><span class="eq"><span class="fr"><i>V<sub>in</sub></i><i>1 − D</i></span> − <span class="fr"><i>DV<sub>in</sub></i><i>1 − D</i></span> = V<sub>in</sub></span></div></div></div>
+  <aside class="notes">
+    <p>Drawn: the instant after Q1 turns off. The current must find the body diode of Q2 in the right direction. This decides the device type.</p>
+    <ul>
+      <li><b>High side.</b> Current flows from the switch node up into C<sub>cl</sub>. The body diode of an N-channel device conducts from source to drain, so its source sits on the switch node. The gate drive must float.</li>
+      <li>Click 1: <b>Low side.</b> Current flows from C<sub>cl</sub> down to ground. An N-channel device with its source at ground would have its diode the wrong way round. A P-channel device fits. Its gate needs a <b>negative</b> pulse, usually made with a series capacitor and a diode.</li>
+    </ul>
+    <p>The voltage stress is the same. In both circuits C<sub>oss</sub> of Q2 loads the switch node. A P-channel die is larger for the same R<sub>DS(on)</sub>, so it adds more.</p>
+    <p>The primary side is the same for flyback and forward.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="intervals" data-min="4" data-title="Intervals I to IV">
+  <div class="sh"><div><div class="kicker"><b>Switching intervals</b></div><h2>After turn-off, C<sub>cl</sub> takes the leakage energy</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"acf","from":0,"to":3,"schW":820,"wh":470}'></div></div>
+  <div class="fx"><div class="sym" style="--n:4"><span><b>D</b>: share of T<sub>s</sub> with Q<sub>L</sub> on</span><span><b>i<sub>m</sub></b>: current in L<sub>m</sub>, makes the core flux</span><span><b>i<sub>clamp</sub></b>: current into C<sub>cl</sub>; + charges, − discharges</span><span><b>i<sub>sec</sub></b>: current in the output diode D</span><span><b>v<sub>sw</sub></b>: voltage of the switch node to ground</span><span><b>V<sub>cl</sub>, v<sub>cl</sub></b>: voltage of C<sub>cl</sub>, average and instant</span><span><b>NV<sub>o</sub></b>: output voltage seen from the primary, 120 V</span><span><b>C<sub>sw</sub></b>: all capacitance at the switch node</span></div></div>
+  <aside class="notes">
+    <p>The switch-node transitions are drawn longer than in reality. Gate rows: black Q<sub>L</sub>, blue Q<sub>H</sub>.</p>
+    <ul>
+      <li><b>I:</b> V<sub>in</sub> drives i<sub>m</sub> up. The clamp is idle.</li>
+      <li>Click 1: <b>II:</b> i<sub>m</sub> is at its peak, so the node rises fast, in 17 ns with the example values.</li>
+      <li>Click 2: <b>III:</b> the node reaches V<sub>in</sub> + V<sub>cl</sub>. The body diode of Q<sub>H</sub> takes the current, so Q<sub>H</sub> turns on at zero voltage.</li>
+      <li>Click 3: <b>IV:</b> C<sub>cl</sub> resonates with L<sub>k</sub>. As i<sub>clamp</sub> falls, i<sub>sec</sub> rises from zero.</li>
+    </ul>
+    <p>L<sub>m</sub> carries i<sub>m</sub> at all times. The difference i<sub>m</sub> − i<sub>clamp</sub> enters the ideal transformer (blue) and appears at the output, multiplied by N.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="intervals" data-min="4" data-title="Intervals V to VII">
+  <div class="sh"><div><div class="kicker"><b>Switching intervals</b></div><h2>The current reverses and empties the switch node</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"acf","from":4,"to":7,"schW":820,"wh":470}'></div></div>
+  <div class="fx"><div class="sym" style="--n:4"><span><b>D</b>: share of T<sub>s</sub> with Q<sub>L</sub> on</span><span><b>i<sub>m</sub></b>: current in L<sub>m</sub>, makes the core flux</span><span><b>i<sub>clamp</sub></b>: current into C<sub>cl</sub>; + charges, − discharges</span><span><b>i<sub>sec</sub></b>: current in the output diode D</span><span><b>v<sub>sw</sub></b>: voltage of the switch node to ground</span><span><b>V<sub>cl</sub>, v<sub>cl</sub></b>: voltage of C<sub>cl</sub>, average and instant</span><span><b>NV<sub>o</sub></b>: output voltage seen from the primary, 120 V</span><span><b>C<sub>sw</sub></b>: all capacitance at the switch node</span></div></div>
+  <aside class="notes">
+    <ul>
+      <li><b>V:</b> C<sub>cl</sub> discharges. Its current enters the primary from below, and the output receives it multiplied by N.</li>
+      <li>Click 1: <b>VI:</b> the resonant current has returned to i<sub>m</sub>, so i<sub>sec</sub> = 0 and the diode turns off softly. V<sub>cl</sub> now drives i<sub>m</sub> below zero.</li>
+      <li>Click 2: <b>VII:</b> Q<sub>H</sub> opens. The negative current can flow only through C<sub>sw</sub>. The node falls to zero and the charge returns to the source.</li>
+      <li>Click 3: <b>I again:</b> the body diode of Q<sub>L</sub> holds the node at 0 while the current is negative. Q<sub>L</sub> must turn on in this time.</li>
+    </ul>
+    <p>If C<sub>cl</sub> is large, interval VI does not exist. The diode still conducts when Q<sub>H</sub> opens, and L<sub>k</sub> alone starts the transition.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="4" data-title="ZVS condition and dead time">
+  <div class="sh"><div><div class="kicker"><b>ZVS design</b></div><h2>ZVS: enough reverse current, and the right dead time</h2></div></div>
+  <div class="body"><div data-sim="acfzvs" data-config='{"h":740}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>L<sub>m</sub> + L<sub>k</sub> drives the node: lowest v<sub>DS</sub></small><span class="eq">V<sub>in</sub> − √((NV<sub>o</sub>)² + <span class="fr"><i>L<sub>m</sub> + L<sub>k</sub></i><i>C<sub>sw</sub></i></span>I²)</span></div><div class="fxc"><small>L<sub>k</sub> alone: lowest v<sub>DS</sub></small><span class="eq">V<sub>in</sub> + NV<sub>o</sub> − I√(<span class="fr"><i>L<sub>k</sub></i><i>C<sub>sw</sub></i></span>)</span></div><div class="fxc key"><small>ZVS</small><span class="eq">lowest v<sub>DS</sub> ≤ 0</span></div></div></div>
+  <aside class="notes">
+    <p>The plot starts when Q<sub>H</sub> opens. Solid: Q<sub>L</sub> turns on at the end of the dead time. Dotted: the free swing.</p>
+    <ul>
+      <li><b>0.3 A, 150 V:</b> ZVS, window 130 to 422 ns.</li>
+      <li>Click 1: <b>370 V:</b> the node stops at 44 V at best.</li>
+      <li>Click 2: <b>0.5 A:</b> it reaches zero again.</li>
+      <li>Click 3: <b>L<sub>k</sub> = 3 µH alone:</b> no ZVS, even with 1.5 A.</li>
+      <li>Click 4: <b>10 µH:</b> ZVS, but the window is only 30 to 70 ns.</li>
+    </ul>
+    <p>What counts is the <b>negative</b> current when Q<sub>H</sub> opens, not the positive peak. With V<sub>in</sub> &lt; NV<sub>o</sub>, L<sub>m</sub> needs no current at all. The common rule ½L<sub>m</sub>I² ≥ ½C<sub>sw</sub>(V<sub>in</sub> + V<sub>cl</sub>)² is on the safe side.</p>
+    <p><b>Dead time.</b> Too short: hard turn-on. A little long: body-diode loss. Too long: the current reverses and the node rises again.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="3" data-title="Clamp capacitor">
+  <div class="sh"><div><div class="kicker"><b>ZVS design</b></div><h2>C<sub>cl</sub> sets the ripple and the shape of the current</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="acfccl" data-config='{"h":620}'></div>
+    <div class="strip">
+      <div class="callout"><b>Small:</b> large ripple, higher v<sub>DS</sub>, high RMS current</div>
+      <div class="callout"><b>Matched:</b> the resonance ends within the off-time, soft diode turn-off</div>
+      <div class="callout"><b>Large:</b> flat v<sub>DS</sub>, but V<sub>cl</sub> follows load and line steps slowly</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Resonant frequency</small><span class="eq">f<sub>res</sub> = <span class="fr"><i>1</i><i>2π√(L<sub>k</sub>C<sub>cl</sub>)</i></span></span></div><div class="fxc"><small>Ripple with a large C<sub>cl</sub></small><span class="eq">ΔV ≈ <span class="fr"><i>I<sub>pk</sub>t<sub>off</sub></i><i>4C<sub>cl</sub></i></span></span></div><div class="fxc key"><small>One resonant period = off-time</small><span class="eq">C<sub>cl</sub> = <span class="fr"><i>1</i><i>L<sub>k</sub></i></span>(<span class="fr"><i>t<sub>off</sub></i><i>2π</i></span>)² = 0.11 µF</span></div></div></div>
+  <aside class="notes">
+    <p>All three cases carry 65 W.</p>
+    <ul>
+      <li><b>28 nF:</b> V<sub>cl</sub> swings by 47 V and the current oscillates more than once.</li>
+      <li>Click 1: <b>100 nF:</b> the secondary current returns to zero just before Q<sub>H</sub> opens. These are the waveforms of intervals IV to VI.</li>
+      <li>Click 2: <b>1 µF:</b> 2 V of ripple. The clamp current is almost a straight line from +I<sub>pk</sub> to −I<sub>pk</sub>, and the diode still conducts when Q<sub>H</sub> opens.</li>
+    </ul>
+    <p><b>Two design styles.</b> Large C<sub>cl</sub>: f<sub>res</sub> well below f<sub>s</sub>, flat voltage. Resonant: one resonant period fits the off-time, soft diode turn-off. Both are in use.</p>
+    <p><b>Why large is slow.</b> After a load or line step V<sub>cl</sub> must reach a new value through L<sub>m</sub>. Meanwhile i<sub>m</sub> drifts, the drain can overshoot, and the control bandwidth is limited.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="ZVS design" data-min="4" data-title="Live simulation">
+  <div class="sh"><div><div class="kicker"><b>Simulation</b></div><h2>Try it: the whole converter in the time domain</h2></div></div>
+  <div class="body"><div data-sim="acflive" data-config='{"h":740}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Leakage</small><span class="eq">L<sub>k</sub><span class="fr"><i>di<sub>Lk</sub></i><i>dt</i></span> = V<sub>in</sub> − v<sub>sw</sub> − v<sub>m</sub></span></div><div class="fxc"><small>Magnetizing</small><span class="eq">L<sub>m</sub><span class="fr"><i>di<sub>m</sub></i><i>dt</i></span> = v<sub>m</sub></span></div><div class="fxc"><small>Switch node</small><span class="eq">C<sub>sw</sub><span class="fr"><i>dv<sub>sw</sub></i><i>dt</i></span> = i<sub>Lk</sub> − i<sub>clamp</sub> − i<sub>Q</sub></span></div><div class="fxc"><small>Clamp</small><span class="eq">C<sub>cl</sub><span class="fr"><i>dv<sub>cl</sub></i><i>dt</i></span> = i<sub>clamp</sub></span></div></div></div>
+  <aside class="notes">
+    <p>The page integrates the switched circuit over 40 periods for every slider position and shows the last one. C<sub>cl</sub> = 220 nF, ideal diode, 0.15 Ω in the switches. The band is the dead time before Q<sub>L</sub> turns on.</p>
+    <ul>
+      <li><b>L<sub>m</sub> = 150 µH:</b> i<sub>m</sub> reaches −0.5 A. ZVS.</li>
+      <li>Click 1: <b>600 µH:</b> i<sub>m</sub> stays positive. ZVS is lost.</li>
+      <li>Click 2: <b>1 mH, L<sub>k</sub> = 12 µH, 80 ns:</b> L<sub>k</sub> alone brings the node to almost 0.</li>
+      <li>Click 3: <b>The same at 30 W:</b> the current is too small, about 90 V are left.</li>
+      <li>Click 4: <b>150 µH at 10 W:</b> ZVS again, with a large negative i<sub>m</sub>.</li>
+    </ul>
+    <p><b>Exercise:</b> build the circuit in LTspice and compare v<sub>DS</sub> and i<sub>Lk</sub>.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="light load" data-min="3" data-title="ZVS against load">
+  <div class="sh"><div><div class="kicker"><b>Light load</b></div><h2>With L<sub>k</sub> alone, ZVS is lost at light load</h2></div></div>
+  <div class="body" style="grid-template-columns: 960px 1fr; gap:38px">
+    <div data-sim="acflight" data-config='{"w":960,"h":740}'></div>
+    <div class="stack" style="gap:26px; justify-content:center">
+      <p><b style="color:var(--accent)">Large L<sub>m</sub></b> (1 mH), L<sub>k</sub> = 12 µH: the energy is ½L<sub>k</sub>I<sub>pk</sub>²</p>
+      <div class="callout">Below about <b>50 W</b> of 65 W: hard turn-on</div>
+      <p data-step="1"><b style="color:var(--s1)">Small L<sub>m</sub></b> (150 µH): i<sub>m</sub> goes negative by itself at light load</p>
+      <div class="callout" data-step="1">Lost above about <b>90 W</b>, but more RMS current</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Ripple of i<sub>m</sub></small><span class="eq">ΔI = V<sub>in</sub>D/(L<sub>m</sub>f<sub>s</sub>)</span></div><div class="fxc"><small>Peak, used with L<sub>k</sub></small><span class="eq">I<sub>pk</sub> = <span class="fr"><i>P</i><i>V<sub>in</sub>D</i></span> + <span class="fr"><i>ΔI</i><i>2</i></span></span></div><div class="fxc" data-step="1"><small>Valley, used with L<sub>m</sub></small><span class="eq">I<sub>m−</sub> = <span class="fr"><i>P</i><i>V<sub>in</sub>D</i></span> − <span class="fr"><i>ΔI</i><i>2</i></span></span></div><div class="fxc"><small>ΔI for 1 mH and 150 µH</small><span class="eq">0.44 A and 2.96 A</span></div></div></div>
+  <aside class="notes">
+    <p>Both curves use a fixed 150 kHz at V<sub>in</sub> = 150 V. Above 1 the node reaches zero.</p>
+    <p><b>Red: energy from L<sub>k</sub>.</b> The clamp current at the end of the off-time is about −I<sub>pk</sub>, and I<sub>pk</sub> falls with the load. This is the loss of ZVS at light load.</p>
+    <ul>
+      <li>Click 1: <b>Blue: energy from L<sub>m</sub>.</b> The ripple of i<sub>m</sub> is fixed and its average falls with the load, so the valley becomes more negative. ZVS gets easier at light load. The price is circulating current.</li>
+    </ul>
+    <p>The moving points run from full load to light load.</p>
+    <p><b>When does L<sub>m</sub> fail at light load?</b> When the controller stops i<sub>m</sub> at zero (discontinuous conduction) or skips the pulse of Q<sub>H</sub>. Then no negative current builds up.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="light load" data-min="3" data-title="Controlled negative current">
+  <div class="sh"><div><div class="kicker"><b>Light load</b></div><h2>Let i<sub>m</sub> go just negative enough, at every load</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="acftm" data-config='{"h":620}'></div>
+    <div class="strip">
+      <div class="callout">Keep Q<sub>H</sub> on <b>slightly longer</b>, until i<sub>m</sub> reaches the valley</div>
+      <div class="callout">ZVS at <b>any</b> load, with little circulating current</div>
+      <div class="callout">Price: the <b>frequency changes</b> with load and line</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Ripple needed</small><span class="eq">ΔI = 2(<span class="fr"><i>P</i><i>V<sub>in</sub>D</i></span> + |I<sub>m−</sub>|)</span></div><div class="fxc key"><small>Frequency that gives it</small><span class="eq">f<sub>s</sub> = <span class="fr"><i>V<sub>in</sub>D</i><i>L<sub>m</sub>ΔI</i></span></span></div><div class="fxc"><small>Example, 100 W</small><span class="eq">66.7/(150 µ·3.4) = 131 kHz</span></div></div></div>
+  <aside class="notes">
+    <p>The average of i<sub>m</sub> is set by the load, the ripple by the frequency. A controller can choose the frequency so that the valley is always just negative enough. This is transition mode, or critical conduction.</p>
+    <ul>
+      <li><b>65 W, fixed 150 kHz:</b> the valley is low enough.</li>
+      <li>Click 1: <b>100 W:</b> the valley is positive. ZVS is lost.</li>
+      <li>Click 2: <b>15 W:</b> the valley is −1.3 A, much more than needed.</li>
+      <li>Click 3: <b>Fixed valley −0.2 A, 100 W:</b> 131 kHz, ZVS.</li>
+      <li>Click 4: <b>The same at 15 W:</b> 523 kHz, ZVS, and a much smaller RMS current.</li>
+    </ul>
+    <p>The valley needed grows with V<sub>in</sub>: 0.09 A at 150 V, 0.35 A at 370 V. At very light load the frequency would rise too far, so practical controllers limit it and work in bursts.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="light load" data-min="2" data-title="Wide-bandgap devices">
+  <div class="sh"><div><div class="kicker"><b>Devices</b></div><h2>Less capacitance, less current needed for ZVS</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="acfwbg" data-config='{"h":600}'></div>
+    <div class="strip">
+      <div class="callout"><b>Low C<sub>oss</sub>:</b> smaller negative current, shorter dead time</div>
+      <div class="callout"><b>Reverse recovery:</b> none in GaN HEMTs, small in SiC MOSFETs</div>
+      <div class="callout"><b>Higher f<sub>s</sub>:</b> smaller transformer and capacitors</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Negative current needed</small><span class="eq">I<sub>m−</sub> = √(<span class="fr"><i>C<sub>sw</sub>(V<sub>in</sub>² − (NV<sub>o</sub>)²)</i><i>L<sub>m</sub> + L<sub>k</sub></i></span>)</span></div><div class="fxc"><small>Node capacitance</small><span class="eq">C<sub>sw</sub> = C<sub>oss,L</sub> + C<sub>oss,H</sub> + C<sub>rect</sub>/N²</span></div><div class="fxc"><small>Loss if hard</small><span class="eq">P = ½C<sub>sw</sub>(V<sub>in</sub> + NV<sub>o</sub>)²f<sub>s</sub></span></div></div></div>
+  <aside class="notes">
+    <p>The curve shows the negative current that just discharges the switch node.</p>
+    <ul>
+      <li><b>300 pF at 370 V:</b> 0.49 A.</li>
+      <li>Click 1: <b>100 pF:</b> 0.28 A, lower by √3. Less circulating current is needed.</li>
+    </ul>
+    <p><b>What counts as C<sub>sw</sub>?</b> Every capacitance at the node. The output rectifier counts with C/N², a large part for a low-voltage synchronous rectifier. C<sub>oss</sub> is strongly nonlinear, above all in superjunction silicon, so use the energy- or charge-equivalent value.</p>
+    <p><b>Reverse conduction.</b> A GaN HEMT has no body diode and no reverse-recovery charge, but a higher voltage drop, so a long dead time costs more. A SiC MOSFET has a body diode with a small Q<sub>rr</sub>.</p>
+    <p>The loss readouts show what hard turn-on from V<sub>in</sub> + NV<sub>o</sub> would cost.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="forward" data-min="2.5" data-title="Forward converter and core reset">
+  <div class="sh"><div><div class="kicker"><b>Forward converter</b></div><h2>Energy passes straight through, but the core must be reset</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circfig" data-config='{"c":"fwd","figs":[{"state":"on","cap":"<b>Q<sub>1</sub> on:</b> both windings conduct together. i<sub>m</sub> rises"},{"state":"off","step":1,"cap":"<b>Q<sub>1</sub> off:</b> D<sub>2</sub> carries the load current. D<sub>1</sub> blocks"}]}'></div>
+    <div class="strip">
+      <div class="callout">Buck-derived: <b>V<sub>o</sub> = D·V<sub>in</sub>/N</b>, about 50 to 500 W</div>
+      <div class="callout" data-step="1">i<sub>m</sub> cannot reach the output: it needs its <b>own path</b></div>
+      <div class="callout" data-step="1">Each period: <b>V<sub>in</sub>·D = V<sub>r</sub>·(1 − D)</b> at the limit</div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "fwd", "head": "State", "rows": [{"st": "on", "t": "Q1 on", "eq": "v<sub>pri</sub> = +V<sub>in</sub>, &nbsp;i<sub>Q1</sub> = i<sub>m</sub> + I<sub>o</sub>/N", "k": 0}, {"st": "off", "t": "Q1 off", "eq": "v<sub>pri</sub> should be −V<sub>r</sub>: reset circuit needed", "k": 1}]}'></div><div class="fxr"><div class="fxc"><small>Flux rise per period</small><span class="eq">ΔΦ = V<sub>in</sub>DT<sub>s</sub>/N<sub>p</sub></span></div><div class="fxc"><small>Ripple of i<sub>m</sub></small><span class="eq">ΔI<sub>m</sub> = V<sub>in</sub>D/(L<sub>m</sub>f<sub>s</sub>)</span></div><div class="fxc key"><small>Reset condition</small><span class="eq">V<sub>in</sub>D ≤ V<sub>r</sub>(1 − D)</span></div></div></div>
+  <aside class="notes">
+    <p>The dots are in phase, so energy goes to the output while Q1 is on. The core does not store it. L<sub>o</sub> makes the output current continuous.</p>
+    <ul>
+      <li><b>Q1 on.</b> The primary carries the reflected load current plus the magnetizing current i<sub>m</sub>. The flux rises.</li>
+      <li>Click 1: <b>Q1 off.</b> D2 carries the load current. D1 blocks, so i<sub>m</sub> cannot reach the output.</li>
+    </ul>
+    <p>A bridge converter applies the opposite voltage in the next half period. A single-switch forward does not. Without a reset path the flux grows from period to period until the core saturates, and then only resistance limits the switch current.</p>
+    <p>During the off-time some circuit must apply a reverse voltage V<sub>r</sub> to the winding.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="forward" data-min="3" data-title="Three ways to reset the core">
+  <div class="sh"><div><div class="kicker"><b>Forward converter</b></div><h2>Three paths for the magnetizing current</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="fwresets" data-config='{"figs":[{"c":"fw3","state":"r","cap":"<b>Third winding</b>"},{"c":"fwrcd","state":"r","step":1,"cap":"<b>RCD</b>"},{"c":"fwac","state":"r1","step":2,"cap":"<b>Active clamp</b> (low side)"}]}'></div>
+    <table class="tb md">
+      <tr><th></th><th>Third winding</th><th>RCD</th><th>Active clamp</th></tr>
+      <tr><td><b>Reset voltage V<sub>r</sub></b></td><td>V<sub>in</sub>N<sub>p</sub>/N<sub>r</sub></td><td data-step="1">V<sub>cl</sub>, set by R<sub>cl</sub></td><td data-step="2">V<sub>in</sub>D/(1 − D), automatic</td></tr>
+      <tr><td><b>Largest duty</b></td><td>0.5 for N<sub>r</sub> = N<sub>p</sub></td><td data-step="1">V<sub>cl</sub>/(V<sub>in</sub> + V<sub>cl</sub>)</td><td class="g" data-step="2">above 0.5</td></tr>
+      <tr><td><b>Magnetizing energy</b></td><td class="g">back to V<sub>in</sub></td><td class="r" data-step="1">heat</td><td class="g" data-step="2">recycled</td></tr>
+      <tr><td><b>Leakage spike</b></td><td class="r">not clamped</td><td class="g" data-step="1">clamped</td><td class="g" data-step="2">clamped, ZVS possible</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Volt-second balance</small><span class="eq">V<sub>in</sub>DT<sub>s</sub> = V<sub>r</sub>t<sub>r</sub></span></div><div class="fxc"><small>Switch voltage during reset</small><span class="eq">v<sub>DS</sub> = V<sub>in</sub> + V<sub>r</sub></span></div><div class="fxc"><small>Largest duty, fixed V<sub>r</sub></small><span class="eq">D<sub>max</sub> = V<sub>r</sub>/(V<sub>in</sub> + V<sub>r</sub>)</span></div><div class="fxc"><small>Current in the third winding</small><span class="eq">i<sub>r</sub> = i<sub>m</sub>N<sub>p</sub>/N<sub>r</sub></span></div></div></div>
+  <aside class="notes">
+    <p>Orange: the magnetizing current during reset. Blue: the load current in D2.</p>
+    <ul>
+      <li><b>Third winding.</b> i<sub>m</sub> continues in N<sub>r</sub>, enters at its dot and returns to V<sub>in</sub> through D3. With N<sub>r</sub> = N<sub>p</sub> the reset takes as long as the on-time. The leakage between N<sub>p</sub> and N<sub>r</sub> still makes a spike.</li>
+      <li>Click 1: <b>RCD.</b> The drain is clamped at V<sub>in</sub> + V<sub>cl</sub>. The magnetizing and leakage energy becomes heat. The duty can exceed 0.5 if V<sub>cl</sub> &gt; V<sub>in</sub>.</li>
+      <li>Click 2: <b>Active clamp.</b> The capacitor voltage settles where the volt-seconds balance, so V<sub>r</sub> follows the duty cycle by itself.</li>
+    </ul>
+    <p>In all three a higher reset voltage shortens the reset, and the switch must block more.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="forward" data-min="3" data-title="Try it: core reset">
+  <div class="sh"><div><div class="kicker"><b>Forward converter</b></div><h2>Does the flux return before the next pulse?</h2></div></div>
+  <div class="body"><div data-sim="fwreset" data-config='{"h":740}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Reset time</small><span class="eq">t<sub>r</sub> = <span class="fr"><i>V<sub>in</sub></i><i>V<sub>r</sub></i></span>DT<sub>s</sub></span></div><div class="fxc key"><small>Flux left per period, if D is too large</small><span class="eq">[V<sub>in</sub>D − V<sub>r</sub>(1 − D)]T<sub>s</sub>/N<sub>p</sub></span></div><div class="fxc"><small>Active clamp</small><span class="eq">V<sub>r</sub> = <span class="fr"><i>D</i><i>1 − D</i></span>V<sub>in</sub>, &nbsp;v<sub>DS</sub> = <span class="fr"><i>V<sub>in</sub></i><i>1 − D</i></span></span></div></div></div>
+  <aside class="notes">
+    <p>The core on the right fills with flux as time runs. The saturation level of 0.8 V<sub>in</sub>T<sub>s</sub>/N<sub>p</sub> is an example.</p>
+    <ul>
+      <li><b>Third winding, D = 0.40:</b> the flux returns to zero, and v<sub>DS</sub> falls from 2V<sub>in</sub> to V<sub>in</sub>.</li>
+      <li>Click 1: <b>D = 0.55:</b> the reset is too short. The flux climbs by 0.1 per period until the core saturates.</li>
+      <li>Click 2: <b>N<sub>p</sub>/N<sub>r</sub> = 1.5:</b> the largest duty is 0.6, but the switch sees 2.5V<sub>in</sub>.</li>
+      <li>Click 3: <b>RCD:</b> the same waveforms, with loss.</li>
+      <li>Click 4: <b>Active clamp:</b> v<sub>DS</sub> = 2.2V<sub>in</sub> over the whole off-time. The flux is centred on zero, so its peak is half as large.</li>
+    </ul>
+    <p>With the active clamp there is no fixed limit, but above D = 0.7 the switch voltage rises steeply.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="forward" data-min="4" data-title="Active-clamp forward, step by step">
+  <div class="sh"><div><div class="kicker"><b>Forward converter</b></div><h2>Active-clamp forward: i<sub>m</sub> swings through zero</h2></div></div>
+  <div class="body"><div data-sim="fwmodes" data-config='{"m":"fwac","schW":820,"wh":440}'></div></div>
+  <div class="fx"><div class="sym" style="--n:4"><span><b>D</b>: share of T<sub>s</sub> with Q<sub>1</sub> on, here 0.42</span><span><b>i<sub>m</sub></b>: magnetizing current, makes the core flux</span><span><b>I<sub>o</sub>/N</b>: load current seen from the primary</span><span><b>v<sub>DS</sub></b>: voltage across Q<sub>1</sub></span><span><b>V<sub>r</sub></b>: reset voltage, the negative winding voltage</span><span><b>V<sub>cl</sub></b>: voltage of C<sub>cl</sub> = V<sub>in</sub> + V<sub>r</sub> (low-side clamp)</span><span><b>Q<sub>2</sub></b>: clamp switch, P-channel, on while Q<sub>1</sub> is off</span><span><b>C<sub>sw</sub></b>: capacitance at the drain of Q<sub>1</sub></span></div></div>
+  <aside class="notes">
+    <p>Low-side clamp with a P-channel Q2. In the table 1 means on; the gate voltage of Q2 is negative while it is on. The transitions are drawn longer than in reality.</p>
+    <ul>
+      <li><b>Power transfer.</b> The primary carries i<sub>m</sub> plus the reflected load current.</li>
+      <li>Click 1: <b>Rise.</b> Then the body diode of Q2 conducts and Q2 turns on at zero voltage.</li>
+      <li>Clicks 2–3: <b>Reset.</b> The average current of C<sub>cl</sub> is zero, so i<sub>m</sub> is positive for as long as it is negative.</li>
+      <li>Click 4: <b>Fall.</b> The negative i<sub>m</sub> discharges C<sub>sw</sub>.</li>
+    </ul>
+    <p><b>Limit of ZVS.</b> Down to V<sub>in</sub> the fall is easy. Below V<sub>in</sub> the winding voltage turns positive, D1 starts to conduct, and the reflected load current works against i<sub>m</sub>. The waveforms show a light load. At full load Q1 often turns on with about V<sub>in</sub> across it, still better than V<sub>in</sub>/(1 − D).</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="summary" data-min="1.5" data-title="Takeaways">
+  <div class="sh"><div><h2>Six things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards" style="grid-auto-flow:row; grid-template-columns:repeat(3,1fr); gap:22px">
+      <div class="tcard"><span class="n">1</span><h3>Leakage rings</h3><p>The spike is I<sub>pk</sub>√(L<sub>k</sub>/C<sub>sw</sub>) above V<sub>in</sub> + NV<sub>o</sub>.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>RCD burns</h3><p>More than ½L<sub>k</sub>I²f<sub>s</sub>, by V<sub>cl</sub>/(V<sub>cl</sub> − NV<sub>o</sub>).</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Active clamp recycles</h3><p>Two-way switch: charge in, charge out, flat v<sub>DS</sub>.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>ZVS needs i &lt; 0</h3><p>From L<sub>k</sub>: lost at light load. From L<sub>m</sub>: a controlled valley works at any load.</p></div>
+      <div class="tcard"><span class="n">5</span><h3>Dead time is a window</h3><p>After the node arrives, before the current reverses.</p></div>
+      <div class="tcard"><span class="n">6</span><h3>Forward: reset the core</h3><p>The active clamp sets V<sub>r</sub> = V<sub>in</sub>D/(1 − D) by itself.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><b>Check yourself</b></p>
+    <ul>
+      <li>Why does the RCD resistor burn more than ½L<sub>k</sub>I<sub>pk</sub>²f<sub>s</sub>?</li>
+      <li>In which interval does the leakage energy reach the output?</li>
+      <li>Why is a low-side clamp switch a P-channel device?</li>
+      <li>V<sub>in</sub> = 370 V, NV<sub>o</sub> = 120 V, C<sub>sw</sub> = 150 pF, L<sub>m</sub> + L<sub>k</sub> = 153 µH: which negative current gives ZVS? (0.35 A)</li>
+      <li>Why can an active-clamp forward work above D = 0.5?</li>
+    </ul>
+    <p><b>Model limits:</b> linear capacitances, ideal diodes, a stiff output voltage.</p>
+  </aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

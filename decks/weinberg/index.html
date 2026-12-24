@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weinberg Converter — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; } .nums > div > b:first-child { line-height: 1.25 !important; }</style>
+</head>
+<body data-topic="Weinberg Converter" data-author="Onur Emirhan Çon" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Weinberg DC–DC Converters</div>
+    <div class="sub">A step-up converter whose output current never stops</div>
+    <div class="src">Interactive version of the slides by Onur Emirhan Çon</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Interactive version of the student-led module by Onur Emirhan Çon. Every plot is computed in the browser from the ideal circuit equations.</p>
+    <p>After this module you should be able to walk through the four intervals of the non-isolated Weinberg converter, derive V<sub>o</sub> = (1 + 2D)V<sub>in</sub>, explain why a regulated bus needs more than a boost converter, quantify the gain for a real battery-to-bus example, and extend the results to the isolated version.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack small">
+      <h3>Read</h3>
+      <ul>
+        <li>A. H. Weinberg, “A boost regulator with a new energy-transfer principle,” <i>Spacecraft Power Conditioning Seminar</i>, ESA, 1974</li>
+        <li>A. H. Weinberg, P. Rueda Boldó, “A high power, high frequency, DC to DC converter for space applications,” <i>IEEE PESC</i>, 1992</li>
+        <li>C. Basso, “Deriving the control-to-output transfer function of the Weinberg converter,” <i>How2Power Today</i>, Oct. 2024</li>
+        <li>Y. Şahin et al., “Battery discharge regulator based on Weinberg topology for high power communication satellites,” <i>ESPC</i>, 2023</li>
+      </ul>
+    </div>
+    <div class="stack small">
+      <h3>Go deeper</h3>
+      <ul>
+        <li>G. Bloom, U.S. Patent 4,318,166, 1982 (modified Weinberg)</li>
+        <li>S. K. Mazumder et al., all-SiC parallel Weinberg converter, <i>IEEE TPEL</i>, 2008</li>
+        <li>J. M. Blanes et al., two-stage MPPT power regulator for satellite electrical propulsion, <i>IEEE TAES</i>, 2011</li>
+        <li>J.-H. Bae et al., battery discharge regulator with a low output current ripple, <i>IEEE Access</i>, 2023</li>
+        <li>A. S. Naprienko, D. A. Shtein, optimization of switching losses, <i>IJPEDS</i>, 2023</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Start with the 1974 paper for the idea, then Basso (2024) for the small-signal model. The ESPC 2023 paper describes the satellite hardware shown near the end.</p><p>Also: Y. Li et al., <i>J. Power Electron.</i>, 2014 (non-isolated push-pull with continuous current); Q. Chen et al., <i>J. Power Electron.</i>, 2016 (avionic battery discharge regulator); C. K. Gowrishankara et al., 2016 (fault tolerance).</p><p><b>Notation.</b> D is the duty of <i>each</i> switch and stays below 0.5. f<sub>s</sub> is the switching frequency of one switch. i<sub>out</sub> is the current into C<sub>o</sub> and the load.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2" data-title="The job: a satellite bus">
+  <div class="sh"><div><div class="kicker"><b>Basics</b> · example system</div><h2>The job: hold a 100 V satellite bus from a 56–84 V battery</h2></div></div>
+  <div class="body" style="grid-template-columns: 820px 1fr; gap:44px; align-items:center">
+    <div data-sim="weinsat"></div>
+    <div class="stack" style="gap:18px">
+      <p>The battery discharge regulator (BDR) steps up by <b>1.19 to 1.79</b>. The bus needs:</p>
+      <div class="callout" data-step="1"><b>Fast regulation</b> at load steps and at the sun/eclipse change</div>
+      <div class="callout" data-step="2"><b>Low ripple and EMI:</b> every payload shares the bus</div>
+      <div class="callout" data-step="3"><b>Continuous battery current</b>, with low ripple</div>
+      <div class="callout" data-step="4"><b>High efficiency, low mass</b></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Gain needed</small><span class="eq">V<sub>o</sub>/V<sub>in</sub> = 1.19 … 1.79</span></div><div class="fxc"><small>Average battery current</small><span class="eq">I<sub>in</sub> = P/V<sub>in</sub> = 11.9 … 17.9 A</span></div><div class="fxc"><small>Load at 1 kW</small><span class="eq">I<sub>o</sub> = 10 A, &nbsp;R = V<sub>o</sub>²/P = 10 Ω</span></div></div></div>
+  <aside class="notes"><p>In <b>sunlight</b> the solar array feeds the bus through the solar array regulator (SAR) and charges the battery through the battery charge regulator (BCR). In <b>eclipse</b> the battery discharge regulator (BDR) alone feeds the bus. The figure alternates between the two.</p><p>The battery voltage falls as it discharges, so the BDR must cover a wide input range at a fixed 100 V output.</p><ul><li>Click 1: A load step must not disturb the 100 V bus.</li><li>Click 2: Noise of the regulator reaches every payload.</li><li>Click 3: A smooth current is easier on the battery.</li><li>Click 4: Losses cost array area, and mass costs launch budget.</li></ul><p>The comparison with the boost converter uses these four needs.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="2" data-title="The circuit">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b></div><h2>Two coupled magnetics, two switches, three diodes</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="circ" data-config='{"c":"wein","steps":{"1":"cl","2":"at"}}'></div>
+    <div class="strip">
+      <div class="callout"><b>M1, M2:</b> low side, half a period apart, <b style="white-space:nowrap">D &lt; 0.5</b></div>
+      <div class="callout" data-step="1"><b>L3–L4:</b> coupled inductor. It stores the energy</div>
+      <div class="callout" data-step="2"><b>L1–L2:</b> autotransformer. It splits the current in two</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Coupled inductor, N : N, k = 1</small><span class="eq">v<sub>L3</sub> = v<sub>L4</sub></span></div><div class="fxc"><small>Its flux current</small><span class="eq">φ = i<sub>L3</sub> + i<sub>L4</sub></span></div><div class="fxc"><small>Autotransformer, N : N, k = 1</small><span class="eq">v<sub>L1</sub> = v<sub>L2</sub></span></div><div class="fxc"><small>Its magnetizing current</small><span class="eq">i<sub>m</sub> = i<sub>L1</sub> − i<sub>L2</sub></span></div><div class="fxc key"><small>Bus current</small><span class="eq">i<sub>out</sub> = i<sub>D1</sub> + i<sub>D2</sub> + i<sub>D3</sub></span></div></div></div>
+  <aside class="notes"><p>Red circles mark the dotted ends of L3–L4, red squares those of L1–L2.</p><p>M1 and M2 form a push-pull stage. L3 feeds its centre tap, so the stage is current-fed. D1 connects the drain of M2 to the bus, and D2 the drain of M1.</p><ul><li>Click 1: L3–L4 share one core. The flux current φ is continuous, but it can move from L3 to L3 and L4 in series.</li><li>Click 2: With 1 : 1 turns the two halves of L1–L2 carry equal currents, apart from the small magnetizing current i<sub>m</sub>.</li></ul><p><b>Assumptions:</b> ideal switches and diodes, no leakage, continuous conduction, and D below 0.5, so that M1 and M2 never overlap.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="3" data-title="The symbols">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b> · notation</div><h2>Seven quantities to know before the intervals</h2></div></div>
+  <div class="body"><div data-sim="symbols" data-config='{"m":"wein","schW":830}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>One core, L<sub>3</sub> and L<sub>4</sub></small><span class="eq">φ = i<sub>L3</sub> + i<sub>L4</sub></span></div><div class="fxc"><small>Switch on: only L<sub>3</sub> conducts</small><span class="eq">φ = i<sub>L3</sub> = i<sub>in</sub></span></div><div class="fxc"><small>Both off: L<sub>3</sub> and L<sub>4</sub> in series</small><span class="eq">φ ≈ 2·i<sub>in</sub></span></div><div class="fxc"><small>Autotransformer</small><span class="eq">i<sub>L1</sub> = i<sub>L2</sub> + i<sub>m</sub></span></div></div></div>
+  <aside class="notes"><p>The equations of the next slides use these seven quantities. Each step marks one of them on the circuit.</p>
+<p><b>Why a “flux current” φ?</b> L<sub>3</sub> and L<sub>4</sub> are two equal windings on one core. The core only feels the sum of their currents. When a switch turns off, i<sub>L3</sub> falls to half and i<sub>L4</sub> jumps from zero to the other half. Each current jumps, but the sum φ does not.</p>
+<p><b>Why is i<sub>m</sub> small?</b> L<sub>1</sub> and L<sub>2</sub> work as a transformer. Their currents cancel in the core, except for the little current that magnetizes it.</p>
+<p>The values belong to the waveforms of the interval slides: 60 V in, 100 V out, 1 kW.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="3" data-title="What is the duty?">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b> · timing</div><h2>Duty D: the share of the period one switch is on</h2></div></div>
+  <div class="body"><div data-sim="weinduty"></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Definition</small><span class="eq">D = <span class="fr"><i>t<sub>on</sub>(M1)</i><i>T<sub>s</sub></i></span> = <span class="fr"><i>t<sub>on</sub>(M2)</i><i>T<sub>s</sub></i></span></span></div><div class="fxc"><small>Example</small><span class="eq">D = <span class="fr"><i>3.33 µs</i><i>10 µs</i></span> = 0.33</span></div><div class="fxc"><small>Time with both off, twice per period</small><span class="eq">(½ − D)·T<sub>s</sub> = 1.67 µs</span></div><div class="fxc key"><small>Voltage ratio</small><span class="eq">V<sub>o</sub> = (1 + 2D)·V<sub>in</sub></span></div></div></div>
+  <aside class="notes"><p><b>Duty D</b> is the share of the switching period T<sub>s</sub> during which <b>one</b> switch is on. Both switches have the same duty, and M2 follows M1 half a period later.</p>
+<p>One period therefore has four parts: <b>I</b> M1 on, <b>II</b> both off, <b>III</b> M2 on, <b>IV</b> both off.</p>
+<ul><li>Click 0: 0.33: each switch is on for 3.3 µs of 10 µs. 60 V become 100 V.</li><li>Click 1: 0.15: short on-times, little energy is added, V<sub>o</sub> is only 78 V.</li><li>Click 2: 0.45: V<sub>o</sub> = 114 V. At D = 0.5 the off-times vanish; this is the limit.</li></ul>
+<p><b>Why D sets V<sub>o</sub>.</b> φ rises while a switch is on and falls while both are off. In steady state the rise and the fall are equal, so the two areas of v<sub>L3</sub> are equal.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="4" data-title="Four intervals">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b></div><h2>Four intervals: one path to the bus always conducts</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"wein","schW":860,"wh":440}'></div></div>
+  <div class="fx"><div class="sym" style="--n:4"><span><b>D</b>: share of T<sub>s</sub> one switch is on, here 0.33</span><span><b>φ</b>: i<sub>L3</sub> + i<sub>L4</sub>, sets the core flux, cannot jump</span><span><b>i<sub>in</sub></b>: battery current = current of L<sub>3</sub></span><span><b>i<sub>out</sub></b>: bus current, sum of D<sub>1</sub>, D<sub>2</sub>, D<sub>3</sub></span><span><b>v<sub>CT</sub></b>: voltage of the centre tap to ground</span><span><b>v<sub>L3</sub></b>: voltage across L<sub>3</sub>, + makes φ rise</span><span><b>i<sub>m</sub></b>: magnetizing current of L<sub>1</sub>–L<sub>2</sub>, about 1 A</span><span><b>v<sub>M1</sub>, v<sub>M2</sub></b>: drain voltage of each switch</span></div></div>
+  <aside class="notes"><p>Orange: path of the active switch. Blue: path to the bus. Green: magnetizing current of L1–L2. Drawn for 60 V in, D = 0.33, 1 kW.</p><p><b>Switch on:</b> L3 alone carries φ. Half of it returns through the switch, half goes to the bus.</p><p><b>Both off:</b> L3 and L4 in series carry the same ampere-turns with twice the turns, so the current is φ/2, and all of it goes to the bus.</p><p>The bus current is therefore about φ/2 at all times. The battery current steps between about 2i<sub>out</sub> and i<sub>out</sub>.</p><p>L3 sees two equal cycles per switching period, so its ripple is at 2f<sub>s</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="3" data-title="Interval I">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b> · interval I</div><h2>M1 on: the centre tap sits at V<sub>o</sub>/2</h2></div></div>
+  <div class="body" style="grid-template-columns: 820px 1fr; gap:36px; align-items:center">
+    <div data-sim="circ" data-config='{"c":"wein","state":"I","legend":true}'></div>
+    <div class="stack" style="gap:16px">
+      <p>M1 grounds its drain; D1 ties the other drain to the bus. The 1:1 winding halves V<sub>o</sub>:</p>
+      <span class="eq sm"><span class="m">v</span><sub>CT</sub> = <span class="m">V</span><sub>o</sub>/2</span>
+      <span class="eq sm box" style="align-self:flex-start">v<sub>L3</sub> = <span class="m">V</span><sub>in</sub> − <span class="m">V</span><sub>o</sub>/2 &gt; 0</span>
+      <div data-step="1" class="stack" style="gap:12px">
+        <p>Equal ampere-turns split the current:</p>
+        <span class="eq sm"><span class="m">i</span><sub>L2</sub> = <span class="m">i</span><sub>D1</sub> = <span class="m">i</span><sub>out</sub></span>
+        <span class="eq sm"><span class="m">i</span><sub>L1</sub> = <span class="m">i</span><sub>M1</sub> = <span class="m">i</span><sub>out</sub> + <span class="m">i</span><sub>m</sub></span>
+        <span class="eq sm"><span class="m">i</span><sub>in</sub> = <span class="m">i</span><sub>L3</sub> = 2<span class="m">i</span><sub>out</sub> + <span class="m">i</span><sub>m</sub></span>
+      </div>
+      <div class="callout" data-step="2">D3 is off: its anode is at V<sub>o</sub> − V<sub>in</sub>, so it <b>blocks V<sub>in</sub></b></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "wein", "head": "Interval", "rows": [{"st": "I", "t": "I: M1 on", "eq": "v<sub>L3</sub> = V<sub>in</sub> − V<sub>o</sub>/2, &nbsp;i<sub>in</sub> = 2i<sub>out</sub> + i<sub>m</sub>", "k": 0}, {"st": "III", "t": "III: M2 on (mirror)", "eq": "v<sub>L3</sub> = V<sub>in</sub> − V<sub>o</sub>/2, &nbsp;i<sub>in</sub> = 2i<sub>out</sub> − i<sub>m</sub>"}]}'></div><div class="fxr"><div class="fxc"><small>Slope of the bus current, i<sub>m</sub> neglected</small><span class="eq"><span class="fr"><i>di<sub>out</sub></i><i>dt</i></span> = <span class="fr"><i>2V<sub>in</sub> − V<sub>o</sub></i><i>4L<sub>3</sub></i></span></span></div><div class="fxc"><small>Magnetizing current rises</small><span class="eq"><span class="fr"><i>di<sub>m</sub></i><i>dt</i></span> = <span class="fr"><i>V<sub>o</sub></i><i>2L<sub>m</sub></i></span></span></div><div class="fxc"><small>Blocking voltages</small><span class="eq">v<sub>M2</sub> = V<sub>o</sub>, &nbsp;v<sub>D3</sub> = V<sub>in</sub></span></div><div class="fxc key"><small>Switch current</small><span class="eq">i<sub>M1</sub> ≈ i<sub>out</sub>, not i<sub>in</sub></span></div></div></div>
+  <aside class="notes"><p><b>Voltages.</b> The dot-referenced voltages of L1 and L2 are equal: v<sub>CT</sub> − v<sub>M1</sub> = v<sub>M2</sub> − v<sub>CT</sub>. With v<sub>M1</sub> = 0 this gives v<sub>M2</sub> = 2v<sub>CT</sub>. D1 conducts, so v<sub>M2</sub> = V<sub>o</sub> and v<sub>CT</sub> = V<sub>o</sub>/2.</p><ul><li>Click 1: The ampere-turns must balance, N·i<sub>L1</sub> − N·i<sub>L2</sub> = N·i<sub>m</sub>. L3 feeds both halves, so i<sub>L3</sub> = 2i<sub>out</sub> + i<sub>m</sub>.</li><li>Click 2: L4 has the same voltage as L3. The anode of D3 is at V<sub>o</sub>/2 − (V<sub>in</sub> − V<sub>o</sub>/2) = V<sub>o</sub> − V<sub>in</sub>, below the bus, so D3 is off.</li></ul><p><b>Example, 60 V in, 100 V out:</b> v<sub>CT</sub> = 50 V, v<sub>L3</sub> = +10 V, i<sub>in</sub> ≈ 20 A, of which 10 A go to M1 and 10 A to the bus.</p><p>The blocked switch sees only V<sub>o</sub>. In a voltage-fed push-pull it would see 2V<sub>in</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="3" data-title="Interval II">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b> · interval II</div><h2>Both off: the same flux, twice the turns, half the current</h2></div></div>
+  <div class="body" style="grid-template-columns: 820px 1fr; gap:36px; align-items:center">
+    <div data-sim="circ" data-config='{"c":"wein","state":"II","legend":true}'></div>
+    <div class="stack" style="gap:16px">
+      <p>The flux of L3–L4 cannot jump, so L4 takes over a part of the current:</p>
+      <span class="eq sm">(<span class="m">i</span><sub>L3</sub> + <span class="m">i</span><sub>L4</sub>)<sub>after</sub> = (<span class="m">i</span><sub>L3</sub>)<sub>before</sub></span>
+      <span class="eq sm"><span class="m">i</span><sub>in</sub> = <span class="m">i</span><sub>L3</sub> = <span class="m">i</span><sub>out</sub> = <span class="m">i</span><sub>D3</sub> + <span class="m">i</span><sub>D2</sub></span>
+      <div data-step="1" class="stack" style="gap:12px">
+        <p>L3 and L4 in series carry V<sub>in</sub> − V<sub>o</sub>:</p>
+        <span class="eq sm box" style="align-self:flex-start">v<sub>L3</sub> = v<sub>L4</sub> = (<span class="m">V</span><sub>in</sub> − <span class="m">V</span><sub>o</sub>)/2 &lt; 0</span>
+        <span class="eq sm"><span class="m">v</span><sub>CT</sub> = (<span class="m">V</span><sub>in</sub> + <span class="m">V</span><sub>o</sub>)/2</span>
+      </div>
+      <div class="callout" data-step="2">i<sub>m</sub> of L1 leaves through D2, so <b>v<sub>M1</sub> = V<sub>o</sub></b> and v<sub>M2</sub> = V<sub>in</sub></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "wein", "head": "Interval", "rows": [{"st": "II", "t": "II: both off", "eq": "v<sub>L3</sub> = (V<sub>in</sub> − V<sub>o</sub>)/2, &nbsp;v<sub>M1</sub> = V<sub>o</sub>, v<sub>M2</sub> = V<sub>in</sub>", "k": 0}, {"st": "IV", "t": "IV: both off (mirror)", "eq": "v<sub>L3</sub> = (V<sub>in</sub> − V<sub>o</sub>)/2, &nbsp;v<sub>M1</sub> = V<sub>in</sub>, v<sub>M2</sub> = V<sub>o</sub>"}]}'></div><div class="fxr"><div class="fxc"><small>Slope of the bus current</small><span class="eq"><span class="fr"><i>di<sub>out</sub></i><i>dt</i></span> = <span class="fr"><i>V<sub>in</sub> − V<sub>o</sub></i><i>4L<sub>3</sub></i></span></span></div><div class="fxc key"><small>Equivalent inductance to the bus</small><span class="eq">L<sub>eq</sub> = 4L<sub>3</sub></span></div><div class="fxc"><small>Magnetizing current falls</small><span class="eq"><span class="fr"><i>di<sub>m</sub></i><i>dt</i></span> = −<span class="fr"><i>V<sub>o</sub> − V<sub>in</sub></i><i>2L<sub>m</sub></i></span></span></div><div class="fxc"><small>D1 blocks</small><span class="eq">V<sub>o</sub> − V<sub>in</sub></span></div></div></div>
+  <aside class="notes"><p>Before turn-off, N turns carried φ ≈ 2i<sub>out</sub>. After it, 2N turns carry φ/2 ≈ i<sub>out</sub>. The bus current does not stop, it changes its path.</p><p><b>Why not through L1–L2 to D1 and D2?</b> Then v<sub>CT</sub> = V<sub>o</sub>, and the anode of D3 would be at 2V<sub>o</sub> − V<sub>in</sub>, above the bus. D3 would conduct, which is a contradiction.</p><ul><li>Click 1: V<sub>L3</sub> + v<sub>L4</sub> = V<sub>in</sub> − V<sub>o</sub>, shared equally.</li><li>Click 2: L1 sees v<sub>CT</sub> − V<sub>o</sub>. The coupling puts the same voltage on L2, so v<sub>M2</sub> = 2v<sub>CT</sub> − V<sub>o</sub> = V<sub>in</sub>.</li></ul><p><b>Example:</b> v<sub>L3</sub> = (60 − 100)/2 = −20 V and v<sub>CT</sub> = 80 V.</p><p>L3 also supplies i<sub>m</sub>: i<sub>L3</sub> = i<sub>L4</sub> + i<sub>m</sub>. In interval IV i<sub>m</sub> is negative and returns through L2 and D1.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="2.5" data-title="Volt-second balance">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b></div><h2>Volt-second balance on L3 gives V<sub>o</sub> = (1 + 2D)V<sub>in</sub></h2></div></div>
+  <div class="body" style="grid-template-columns: 780px 1fr; gap:44px; align-items:center">
+    <div data-sim="weinvs" data-config='{"w":780,"h":540}'></div>
+    <div class="eqs" style="gap:24px">
+      <p>One half period: interval I, then II</p>
+      <span class="eq sm" data-step="2"><span class="m">A</span><sub>1</sub> = <span class="m">A</span><sub>2</sub></span>
+      <span class="eq sm" data-step="2"><span class="m">D</span>(<span class="m">V</span><sub>in</sub> − <span class="fr"><i><span class="m">V</span><sub>o</sub></i><i>2</i></span>) = (½ − <span class="m">D</span>) <span class="fr"><i><span class="m">V</span><sub>o</sub> − <span class="m">V</span><sub>in</sub></i><i>2</i></span></span>
+      <span class="eq sm" data-step="3"><span class="fr"><i><span class="m">V</span><sub>in</sub>(1 + 2<span class="m">D</span>)</i><i>4</i></span> = <span class="fr"><i><span class="m">V</span><sub>o</sub></i><i>4</i></span></span>
+      <span class="eq big box" data-step="4"><span class="m">V</span><sub>o</sub> = (1 + 2<span class="m">D</span>) <span class="m">V</span><sub>in</sub></span>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" data-step="2"><small>Example, 60 V, areas in V·µs</small><span class="eq">10 · 3.33 = 20 · 1.67 V·µs</span></div><div class="fxc key" data-step="4"><small>Duty for a given gain</small><span class="eq">D = <span class="fr"><i>1</i><i>2</i></span>(<span class="fr"><i>V<sub>o</sub></i><i>V<sub>in</sub></i></span> − 1)</span></div><div class="fxc" data-step="4"><small>Range of V<sub>o</sub></small><span class="eq">V<sub>in</sub> (D = 0) … 2V<sub>in</sub> (D = ½)</span></div><div class="fxc" data-step="4"><small>Power check</small><span class="eq">V<sub>in</sub>(1 + 2D)I<sub>o</sub> = V<sub>o</sub>I<sub>o</sub></span></div></div></div>
+  <aside class="notes"><p>In steady state the flux of L3–L4 returns to its starting value every half period, so the two areas are equal. Drawn to scale for 60 V in and 100 V out.</p><ul><li>Click 2: The cursor adds up the volt-seconds: up to +33 V·µs, then back to zero.</li><li>Click 3: Expand both sides. D·V<sub>in</sub> − D·V<sub>o</sub>/2 on the left, (V<sub>o</sub> − V<sub>in</sub>)/4 − D(V<sub>o</sub> − V<sub>in</sub>)/2 on the right. The D·V<sub>o</sub>/2 terms cancel.</li><li>Click 4: The gain is linear in D and runs from 1 to 2.</li></ul><p>A time-domain circuit simulation with switches, diodes and coupled inductors confirms it: 70 V at D = 0.214 gives 100.1 V.</p></aside>
+</section>
+
+<section class="slide p1" data-section="non-isolated" data-min="3" data-title="Key waveforms">
+  <div class="sh"><div><div class="kicker"><b>Non-isolated Weinberg</b></div><h2>Only the magnetizing current steps the bus current</h2></div></div>
+  <div class="body"><div data-sim="weinwave" data-config='{"h":640}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Step of i<sub>out</sub> at turn-off</small><span class="eq">Δi = <span class="fr"><i>D·V<sub>in</sub></i><i>2L<sub>m</sub>f<sub>s</sub></i></span></span></div><div class="fxc"><small>Ripple of the flux current</small><span class="eq">Δφ = <span class="fr"><i>(V<sub>in</sub> − V<sub>o</sub>/2)·D</i><i>L<sub>3</sub> f<sub>s</sub></i></span></span></div><div class="fxc"><small>Peak switch current</small><span class="eq">î<sub>M</sub> = (φ<sub>max</sub> + i<sub>m,max</sub>)/2</span></div><div class="fxc"><small>At 60 V, L<sub>m</sub> = 90 µH</small><span class="eq">Δi = 1.1 A, &nbsp;Δφ = 3.7 A</span></div></div></div>
+  <aside class="notes"><p>Shaded: M1 or M2 is on. While a switch is on, i<sub>L1</sub> and i<sub>L2</sub> share the current of L3 and differ only by i<sub>m</sub>. While both are off, i<sub>L4</sub> carries the bus current.</p><p>At turn-off the bus current changes from (φ − i<sub>m</sub>)/2 to (φ + i<sub>m</sub>)/2, a step of exactly i<sub>m</sub>.</p><ul><li>Click 1: With L<sub>m</sub> five times larger the step nearly disappears.</li><li>Click 2: At 75 V the duty is only 0.17.</li></ul><p>v<sub>M1</sub> has three levels: 0 while M1 is on, V<sub>o</sub> while D2 conducts, and V<sub>in</sub> in interval IV.</p><p>L<sub>m</sub> = 10·L3 = 90 µH is used in the comparison with the boost.</p></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="2" data-title="Same job, more parts">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b></div><h2>A boost covers the same range with less than half the parts</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div style="display:grid; grid-template-columns: 600px 1fr; gap:50px; min-height:0">
+      <div data-sim="circ" data-config='{"c":"bst","state":null}'></div>
+      <div data-sim="circ" data-config='{"c":"wein","state":null}'></div>
+    </div>
+    <div class="strip n2">
+      <div class="callout"><b>Boost:</b> 1 inductor, 1 switch, 1 diode. V<sub>o</sub> = V<sub>in</sub>/(1 − D)</div>
+      <div class="callout"><b>Weinberg:</b> 2 coupled magnetics, 2 switches, 3 diodes. <span style="white-space:nowrap">V<sub>o</sub> = (1 + 2D)V<sub>in</sub></span></div>
+      <div class="callout" data-step="1" style="grid-column:1/-1">The boost has two problems on this bus: <b>pulsed output current</b> and a <b>right-half-plane zero</b></div>
+    </div>
+  </div>
+  <div class="fx"><div data-sim="states" data-config='{"c": "bst", "head": "Interval", "rows": [{"st": "on", "t": "Boost, M on", "eq": "v<sub>L</sub> = V<sub>in</sub>, &nbsp;i<sub>C</sub> = −I<sub>o</sub>"}, {"st": "off", "t": "Boost, M off", "eq": "v<sub>L</sub> = V<sub>in</sub> − V<sub>o</sub>, &nbsp;i<sub>C</sub> = i<sub>L</sub> − I<sub>o</sub>"}]}'></div><div class="fxr"><div class="fxc"><small>Boost inductor ripple</small><span class="eq">ΔI<sub>L</sub> = <span class="fr"><i>V<sub>in</sub>D</i><i>f<sub>s</sub>L</i></span></span></div><div class="fxc key"><small>Same inductance to the bus</small><span class="eq">L = 4L<sub>3</sub> = 36 µH</span></div><div class="fxc"><small>Both converters</small><span class="eq">f<sub>s</sub> = 100 kHz per switch, &nbsp;C<sub>o</sub> = 100 µF</span></div></div></div>
+  <aside class="notes"><p>The boost is the obvious candidate: it is the simplest step-up circuit, it covers 56–84 V with D = 0.44 to 0.16, and its input current is continuous.</p><p>For a fair comparison both converters have the same bus, load, output capacitor and switching frequency per switch.</p><p>L3 = L4 = 9 µH, and in series they form 4·L3 = 36 µH. The boost inductor has the same value. L<sub>m</sub> is 90 µH.</p><p>The parts are ideal, so every difference on the next slides comes from the topology.</p><ul><li>Click 1: The state table shows the first problem. While M is on, no diode conducts and the capacitor alone supplies the load.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="2" data-title="Conversion ratio">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b></div><h2>Same gain range, but a straight line</h2></div></div>
+  <div class="body"><div data-sim="weingain" data-config='{"h":630}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Duty, Weinberg</small><span class="eq">D = <span class="fr"><i>1</i><i>2</i></span>(<span class="fr"><i>V<sub>o</sub></i><i>V<sub>in</sub></i></span> − 1)</span></div><div class="fxc"><small>Duty, boost</small><span class="eq">D = 1 − <span class="fr"><i>V<sub>in</sub></i><i>V<sub>o</sub></i></span></span></div><div class="fxc key"><small>Slope, Weinberg</small><span class="eq"><span class="fr"><i>dV<sub>o</sub></i><i>dD</i></span> = 2V<sub>in</sub></span></div><div class="fxc"><small>Slope, boost</small><span class="eq"><span class="fr"><i>dV<sub>o</sub></i><i>dD</i></span> = <span class="fr"><i>V<sub>in</sub></i><i>(1 − D)²</i></span></span></div></div></div>
+  <aside class="notes"><p>Both converters give a gain of 1 to 2 for D below 0.5. The shaded band is the range needed for 56–84 V.</p><ul><li>Click 0: At 70 V the Weinberg needs D = 0.21, the boost 0.30.</li><li>Click 1: At 56 V, D = 0.39 and 0.44. This is the worst case. The margin to 0.5 covers dead time, losses and control action.</li><li>Click 2: At 84 V, D = 0.10 and 0.16.</li></ul><p>The slope is the DC gain of the control loop. For the Weinberg it depends only on V<sub>in</sub>. For the boost it grows with D, so its loop gain is highest at the lowest battery voltage.</p></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="4" data-title="Problem 1: pulsed bus current">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b> · problem 1</div><h2>The boost chops the bus current: 6.7 A in the capacitor, not 0.7 A</h2></div></div>
+  <div class="body"><div data-sim="weincmp" data-config='{"h":640}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex-grow:1.6"><small>Boost, capacitor RMS current</small><span class="eq">I<sub>C</sub> = √[(1 − D)(I<sub>L</sub>² + ΔI<sub>L</sub>²/12) − I<sub>o</sub>²]</span></div><div class="fxc key"><small>Without inductor ripple</small><span class="eq">I<sub>C</sub> ≈ I<sub>o</sub> √<span class="fr"><i>D</i><i>1 − D</i></span></span></div><div class="fxc"><small>Boost, bus ripple</small><span class="eq">ΔV<sub>o</sub> = <span class="fr"><i>I<sub>o</sub>D</i><i>C<sub>o</sub>f<sub>s</sub></i></span></span></div><div class="fxc"><small>Weinberg</small><span class="eq">i<sub>C</sub> = i<sub>out</sub> − I<sub>o</sub>: ripple only</span></div></div></div>
+  <aside class="notes"><p>One switching period with the same C<sub>o</sub>, load and battery.</p><ul><li>Click 0: 70 V. The boost sends 0 A, then 17 A to the bus. The capacitor supplies the full 10 A while the switch is on. Its RMS current is 6.7 A against 0.69 A, and the ripple is 300 mV against 15 mV.</li><li>Click 1: 56 V. The ratio of the RMS currents is 28.</li><li>Click 2: 84 V. The ratio is 8.</li></ul><p>A pulsed bus current needs a larger capacitor, heats it, and puts switching noise on a shared bus.</p><p><b>The price:</b> the Weinberg battery current steps between 2i<sub>out</sub> and i<sub>out</sub>. Its AC RMS value is 2 to 3.6 times that of the boost, so it needs a small input filter.</p></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="3" data-title="Problem 2: the wrong way first">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b> · problem 2</div><h2>Ask for more voltage: the boost dips first</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:14px">
+    <div data-sim="weinstep" data-config='{"h":530}'></div>
+    <div class="strip n2">
+      <div class="callout"><b>Boost:</b> more duty cuts the diode time at once; i<sub>L</sub> grows only slowly</div>
+      <div class="callout"><b>Weinberg:</b> the bus current is not cut, and L3 charges for longer</div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Boost, first instant</small><span class="eq"><span class="fr"><i>dv<sub>o</sub></i><i>dt</i></span> = −<span class="fr"><i>ΔD·I<sub>L</sub></i><i>C<sub>o</sub></i></span> &lt; 0</span></div><div class="fxc"><small>Boost, back to zero after</small><span class="eq">t ≈ <span class="fr"><i>2L·I<sub>L</sub></i><i>(1 − D)V<sub>o</sub></i></span></span></div><div class="fxc"><small>Weinberg, averaged</small><span class="eq">4L<sub>3</sub><span class="fr"><i>di<sub>out</sub></i><i>dt</i></span> = (1 + 2D)V<sub>in</sub> − v<sub>o</sub></span></div><div class="fxc"><small>Final value, Weinberg</small><span class="eq">ΔV<sub>o</sub> = 2V<sub>in</sub>·ΔD</span></div></div></div>
+  <aside class="notes"><p>Averaged response to a step of the duty ratio, without the switching ripple. D in the formulas is the value after the step.</p><ul><li>Click 0: 70 V, ΔD = 0.05. The boost voltage falls by 28 mV and needs 16 µs to return to its starting value. The Weinberg voltage rises from the first instant.</li><li>Click 1: At 56 V the dip doubles, because I<sub>L</sub> is higher and 1 − D is smaller.</li><li>Click 2: In 2 ms both ring around a higher voltage: +7.0 V for the Weinberg, +7.7 V for the boost. Only the load damps the ideal circuits.</li></ul><p>A controller cannot act fast on a plant that first moves the wrong way. This is the right-half-plane zero seen in time.</p></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="2.5" data-title="One compensator for the whole range">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b> · problem 2</div><h2>The Weinberg plant keeps its shape over the battery range</h2></div></div>
+  <div class="body"><div data-sim="weinbode" data-config='{"h":640}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Weinberg</small><span class="eq">G<sub>vd</sub> = <span class="fr"><i>2V<sub>in</sub></i><i>1 + sL<sub>eq</sub>/R + s²L<sub>eq</sub>C<sub>o</sub></i></span></span></div><div class="fxc" style="flex-grow:1.4"><small>Boost</small><span class="eq">G<sub>vd</sub> = <span class="fr"><i>V<sub>o</sub></i><i>1 − D</i></span>·<span class="fr"><i>1 − s/ω<sub>z</sub></i><i>1 + s/(Qω<sub>0</sub>) + s²/ω<sub>0</sub>²</i></span></span></div><div class="fxc"><small>Boost, right-half-plane zero</small><span class="eq">ω<sub>z</sub> = <span class="fr"><i>R(1 − D)²</i><i>L</i></span></span></div><div class="fxc"><small>Boost, corner</small><span class="eq">ω<sub>0</sub> = <span class="fr"><i>1 − D</i><i>√(LC<sub>o</sub>)</i></span></span></div></div></div>
+  <aside class="notes"><p>Control-to-output functions of the averaged models at 1 kW, ideal parts, no ESR. L<sub>eq</sub> = 4·L3.</p><p><b>Weinberg:</b> the corner stays at 2.65 kHz. Only the DC gain moves with V<sub>in</sub>, by 3.5 dB. One compensator fits the whole range.</p><p><b>Boost:</b> the corner moves from 1.5 to 2.2 kHz and the zero from 13.9 to 31.2 kHz. The phase goes to −270°.</p><p>A common rule keeps the crossover below one third of the lowest zero, here below 5 kHz. The zero falls further at higher load, because R falls.</p><p>The buck-like form needs matched turns: the bus must get the same share of φ in every interval.</p></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="2" data-title="Stresses at 56 V">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b></div><h2>Same voltage stress, half the peak current</h2></div></div>
+  <div class="body" style="align-content:center; gap:36px">
+    <div data-sim="weinstress" data-config='{"build":true}' style="display:block"></div>
+    <div class="callout" data-step="2">Σ I² falls by about <b>45 %</b>. The cost: one more switch, two more diodes, one more magnetic part</div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Switch RMS, Weinberg</small><span class="eq">I<sub>M</sub> ≈ √D·I<sub>o</sub></span></div><div class="fxc"><small>Switch RMS, boost</small><span class="eq">I<sub>M</sub> ≈ <span class="fr"><i>√D·I<sub>o</sub></i><i>1 − D</i></span></span></div><div class="fxc"><small>Sum for the switches, Weinberg</small><span class="eq">ΣI² ≈ 2D·I<sub>o</sub>²</span></div><div class="fxc"><small>Boost</small><span class="eq">I<sub>M</sub>² ≈ <span class="fr"><i>D·I<sub>o</sub>²</i><i>(1 − D)²</i></span></span></div><div class="fxc"><small>Peak, boost</small><span class="eq">î = I<sub>L</sub> + ΔI<sub>L</sub>/2</span></div></div></div>
+  <aside class="notes"><p>The table is computed from the exact waveforms. The formulas neglect the ripple; the RMS values agree within 1 %. 56 V is the worst case for current.</p><ul><li>Click 1: The boost switch carries the full inductor current, 17.9 A on average. A Weinberg switch carries only half of the L3 current.</li><li>Click 2: With equal R<sub>DS(on)</sub> per device the conduction loss follows Σ I². With equal total chip area the advantage is smaller, because two devices share the area.</li></ul><p>The highest diode current of the Weinberg over the whole range is 10.7 A, near 70–75 V, where the ripple of L3 is largest.</p></aside>
+</section>
+
+<section class="slide p1" data-section="why not a boost" data-min="2" data-title="Scorecard">
+  <div class="sh"><div><div class="kicker"><b>Why not a boost?</b></div><h2>What the extra parts buy, in numbers</h2></div></div>
+  <div class="body" style="grid-template-columns: 720px 1fr; gap:50px; align-items:center">
+    <div data-sim="weinrange" data-config='{"w":720,"h":600}'></div>
+    <table class="tb md">
+      <tr><th>Weinberg against boost</th><th></th></tr>
+      <tr><td>Bus capacitor RMS current</td><td class="g">8–28 × lower</td></tr>
+      <tr><td>Bus voltage ripple, ideal C<sub>o</sub></td><td class="g">&gt; 10 × lower</td></tr>
+      <tr><td>Right-half-plane zero</td><td class="g">none</td></tr>
+      <tr><td>Switch Σ I² at 56 V</td><td class="g">≈ 45 % lower</td></tr>
+      <tr data-step="1"><td>Battery current, AC RMS</td><td class="r">2–3.6 × higher</td></tr>
+      <tr data-step="1"><td>Parts</td><td class="r">+1 switch, +2 diodes, +1 magnetic</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Boost</small><span class="eq">I<sub>C</sub> ≈ I<sub>o</sub> √<span class="fr"><i>D</i><i>1 − D</i></span> = 8.9 A at 56 V</span></div><div class="fxc key"><small>Weinberg: only ripple</small><span class="eq"><span class="fr"><i>di<sub>out</sub></i><i>dt</i></span> = <span class="fr"><i>2V<sub>in</sub> − V<sub>o</sub></i><i>4L<sub>3</sub></i></span> → 0 at 56 V</span></div><div class="fxc"><small>Battery side</small><span class="eq">i<sub>in</sub> = 2i<sub>out</sub> or i<sub>out</sub></span></div></div></div>
+  <aside class="notes"><p>Capacitor RMS current at 1 kW over the battery range. The numbers between the curves are the ratios.</p><p>The boost curve follows its duty: a longer on-time means a longer gap in the diode current.</p><p>The Weinberg curve is smallest at 56 V, 0.32 A. There 2V<sub>in</sub> is close to V<sub>o</sub>, L3 sees almost no voltage while a switch is on, and D is close to 0.5.</p><p>Ripple with an ideal capacitor at 56 / 70 / 84 V: boost 440 / 300 / 160 mV, Weinberg 5 / 15 / 12 mV.</p><ul><li>Click 1: The price. The AC RMS battery current is 2.0, 2.9 and 3.6 times that of the boost at the three voltages. The original slides give 2–3.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="isolated" data-min="4" data-title="Isolated Weinberg">
+  <div class="sh"><div><div class="kicker"><b>Isolated Weinberg</b></div><h2>Add a transformer: the same four intervals, a pulsed battery current</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"weiniso","schW":860,"wh":440}'></div></div>
+  <div class="fx"><div class="sym" style="--n:4"><span><b>D</b>: share of T<sub>s</sub> one switch is on, here 0.35</span><span><b>n</b>: turns ratio secondary : primary, for both cores</span><span><b>V<sub>o</sub>/n</b>: output voltage seen from the primary</span><span><b>v<sub>Lp</sub></b>: voltage across L<sub>p</sub>, + stores energy</span><span><b>i<sub>in</sub></b>: battery current = current of L<sub>p</sub></span><span><b>i<sub>out</sub></b>: bus current, sum of D<sub>1</sub>, D<sub>2</sub>, D<sub>3</sub></span><span><b>N<sub>2</sub></b>: second winding on the core of L<sub>p</sub></span><span><b>i<sub>m</sub></b>: magnetizing current of the transformer</span></div></div>
+  <aside class="notes"><p>The autotransformer becomes a centre-tapped transformer 1 : n. L4 becomes winding N<sub>2</sub> on the core of L<sub>p</sub>, also 1 : n, and returns to the output ground (three-line symbol). D1 and D2 are the forward rectifiers, D3 is the flyback diode.</p><p>Drawn for D = 0.35 and V<sub>o</sub>/n = 0.7 V<sub>in</sub>.</p><p><b>Both off:</b> the energy of L<sub>p</sub> leaves through N<sub>2</sub> and D3. The reflected voltage lifts the centre tap to V<sub>in</sub> + V<sub>o</sub>/n. The magnetizing current keeps D2 on, so Q1 sees one more V<sub>o</sub>/n.</p><p>For D below 0.25 the magnetizing current reaches zero before the interval ends. Both drains then settle at V<sub>in</sub> + V<sub>o</sub>/n. The peak does not change.</p></aside>
+</section>
+
+<section class="slide p1" data-section="isolated" data-min="3" data-title="Isolated against non-isolated">
+  <div class="sh"><div><div class="kicker"><b>Isolated Weinberg</b></div><h2>V<sub>o</sub> = 2nD·V<sub>in</sub>: isolation costs two of the advantages</h2></div></div>
+  <div class="body" style="grid-template-columns: 480px 1fr; gap:46px; align-items:center">
+    <div class="eqs" style="gap:20px">
+      <p>Volt-seconds on L<sub>p</sub>, half a period:</p>
+      <span class="eq sm">I: &nbsp;v<sub>Lp</sub> = <span class="m">V</span><sub>in</sub> − <span class="m">V</span><sub>o</sub>/<span class="m">n</span></span>
+      <span class="eq sm">II: &nbsp;v<sub>Lp</sub> = −<span class="m">V</span><sub>o</sub>/<span class="m">n</span></span>
+      <span class="eq sm"><span class="m">D</span>(<span class="m">V</span><sub>in</sub> − <span class="fr"><i><span class="m">V</span><sub>o</sub></i><i><span class="m">n</span></i></span>) = (½ − <span class="m">D</span>)<span class="fr"><i><span class="m">V</span><sub>o</sub></i><i><span class="m">n</span></i></span></span>
+      <span class="eq big box"><span class="m">V</span><sub>o</sub> = 2<span class="m">nD</span>·<span class="m">V</span><sub>in</sub></span>
+    </div>
+    <table class="tb md" data-step="1">
+      <tr><th></th><th>Non-isolated</th><th>Isolated, n<sub>c</sub> = n<sub>t</sub> = n</th></tr>
+      <tr><td><b>Gain</b></td><td>1 + 2D, from 1 to 2</td><td class="g">2nD, set by n</td></tr>
+      <tr><td><b>Battery current</b></td><td class="g">continuous, 2i<sub>out</sub> / i<sub>out</sub></td><td class="r">pulsed, i<sub>Lp</sub> / 0</td></tr>
+      <tr><td><b>Bus current</b></td><td class="g">continuous</td><td class="g">continuous</td></tr>
+      <tr><td><b>Highest switch voltage</b></td><td class="g">V<sub>o</sub></td><td class="r">V<sub>in</sub> + 2V<sub>o</sub>/n</td></tr>
+      <tr><td><b>Second magnetic part</b></td><td>autotransformer</td><td>transformer</td></tr>
+      <tr><td><b>Control to output</b></td><td class="g">no RHP zero</td><td class="g">no RHP zero</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Average battery current</small><span class="eq">I<sub>in</sub> = 2nD·I<sub>o</sub></span></div><div class="fxc"><small>Battery current while on</small><span class="eq">i<sub>in</sub> ≈ n·i<sub>out</sub></span></div><div class="fxc key"><small>Turns for a given duty</small><span class="eq">n = <span class="fr"><i>V<sub>o</sub></i><i>2D·V<sub>in,min</sub></i></span></span></div><div class="fxc" style="flex-grow:2.2"><small>Example</small><span class="eq">D = 0.35, n = 1.43: V<sub>o</sub> = V<sub>in</sub>, v<sub>Q</sub> = 2.4V<sub>in</sub></span></div></div></div>
+  <aside class="notes"><p>The derivation follows the non-isolated case. The D·V<sub>o</sub>/n terms cancel again, and the gain is that of a buck converter with duty 2D and a 1 : n transformer.</p><ul><li>Click 1: The gain is now free, but two advantages are lost. The battery current is zero while both switches are off, so an input filter is needed. The switch voltage rises to (1 + 4D)V<sub>in</sub>, up to 3V<sub>in</sub>. A voltage-fed push-pull has 2V<sub>in</sub>.</li></ul><p>A circuit simulation of the example confirms both numbers.</p><p><b>Choice:</b> non-isolated for a battery-to-bus link with a modest ratio. Isolated when isolation or a large ratio is needed.</p></aside>
+</section>
+
+<section class="slide p1" data-section="isolated" data-min="2.5" data-title="Among the isolated topologies">
+  <div class="sh"><div><div class="kicker"><b>Isolated Weinberg</b></div><h2>What remains: a continuous bus current without an output inductor</h2></div></div>
+  <div class="body" style="align-content:center; gap:30px">
+    <table class="tb sm">
+      <tr><th></th><th>Isolated Weinberg</th><th>Voltage-fed push-pull</th><th>LLC</th><th>Phase-shifted full bridge</th><th>Active-clamp forward</th><th>Current-fed push-pull</th></tr>
+      <tr><td><b>Switches</b></td><td>2 low side</td><td>2 low side</td><td>2 or 4</td><td>4</td><td>2</td><td>2 low side</td></tr>
+      <tr><td><b>Control</b></td><td>PWM</td><td>PWM</td><td>frequency</td><td>phase shift</td><td>PWM</td><td>PWM</td></tr>
+      <tr><td><b>Gain</b></td><td>2nD</td><td>2nD</td><td>≈ n near f<sub>r</sub> (full bridge)</td><td>n·D<sub>eff</sub></td><td>n·D</td><td>n/[2(1 − D)]</td></tr>
+      <tr class="hl"><td><b>Current into C<sub>o</sub></b></td><td class="g"><b>continuous, no output L</b></td><td>continuous, needs L</td><td>rectified sine</td><td>continuous, needs L</td><td>continuous, needs L</td><td class="r">pulsed</td></tr>
+      <tr><td><b>Soft switching</b></td><td>ZCS turn-on only</td><td class="r">hard</td><td class="g">ZVS and ZCS</td><td class="g">ZVS, not at light load</td><td class="g">ZVS possible</td><td class="r">hard</td></tr>
+      <tr><td><b>Switch voltage</b></td><td class="r">V<sub>in</sub> + 2V<sub>o</sub>/n</td><td>2V<sub>in</sub></td><td class="g">V<sub>in</sub></td><td class="g">V<sub>in</sub></td><td>V<sub>in</sub>/(1 − D)</td><td>≈ 2V<sub>o</sub>/n</td></tr>
+      <tr><td><b>Small-signal G<sub>vd</sub></b></td><td class="g">buck-like</td><td class="g">buck-like</td><td>frequency-dependent</td><td class="g">buck-like</td><td class="g">buck-like</td><td class="r">RHP zero</td></tr>
+    </table>
+    <div class="callout" data-step="1">On efficiency, the soft-switched <b>LLC and phase-shifted full bridge win</b></div>
+  </div>
+  <aside class="notes"><p>n is the secondary-to-primary turns ratio in every column.</p><p>The isolated Weinberg keeps one feature that the others lack: the current into C<sub>o</sub> is continuous without an output inductor.</p><p><b>ZCS turn-on:</b> the leakage inductance limits the current rise when a switch turns on. Turn-off is hard.</p><p><b>Current-fed push-pull:</b> it works with overlapping switches, D above 0.5. The bus current stops while both are on. This is the boost behaviour, with its right-half-plane zero.</p><p>A half-bridge LLC has half the gain shown.</p><ul><li>Click 1: Soft switching gives the LLC and the phase-shifted full bridge the lower losses.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="use" data-min="2" data-title="In orbit">
+  <div class="sh"><div><div class="kicker"><b>Applications</b></div><h2>In orbit: Weinberg BDRs on Türkiye's communication satellites</h2></div></div>
+  <div class="body" style="grid-template-columns: 740px 1fr; gap:46px; align-items:center">
+    <figure class="srcfig"><img src="img/bdr_module.jpg" alt="Battery discharge regulator module" style="width:740px"><div class="credit">BDR module developed by TÜBİTAK UZAY for the 100 V power conditioning unit. Şahin et al., ESPC 2023, Fig. 7</div></figure>
+    <div class="nums" style="gap:26px; padding:6px 0">
+      <div><b>1.5 kW</b><span>per non-isolated Weinberg module</span></div>
+      <div><b>100 V</b><span>regulated bus, ±1 V, from a 56–84 V battery</span></div>
+      <div><b>&gt; 97 %</b><span>measured efficiency over most of the load range, peak ≈ 97.8 %</span></div>
+    </div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Conductance control of N modules</small><span class="eq">i<sub>out,k</sub> = G·v<sub>c</sub> &nbsp;→&nbsp; I<sub>o</sub> = N·G·v<sub>c</sub></span></div><div class="fxc"><small>Loss at 1.5 kW, η = 97 %</small><span class="eq">P(1/η − 1) ≈ 46 W</span></div></div></div>
+  <aside class="notes"><p>The specification is that of the running example: a 56–84 V battery and a regulated 100 V bus. Each module is a 1.5 kW non-isolated Weinberg converter.</p><p>According to the source, these regulators, developed by TÜBİTAK UZAY, are in service on Türkiye's national communication satellites.</p><p><b>Paralleling:</b> each module is a controlled current source. All follow one common error signal v<sub>c</sub>, so they share the load.</p><p><b>Other uses:</b> electric propulsion, as a step-up stage after an MPPT solar-array regulator, and solar–battery systems.</p><p>Vendors named in the source for power units with Weinberg regulators: Airbus, Thales Alenia Space and Terma, from a few hundred watts to 18 kW.</p></aside>
+</section>
+
+<section class="slide p1" data-section="use" data-min="2" data-title="Strengths and limits">
+  <div class="sh"><div><div class="kicker"><b>Applications</b></div><h2>What you gain, what you pay</h2></div></div>
+  <div class="body cols-2" style="gap:60px">
+    <div class="ledger plain gain">
+      <div class="lh">Gain</div>
+      <div class="li"><span><b>Continuous bus current:</b> small output capacitor</span></div>
+      <div class="li"><span><b>No right-half-plane zero:</b> one compensator for the whole battery range</span></div>
+      <div class="li"><span><b>Linear gain</b>, high efficiency</span></div>
+      <div class="li"><span><b>Easy paralleling</b> of modules</span></div>
+    </div>
+    <div class="ledger plain cost" data-step="1">
+      <div class="lh">Pay</div>
+      <div class="li"><span><b>Gain limited to 1–2</b> (non-isolated)</span></div>
+      <div class="li"><span><b>Two magnetic parts</b> with matched turns</span></div>
+      <div class="li"><span><b>Leakage spikes:</b> snubbers or clamps</span></div>
+      <div class="li"><span><b>Stepped</b> battery current, or <b>pulsed</b> in the isolated version</span></div>
+    </div>
+  </div>
+  <aside class="notes"><p><b>Gain:</b> the bus current is about φ/2 in every interval. The small capacitor and the simple loop both follow from this.</p><ul><li>Click 1: <b>Range:</b> the battery voltage must stay between V<sub>o</sub>/2 and V<sub>o</sub>.</li><li><b>Turns matching:</b> with L3 : L4 different from 1 : 1 the bus current jumps at every transition, and the buck-like control law is lost.</li><li><b>Leakage:</b> at turn-off the current moves from M1 to L4 and D3. Leakage delays this and drives the drain above V<sub>o</sub>. Bifilar or interleaved windings and a clamp to the bus are the usual answers.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="use" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Two paths</h3><p>A current-fed push-pull path and a coupled-inductor path alternate. One always feeds the bus.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Linear gain</h3><p>V<sub>o</sub> = (1 + 2D)V<sub>in</sub>. Isolated, with matched turns: V<sub>o</sub> = 2nD·V<sub>in</sub>.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Better than a boost at the bus</h3><p>8–28 × less capacitor RMS current, and no right-half-plane zero.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>The limits</h3><p>Gain up to 2, two magnetic parts, sensitive to leakage and to turns mismatch.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p><b>Why the bus current does not change when M1 turns off, although the battery current halves:</b> the flux of L3–L4 is constant. Before turn-off, N turns carry 2i<sub>out</sub> and half of it goes to the bus. After it, 2N turns carry i<sub>out</sub> and all of it goes to the bus.</p><p>All results assume ideal switches and diodes, perfect coupling and a constant bus voltage during one period.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>
