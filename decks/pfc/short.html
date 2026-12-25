@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-Phase PFC Rectifiers, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="Single-Phase PFC Rectifiers" data-author="after Kaan Demirkoparan" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="The problem">
+  <div class="sh"><div><div class="kicker"><b>PFC in ten slides</b></div><h2>A plain rectifier has PF ≈ 0.5 and breaks the harmonic limits</h2></div></div>
+  <div class="body">
+    <div data-sim="pfiec" data-config='{"steps": [{"p": 300, "c": 330, "k": "D"}, {"p": 600, "c": 660, "k": "A"}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>Power factor</small><span class="eq">PF = <span class="fr"><i>P</i><i>S</i></span> = cos φ<sub>1</sub> · <span class="fr"><i>1</i><i>√(1 + THD²)</i></span></span></div><div class="fxc"><small>Class A, n = 3, 5, 7</small><span class="eq">2.30, 1.14, 0.77 A</span></div><div class="fxc"><small>Class D, n = 3, 5, 7</small><span class="eq">3.4, 1.9, 1.0 mA/W</span></div></div></div>
+  <aside class="notes"><p>The diodes conduct only near the line peak. The current is a short pulse, rich in harmonics.</p><p>Only the fundamental carries power. The harmonics heat the cable.</p><ul><li>Click 0: 300 W against class D (PC, TV, monitor).</li><li>Click 1: 600 W against class A.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="The goal">
+  <div class="sh"><div><h2>Draw current like a resistor R<sub>e</sub></h2></div></div>
+  <div class="body">
+    <div data-sim="pfre"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Emulated resistance</small><span class="eq">R<sub>e</sub> = <span class="fr"><i>V<sub>rms</sub>²</i><i>P</i></span></span></div><div class="fxc"><small>Input current</small><span class="eq">i<sub>in</sub> = <span class="fr"><i>v<sub>in</sub></i><i>R<sub>e</sub></i></span></span></div><div class="fxc"><small>Input power</small><span class="eq">p<sub>in</sub> = P·(1 − cos 2ωt)</span></div></div></div>
+  <aside class="notes"><p>PF = 1 means voltage and current are sines in phase.</p><p>The power then pulses at 100 Hz between 0 and 2P. A capacitor must store the difference to the constant load power.</p><ul><li>Click 1: Less power, larger R<sub>e</sub>.</li><li>Click 2: Low line: twice the current.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Boost PFC">
+  <div class="sh"><div><h2>The boost stage shapes the current behind a diode bridge</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m": "bpfc", "schW": 800, "wh": 430}'></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>Duty in CCM</small><span class="eq">D = 1 − <span class="fr"><i>|v<sub>g</sub>|</i><i>V<sub>o</sub></i></span></span></div><div class="fxc"><small>Condition</small><span class="eq">V<sub>o</sub> &gt; √2·V<sub>rms</sub>, &nbsp;so 400 V</span></div><div class="fxc"><small>Conducting</small><span class="eq">2 bridge diodes, and S or D</span></div></div></div>
+  <aside class="notes"><p>The inductor is at the input, so the input current is continuous and can be controlled even near the zero crossing.</p><p>Drawn at +250 V and −250 V, 3.3 kW.</p><p>The bridge changes the diode pair. The boost stage always sees |v<sub>g</sub>|.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Inductor">
+  <div class="sh"><div><h2>The ripple is largest at |v<sub>in</sub>| = V<sub>o</sub>/2</h2></div></div>
+  <div class="body">
+    <div data-sim="pfrip" data-config='{"steps": [{"t": 2.11, "v": 230, "l": 380}, {"t": 5, "v": 230, "l": 380}, {"t": 5, "v": 115, "l": 380}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Ripple</small><span class="eq">ΔI = <span class="fr"><i>V<sub>o</sub></i><i>L·f<sub>s</sub></i></span>·D(1 − D)</span></div><div class="fxc key"><small>Inductor</small><span class="eq">L = <span class="fr"><i>V<sub>o</sub></i><i>4·f<sub>s</sub>·ΔI<sub>max</sub></i></span> = 380 µH</span></div></div></div>
+  <aside class="notes"><p>Ripple is slope times on-time. Their product is largest at D = 0.5.</p><ul><li>Click 0: 200 V: 4.05 A.</li><li>Click 1: Line peak: 2.5 A.</li><li>Click 2: A 115 V line never reaches 200 V. The largest ripple is at its peak.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Capacitor">
+  <div class="sh"><div><h2>Hold-up time, not ripple, sizes the capacitor</h2></div></div>
+  <div class="body">
+    <div data-sim="pfcap" data-config='{"steps": [{"c": 2.35, "p": 3300, "w": 0}, {"c": 1.31, "p": 3300, "w": 0}, {"c": 2.35, "p": 3300, "w": 1}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Ripple, 100 Hz</small><span class="eq">ΔV<sub>pp</sub> = <span class="fr"><i>P</i><i>ω·C·V<sub>o</sub></i></span></span></div><div class="fxc key"><small>Hold-up</small><span class="eq">C = <span class="fr"><i>2·P·t<sub>h</sub></i><i>V<sub>o</sub>² − V<sub>min</sub>²</i></span></span></div><div class="fxc"><small>3.3 kW, 20 ms, 320 V</small><span class="eq">2.29 mF</span></div></div></div>
+  <aside class="notes"><p>A higher switching frequency does not make this capacitor smaller.</p><ul><li>Click 0: 2.35 mF: 11 V ripple, 20.5 ms.</li><li>Click 1: 1.31 mF: ripple is fine, hold-up is not.</li><li>Click 2: Worst case tolerance and timing: 15 ms.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Two loops">
+  <div class="sh"><div><h2>The inner loop sets the shape, the outer loop sets the size</h2></div></div>
+  <div class="body">
+    <div data-sim="pfblk"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>Reference</small><span class="eq">i<sub>ref</sub> = <span class="fr"><i>p<sub>cmd</sub></i><i>V<sub>rms</sub>²</i></span>·|v<sub>in</sub>|</span></div><div class="fxc"><small>Duty</small><span class="eq">d = 1 − <span class="fr"><i>|v<sub>in</sub>|</i><i>v<sub>o</sub></i></span> + d<sub>PI</sub></span></div><div class="fxc"><small>Current loop margin</small><span class="eq">84° − 540°·<span class="fr"><i>f<sub>c</sub></i><i>f<sub>s</sub></i></span> = 51°</span></div></div></div>
+  <aside class="notes"><ul><li>Click 1: Three measured signals.</li><li>Click 2: Voltage loop, 10 Hz: how many watts?</li><li>Click 3: Reference: size times shape. The division by V<sub>rms</sub>² keeps the loop gain constant.</li><li>Click 4: Current loop, 4 kHz. Feed-forward gives nearly the whole duty.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Voltage loop">
+  <div class="sh"><div><h2>Fast voltage loop: distortion. Slow voltage loop: sag</h2></div></div>
+  <div class="body">
+    <div data-sim="pfvl" data-config='{"steps": [{"f": 10}, {"f": 40}, {"f": 3}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Third harmonic, 50 Hz grid</small><span class="eq">THD<sub>3</sub> ≈ <span class="fr"><i>f<sub>c</sub></i><i>200 Hz</i></span></span></div><div class="fxc"><small>Gain</small><span class="eq">K<sub>p</sub> = 0.95·ω<sub>c</sub>·C·V<sub>o</sub> = 56 W/V</span></div><div class="fxc"><small>Lower limit of v<sub>o</sub></small><span class="eq">325 V, the line peak</span></div></div></div>
+  <aside class="notes"><p>The 100 Hz ripple of v<sub>o</sub> passes through the PI and modulates the current.</p><ul><li>Click 0: 10 Hz: 4.7 % THD, 373 V.</li><li>Click 1: 40 Hz: 16 % THD.</li><li>Click 2: 3 Hz: v<sub>o</sub> falls below the line peak.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Totem-pole">
+  <div class="sh"><div><h2>Totem-pole: no bridge, two switches in the path</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m": "totem", "schW": 760, "wh": 430}'></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Fast leg S1, S2</small><span class="eq">65 kHz, GaN or SiC</span></div><div class="fxc"><small>Slow leg S3, S4</small><span class="eq">50 Hz, silicon</span></div><div class="fxc key"><small>Reverse recovery</small><span class="eq">P<sub>rr</sub> ≈ Q<sub>rr</sub>·V<sub>o</sub>·f<sub>s</sub></span></div><div class="fxc"><small>Silicon, 10 µC</small><span class="eq">260 W</span></div></div></div>
+  <aside class="notes"><p>In CCM the fast leg turns on against a conducting body diode. A silicon MOSFET would lose 260 W in reverse recovery, GaN none.</p><p>S1 and S2 exchange their roles in the negative half cycle.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Losses">
+  <div class="sh"><div><h2>Half the heat: 64 W becomes 31 W</h2></div></div>
+  <div class="body">
+    <div data-sim="pfloss" data-config='{"steps": [{"m": 1, "p": 3300, "f": 65}, {"m": 2, "p": 3300, "f": 65}, {"m": 1, "p": 1000, "f": 65}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Bridge</small><span class="eq">2·V<sub>F</sub>·<span class="fr"><i>2</i><i>π</i></span>·Î = 25.8 W</span></div><div class="fxc"><small>Slow leg, 20 mΩ</small><span class="eq">R·I<sub>rms</sub>² = 4.1 W</span></div><div class="fxc"><small>Efficiency, 3.3 kW</small><span class="eq">98.1 % and 99.1 %</span></div></div></div>
+  <aside class="notes"><p>Representative device values, power stage only.</p><ul><li>Click 1: Silicon in the fast leg.</li><li>Click 2: At 1 kW the bridge still costs about 8 W.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-min="3" data-title="Design">
+  <div class="sh"><div><h2>Worked design: 3.3 kW, 230 V to 400 V</h2></div></div>
+  <div class="body">
+    <div data-sim="pfdes" data-config='{"h": 890}'></div>
+  </div>
+  <aside class="notes"><ul><li>Click 0: 380 µH, 2.35 mF.</li><li>Click 1: 130 kHz: half the inductor, the same capacitor.</li><li>Click 2: 10 ms hold-up: ripple decides.</li><li>Click 3: 300 W: 4.2 mH. Use CrCM (critical conduction mode, constant on-time) here.</li></ul><p><b>Choice:</b> below about 300 W CrCM boost, above it CCM boost, for the best efficiency CCM totem-pole with GaN or SiC.</p><p>Assumed: PF = 1, no loss, constant V<sub>o</sub>.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

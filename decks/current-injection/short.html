@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current Injection Based Power Converters, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="Current Injection Based Power Converters" data-author="after Eyyup Demirkutlu" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-min="2.5" data-title="The idle phase">
+  <div class="sh"><div><div class="kicker"><b>Current injection in ten slides</b></div><h2>At every instant one phase is idle: the middle one</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"idle","schW":690,"wh":470}'></div>
+  </div>
+  <aside class="notes"><p>T, M, B: the phases with the highest, middle and lowest voltage. The bridge uses T and B. Phase M is idle.</p><p>The roles change every 60°. Each phase is idle for one third of the time, and the THD is 31 %.</p><p><b>Idea:</b> give the idle phase a current from a small converter.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Middle-phase injection">
+  <div class="sh"><div><h2>Fill the gap: THD falls from 32 % to zero at constant power</h2></div></div>
+  <div class="body">
+    <div data-sim="ciinj" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Target, G = 2P/(3V̂²)</small><span class="eq">i<sub>x</sub> = G·v<sub>x</sub></span></div><div class="fxc key"><small>Injected into the middle phase</small><span class="eq">i<sub>inj</sub> = −G·v<sub>M</sub></span></div><div class="fxc"><small>Share taken from rail T</small><span class="eq">d = <span class="fr"><i>v<sub>M</sub> − v<sub>B</sub></i><i>v<sub>T</sub> − v<sub>B</sub></i></span></span></div><div class="fxc key"><small>Current of the highest phase</small><span class="eq">i<sub>T</sub> = <span class="fr"><i>P</i><i>v<sub>T</sub> − v<sub>B</sub></i></span> + d·i<sub>inj</sub> = G·v<sub>T</sub></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: No injection, 32 % THD at constant load power.</li><li>Click 1: Injecting −G·v<sub>M</sub> gives three sines. The injected RMS is 42 % of the phase current.</li><li>Click 2: Constant load current: 4.5 %.</li><li>Click 3: Resistor: 8.9 %.</li></ul><p>Sine currents mean constant power. Without storage, the load must take constant power too.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Third-harmonic injection">
+  <div class="sh"><div><h2>One third harmonic, shared equally: 5.1 % THD at best</h2></div></div>
+  <div class="body">
+    <div data-sim="cih3" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Rail currents</small><span class="eq">i<sub>P</sub> = I<sub>o</sub> + i<sub>h</sub>, &nbsp;i<sub>N</sub> = I<sub>o</sub> − i<sub>h</sub></span></div><div class="fxc key"><small>Every phase receives</small><span class="eq">i<sub>y</sub> = ⅔·i<sub>h</sub></span></div><div class="fxc"><small>Phase T</small><span class="eq">i = I<sub>o</sub> + ⅓·i<sub>h</sub></span></div><div class="fxc"><small>Phase M</small><span class="eq">i = −⅔·i<sub>h</sub></span></div><div class="fxc key"><small>Best amplitude</small><span class="eq">Î<sub>h</sub> = 0.75·I<sub>o</sub></span></div></div></div>
+  <aside class="notes"><p>Minnesota rectifier: a third-harmonic current, shared equally by a zig-zag transformer. No selector switches, but heavy magnetics.</p><ul><li>Click 1: The best case, 5.1 % THD.</li><li>Click 2: Too much current is worse.</li><li>Click 3: So is a phase error.</li></ul></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Korea rectifier">
+  <div class="sh"><div><h2>Korea rectifier: slow selectors, one fast half bridge, no regulation</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"kor","schW":850,"wh":490}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Duty of Q1</small><span class="eq">d = <span class="fr"><i>v<sub>M</sub> − v<sub>B</sub></i><i>v<sub>T</sub> − v<sub>B</sub></i></span> = 0.268</span></div><div class="fxc key"><small>Injected current</small><span class="eq">−G·v<sub>b</sub> = 5.5 A</span></div><div class="fxc"><small>Output voltage</small><span class="eq">v<sub>T</sub> − v<sub>B</sub>: 467 V to 539 V</span></div><div class="fxc"><small>Rating of the half bridge</small><span class="eq">Î/2 = 10.7 A peak</span></div></div></div>
+  <aside class="notes"><p>Slow selectors connect Y to the middle phase. Q1 and Q2 make the injected current, 5.5 A here.</p><p>No electrolytic capacitor and one small inductor. The output follows the grid from 467 V to 539 V and is not regulated.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="SWISS: switching states">
+  <div class="sh"><div><h2>SWISS rectifier: two buck switches do both jobs, regulate and inject</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"sws","schW":840,"wh":480}'></div>
+  </div>
+  <aside class="notes"><p>Two buck cells in series after the bridge. Y goes to the middle phase through slow selectors.</p><p>If Q<sub>P</sub> stays on longer, phase M receives current. If Q<sub>N</sub> stays on longer, phase M delivers it.</p><p>Drawn for V<sub>o</sub> = 400 V.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="SWISS: line period">
+  <div class="sh"><div><h2>The two duties follow the grid, and the currents become sines</h2></div></div>
+  <div class="body">
+    <div data-sim="cisw" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Duties</small><span class="eq">d<sub>P</sub> = m·<span class="fr"><i>v<sub>T</sub></i><i>V̂</i></span>, &nbsp;d<sub>N</sub> = −m·<span class="fr"><i>v<sub>B</sub></i><i>V̂</i></span></span></div><div class="fxc key" style="flex-grow:1.5"><small>Output voltage</small><span class="eq">V<sub>o</sub> = d<sub>P</sub>(v<sub>T</sub> − v<sub>M</sub>) + d<sub>N</sub>(v<sub>M</sub> − v<sub>B</sub>) = 1.5·m·V̂</span></div><div class="fxc"><small>Middle phase</small><span class="eq">i<sub>M</sub> = (d<sub>N</sub> − d<sub>P</sub>)·I = m·I·<span class="fr"><i>v<sub>M</sub></i><i>V̂</i></span></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: Equal duties: 400 V, but 32 % THD.</li><li>Click 1: Duties that follow v<sub>T</sub> and v<sub>B</sub>: the same 400 V and a sine.</li><li>Click 2: The limit is 1.5·V̂ = 467 V.</li><li>Click 3: Low output voltage, high dc current.</li></ul></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Three-phase unfolder">
+  <div class="sh"><div><h2>Three shaped rails let the unfolder switch at line frequency</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"unf3","schW":800,"wh":480}'></div>
+  </div>
+  <aside class="notes"><p>In the author’s family a fast stage shapes T, M and B. The unfolder connects them to the phases.</p><p>Each switch changes state 2 or 4 times per line period, when two phases have the same voltage.</p><p>Green: the injected current.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Buck stage without capacitors">
+  <div class="sh"><div><h2>Three switches and one source regulate two rail voltages</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"rb","schW":700,"wh":470}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Upper rail pair</small><span class="eq">d<sub>A</sub> = <span class="fr"><i>v<sub>T</sub> − v<sub>M</sub></i><i>V<sub>dc</sub></i></span> = 0.54</span></div><div class="fxc key"><small>Lower rail pair</small><span class="eq">d<sub>B</sub> = <span class="fr"><i>v<sub>M</sub> − v<sub>B</sub></i><i>V<sub>dc</sub></i></span> = 0.20</span></div><div class="fxc"><small>Limit: d<sub>A</sub> + d<sub>B</sub> ≤ 1</small><span class="eq">V<sub>dc</sub> ≥ √3·V̂ = 539 V</span></div><div class="fxc"><small>Source current, average</small><span class="eq"><span class="fr"><i>P</i><i>V<sub>dc</sub></i></span> = 14.3 A</span></div></div></div>
+  <aside class="notes"><p>One of three switches is off at any time. State A feeds the upper rail pair, B the lower one, F none.</p><p>θ = 15°, 10 kW, V<sub>dc</sub> = 700 V. The stage works in both directions.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Which stage for which voltage">
+  <div class="sh"><div><h2>The dc voltage range selects the regulation stage</h2></div></div>
+  <div class="body">
+    <div data-sim="cirange" data-config='{"h":880}'></div>
+  </div>
+  <aside class="notes"><ul><li>Click 0: Buck: above √3·V̂ = 539 V.</li><li>Click 1: With split capacitors: above 933 V.</li><li>Click 2: Boost, three phases: below 1.5·V̂ = 467 V.</li><li>Click 3: Boost, single phase: impossible.</li><li>Click 4: Buck-boost: any voltage.</li></ul><p>Shaded: a duty leaves its range.</p></aside>
+</section>
+<section class="slide p1" data-section="short" data-min="2.5" data-title="Family map">
+  <div class="sh"><div><h2>Five regulation stages times two unfolders: known and new inverters on one map</h2></div></div>
+  <div class="body">
+    <div data-sim="cifam" data-config='{"fh":600}'></div>
+  </div>
+  <aside class="notes"><p>One regulation stage plus one unfolder gives one inverter. Known circuits fill three fields, the author’s proposals fill six, and one is impossible.</p><ul><li>Click 0: H5.</li><li>Click 1: Inverse SWISS rectifier.</li><li>Click 2: Not applicable.</li><li>Click 3: Aalborg.</li><li>Click 4: Ankara.</li><li>Click 5: Three phases, no capacitors, three fast switches.</li></ul></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-Phase PFC Rectifiers — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="Single-Phase PFC Rectifiers" data-author="Kaan Demirkoparan" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Single-Phase PFC Rectifiers</div>
+    <div class="sub">Making a power supply look like a resistor</div>
+    <div class="src">Interactive version of the slides by Kaan Demirkoparan</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Interactive version of the student-led module by Kaan Demirkoparan. All waveforms and curves are computed in the browser.</p>
+    <p>After this module you should be able to: explain why a capacitor-input rectifier has a power factor near 0.5, size the inductor and the capacitor of a boost PFC stage, choose the bandwidth of its two control loops, and explain why a totem-pole stage needs GaN or SiC switches.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 1fr; align-content:start; gap:44px">
+    <div class="stack small">
+      <h3>Read</h3>
+      <ul>
+        <li>R. W. Erickson, D. Maksimović, <i>Fundamentals of Power Electronics</i>, 2nd ed., Ch. 16 (power and harmonics) and Ch. 18 (PWM rectifiers)</li>
+        <li>onsemi, <i>Power Factor Correction (PFC) Handbook</i>, HBD853/D</li>
+        <li>onsemi, <i>Power Factor Correction Stages Operating in Critical Conduction Mode</i>, AND8123/D</li>
+        <li>P. C. Todd, <i>UC3854 Controlled Power Factor Correction Circuit Design</i>, Unitrode/TI U-134</li>
+        <li>Texas Instruments, <i>Power Factor Correction (PFC) basics and classifying topologies</i>, video series</li>
+      </ul>
+    </div>
+    <div class="stack small">
+      <h3>Go deeper</h3>
+      <ul>
+        <li>L. Huber, Y. Jang, M. M. Jovanović, “Performance evaluation of bridgeless PFC boost rectifiers,” <i>IEEE Trans. Power Electron.</i>, vol. 23, no. 3, 2008</li>
+        <li>Z. Chen, P. Davari, H. Wang, “Single-phase bridgeless PFC topology derivation and performance benchmarking,” <i>IEEE Trans. Power Electron.</i>, vol. 35, no. 9, 2020</li>
+        <li>B. Singh et al., “A review of single-phase improved power quality AC–DC converters,” <i>IEEE Trans. Ind. Electron.</i>, vol. 50, no. 5, 2003</li>
+        <li>IEC 61000-3-2, limits for harmonic current emissions</li>
+        <li>TI reference designs PMP23069, TIDA-010203, PMP23537</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Start with Erickson, Ch. 18, for the theory. U-134 is the classic design guide for average current control. The list is the one of the author.</p><p><b>Notation.</b> v<sub>g</sub> is the line voltage, |v<sub>in</sub>| the rectified voltage, V<sub>rms</sub> the rms line voltage and ω = 2π·50 rad/s. D is the duty of the boost switch and T<sub>s</sub> = 1/f<sub>s</sub> its period. P is the power, V<sub>o</sub> the DC output voltage. PF is the power factor.</p><p><b>Running example:</b> 230 V, 50 Hz, 3.3 kW, 400 V DC, 65 kHz.</p></aside>
+</section>
+
+<section class="slide p1" data-section="problem" data-min="2.5" data-title="The rectifier">
+  <div class="sh"><div><div class="kicker"><b>The problem</b></div><h2>A 300 W rectifier loads the socket like a 600 W device</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m": "rect", "schW": 700, "wh": 440}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Real power from the grid</small><span class="eq">P = 306 W</span></div><div class="fxc"><small>Rms current</small><span class="eq">I<sub>rms</sub> = 2.71 A</span></div><div class="fxc"><small>Apparent power</small><span class="eq">S = 230·2.71 = 623 VA</span></div><div class="fxc key"><small>Power factor</small><span class="eq">PF = <span class="fr"><i>P</i><i>S</i></span> = 0.49</span></div></div></div>
+  <aside class="notes"><p>Load 300 W, C = 330 µF. The line has 0.5 mH and 0.5 Ω, and each diode drops 1 V. The extra 6 W are lost in the line and in the diodes.</p><p><b>Why pulses?</b> The capacitor holds v<sub>o</sub> near the line peak. A diode pair can conduct only while |v<sub>g</sub>| is above v<sub>o</sub>, which is a short time around the peak.</p><p>All the energy for a half cycle must pass in this time, so the peak current is 10 A. A resistor of 300 W would draw a peak of 1.8 A.</p><p>Cable, fuse and socket see the rms current, 2.71 A in place of 1.3 A. A 16 A socket gives only about half of its power.</p></aside>
+</section>
+
+<section class="slide p1" data-section="problem" data-min="2.5" data-title="Power factor">
+  <div class="sh"><div><div class="kicker"><b>The problem</b></div><h2>Only the fundamental carries power: PF = displacement × distortion</h2></div></div>
+  <div class="body">
+    <div data-sim="pfpf"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Average power</small><span class="eq">P = V·I<sub>1</sub>·cos φ<sub>1</sub></span></div><div class="fxc key"><small>Power factor</small><span class="eq">PF = cos φ<sub>1</sub> · <span class="fr"><i>1</i><i>√(1 + THD²)</i></span></span></div><div class="fxc"><small>Total harmonic distortion</small><span class="eq">THD = <span class="fr"><i>√(I<sub>3</sub>² + I<sub>5</sub>² + …)</i><i>I<sub>1</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>V is the rms line voltage, a pure sine. I<sub>1</sub> is the rms value of the fundamental current, φ<sub>1</sub> its phase angle, and I<sub>3</sub>, I<sub>5</sub> are the rms harmonics.</p><ul><li>Click 0: Voltage and current are sines in phase. PF = 1.</li><li>Click 1: 60° phase shift. The power is negative for a part of the cycle, and PF = 0.5. A capacitor or an inductor can correct this.</li><li>Click 2: In phase, but with 80 % third and 50 % fifth harmonic. PF = 0.73, with the same average power as in click 0.</li><li>Click 3: The third harmonic alone. Its power is positive as often as negative, so the average is zero.</li></ul><p>Harmonics heat the cable and do no work. A passive capacitor can shift a current, but it cannot repair its shape.</p></aside>
+</section>
+
+<section class="slide p1" data-section="problem" data-min="2.5" data-title="IEC 61000-3-2">
+  <div class="sh"><div><div class="kicker"><b>The problem</b></div><h2>IEC 61000-3-2 limits each harmonic, and a plain rectifier fails</h2></div></div>
+  <div class="body">
+    <div data-sim="pfiec"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Class A, in A rms, n = 3 … 13</small><span class="eq">2.30, 1.14, 0.77, 0.40, 0.33, 0.21</span></div><div class="fxc"><small>Class D, in mA per W, n = 3 … 11</small><span class="eq">3.4, 1.9, 1.0, 0.5, 0.35</span></div><div class="fxc key"><small>Third harmonic at 3.3 kW</small><span class="eq"><span class="fr"><i>2.30 A</i><i>14.35 A</i></span> = 16 % of I<sub>1</sub></span></div></div></div>
+  <aside class="notes"><p>The standard covers equipment up to 16 A per phase. <b>Class A</b> has fixed limits in ampere. <b>Class D</b> (PC, monitor, TV, 75 to 600 W) has limits per watt, and never more than class A.</p><ul><li>Click 0: 300 W, 330 µF, class D. All harmonics are above the limit.</li><li>Click 1: A capacitor of 1000 µF raises the lowest voltage from 305 to 313 V. The current stays as bad.</li><li>Click 2: Class A at 300 W: five of six fail.</li><li>Click 3: 600 W: the third harmonic is also above 2.30 A.</li></ul><p>The source slide says “bigger C: worse current”. That is true for a stiff grid. With the line impedance used here, PF stays near 0.5 from 100 to 1000 µF.</p><p>At 3.3 kW a passive filter would be very large, so active PFC is the usual answer.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="2" data-title="Emulated resistance">
+  <div class="sh"><div><div class="kicker"><b>The boost PFC</b></div><h2>The goal: the grid sees a resistor R<sub>e</sub>, and power pulses at 100 Hz</h2></div></div>
+  <div class="body">
+    <div data-sim="pfre"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Input current</small><span class="eq">i<sub>in</sub>(t) = <span class="fr"><i>v<sub>in</sub>(t)</i><i>R<sub>e</sub></i></span></span></div><div class="fxc"><small>Emulated resistance</small><span class="eq">R<sub>e</sub> = <span class="fr"><i>V<sub>rms</sub>²</i><i>P</i></span> = <span class="fr"><i>230²</i><i>3300</i></span> = 16.0 Ω</span></div><div class="fxc"><small>Input power</small><span class="eq">p<sub>in</sub> = P·(1 − cos 2ωt)</span></div></div></div>
+  <aside class="notes"><p>R<sub>e</sub> is not a part. It is what the grid sees. Its power is not lost as heat, it goes to the load.</p><ul><li>Click 0: 3.3 kW, 14.3 A rms, 20.3 A peak.</li><li>Click 1: A third of the power: R<sub>e</sub> is three times larger. Same shape, smaller current.</li><li>Click 2: Half the line voltage at the same power: the current doubles, so R<sub>e</sub> must fall to a quarter. The controller has to know V<sub>rms</sub>.</li></ul><p><b>The price of a perfect current:</b> the product of two sines in phase is not constant. It swings between 0 and 2P, twice per line cycle.</p><p>The load takes a constant P. The difference must be stored inside the converter. No topology and no higher switching frequency removes this.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="2" data-title="Why boost">
+  <div class="sh"><div><div class="kicker"><b>The boost PFC</b></div><h2>A boost stage can follow the line voltage everywhere, a buck cannot</h2></div></div>
+  <div class="body">
+    <div data-sim="pfwhy"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Buck needs</small><span class="eq">|v<sub>in</sub>| &gt; V<sub>o</sub></span></div><div class="fxc"><small>Boost needs</small><span class="eq">V<sub>o</sub> &gt; |v<sub>in</sub>|</span></div><div class="fxc key"><small>Boost in CCM</small><span class="eq">V<sub>o</sub> = <span class="fr"><i>|v<sub>in</sub>|</i><i>1 − D</i></span></span></div><div class="fxc"><small>230 V line</small><span class="eq">√2·230 V = 325 V, &nbsp;so V<sub>o</sub> ≈ 400 V</span></div></div></div>
+  <aside class="notes"><p>The stage behind the bridge must draw current also near the zero crossing.</p><ul><li>Click 0: Buck to 150 V. It can draw current only while |v<sub>in</sub>| is above V<sub>o</sub>, 70 % of the cycle. PF = 0.977 at best, with gaps in the current.</li><li>Click 1: A lower V<sub>o</sub> makes the gaps shorter but never removes them.</li><li>Click 2: Boost to 400 V. V<sub>o</sub> is above the line peak, so the current is controlled at every instant.</li><li>Click 3: Boost with V<sub>o</sub> = 280 V. Near the peak the diode conducts by itself, and the switch has no control.</li></ul><p>A second reason: the boost inductor is at the input. The input current is continuous and easy to measure. The input current of a buck is chopped.</p><p>Price: V<sub>o</sub> of about 400 V also for a 110 V line.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3" data-title="The four intervals">
+  <div class="sh"><div><div class="kicker"><b>The boost PFC</b></div><h2>The bridge reverses the grid current, the boost stage shapes it</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m": "bpfc", "schW": 800, "wh": 430}'></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>S on, during DT<sub>s</sub></small><span class="eq">ΔI = <span class="fr"><i>|v<sub>g</sub>|·D·T<sub>s</sub></i><i>L</i></span></span></div><div class="fxc"><small>Volt-second balance</small><span class="eq">|v<sub>g</sub>|·D = (V<sub>o</sub> − |v<sub>g</sub>|)·(1 − D)</span></div><div class="fxc key"><small>Duty at 250 V</small><span class="eq">D = 1 − <span class="fr"><i>250</i><i>400</i></span> = 0.375</span></div></div></div>
+  <aside class="notes"><p>Drawn at 3.3 kW at two instants: v<sub>g</sub> = +250 V (left) and −250 V (right). Ideal parts, CCM.</p><p>The average current is 250 V/16.0 Ω = 15.6 A and the ripple is 3.8 A.</p><p><b>In CCM</b> (continuous conduction mode) i<sub>L</sub> never reaches zero within a switching period.</p><p>The boost stage sees |v<sub>g</sub>|, so it works in the same way in both half cycles. Only the diode pair changes: D1 and D4, then D3 and D2.</p><p><b>Three semiconductors</b> are always in the current path: two bridge diodes, and S or D. The bridge will be the largest single loss.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3" data-title="Inductor ripple">
+  <div class="sh"><div><div class="kicker"><b>The boost PFC</b></div><h2>The ripple is largest where |v<sub>in</sub>| = V<sub>o</sub>/2, not at the line peak</h2></div></div>
+  <div class="body">
+    <div data-sim="pfrip"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Slope × time</small><span class="eq">ΔI = <span class="fr"><i>|v<sub>in</sub>|</i><i>L</i></span>·DT<sub>s</sub> = <span class="fr"><i>V<sub>o</sub></i><i>L·f<sub>s</sub></i></span>·D(1 − D)</span></div><div class="fxc"><small>Largest value at D = ½</small><span class="eq">ΔI<sub>max</sub> = <span class="fr"><i>V<sub>o</sub></i><i>4·L·f<sub>s</sub></i></span></span></div><div class="fxc key"><small>20 % of 20.3 A allowed</small><span class="eq">L = <span class="fr"><i>400</i><i>4·65k·4.06</i></span> = 380 µH</span></div></div></div>
+  <aside class="notes"><p>The duty sweeps from 1 at the zero crossing to 0.19 at the peak. On the way it passes D = 0.5.</p><ul><li>Click 0: |v<sub>in</sub>| = 200 V. The ripple is 4.05 A, the maximum.</li><li>Click 1: At the line peak the slope is steeper, but the on-time is short: 2.5 A.</li><li>Click 2: Near the zero crossing the on-time is long, but the slope is small: 1.5 A.</li><li>Click 3: Half the inductance doubles the ripple everywhere.</li><li>Click 4: A 115 V line has a peak of 163 V, below V<sub>o</sub>/2. Now the largest ripple is at the line peak: 3.9 A.</li></ul><p>The peak current at the line peak is 20.3 + 2.5/2 = 21.5 A. The inductor must not saturate there.</p></aside>
+</section>
+
+<section class="slide p1" data-section="boost" data-min="3" data-title="The capacitor">
+  <div class="sh"><div><div class="kicker"><b>The boost PFC</b></div><h2>Hold-up time, not ripple, sizes the DC-link capacitor</h2></div></div>
+  <div class="body">
+    <div data-sim="pfcap"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Energy in and out</small><span class="eq">ΔW = <span class="fr"><i>P</i><i>ω</i></span> = 10.5 J</span></div><div class="fxc"><small>100 Hz ripple</small><span class="eq">ΔV<sub>pp</sub> = <span class="fr"><i>P</i><i>ω·C·V<sub>o</sub></i></span> = 11.2 V</span></div><div class="fxc key"><small>Hold-up</small><span class="eq">C = <span class="fr"><i>2·P·t<sub>h</sub></i><i>V<sub>o</sub>² − V<sub>min</sub>²</i></span> = 2.29 mF</span></div><div class="fxc"><small>Ripple of 20 V needs</small><span class="eq">C = 1.31 mF</span></div></div></div>
+  <aside class="notes"><p><b>Left:</b> while p<sub>in</sub> is above P the capacitor takes ΔW, then it gives ΔW back. <b>Right:</b> the mains fails. The capacitor alone feeds the load until v<sub>o</sub> reaches 320 V, the lowest input of the next converter.</p><ul><li>Click 0: 5 × 470 µF = 2.35 mF gives 20.5 ms.</li><li>Click 1: 1.31 mF is enough for a ripple of 20 V, but gives only 11.4 ms.</li><li>Click 2: Worst case with 2.35 mF: 14.8 ms. The capacitance is 20 % low and the mains fails at the lowest v<sub>o</sub>.</li><li>Click 3: 3.1 mF keeps 20 ms even then.</li></ul><p>Only 5.6 % of the stored energy moves at 100 Hz. With <b>active power decoupling</b> a second converter swings a small capacitor from 0 to 400 V: 131 µF would store the 10.5 J. The hold-up energy would still be missing.</p></aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2" data-title="Two loops">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>Two nested loops: one sets the shape, one sets the size</h2></div></div>
+  <div class="body">
+    <div data-sim="pfblk"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>Current reference</small><span class="eq">i<sub>ref</sub> = G·|v<sub>in</sub>|, &nbsp;G = <span class="fr"><i>p<sub>cmd</sub></i><i>V<sub>rms</sub>²</i></span> = <span class="fr"><i>1</i><i>R<sub>e</sub></i></span></span></div><div class="fxc"><small>Duty</small><span class="eq">d = 1 − <span class="fr"><i>|v<sub>in</sub>|</i><i>v<sub>o</sub></i></span> + d<sub>PI</sub></span></div><div class="fxc"><small>Speeds</small><span class="eq">4 kHz and 10 Hz</span></div></div></div>
+  <aside class="notes"><p>Average current mode control. The blue dot follows the outer loop, the orange dot the inner loop.</p><ul><li>Click 1: Three signals are measured: |v<sub>in</sub>|, i<sub>L</sub> and v<sub>o</sub>. One signal leaves: the gate of S.</li><li>Click 2: <b>Voltage loop.</b> It compares v<sub>o</sub> with 400 V and asks for a power p<sub>cmd</sub> in watts.</li><li>Click 3: <b>Reference.</b> The shape is copied from |v<sub>in</sub>|, the size is G. If G moves within a half cycle, the shape is spoiled.</li><li>Click 4: <b>Current loop.</b> The PI and the feed-forward set the duty so that i<sub>L</sub> follows i<sub>ref</sub>.</li></ul><p><b>Other methods:</b> peak current mode controls the peak and not the average, and needs slope compensation for D above 0.5. Hysteretic control has a variable frequency.</p></aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2.5" data-title="Current loop">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>The current loop is an integrator, and delay limits its speed</h2></div></div>
+  <div class="body">
+    <div data-sim="pfil"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Plant</small><span class="eq"><span class="fr"><i>ĩ</i><i>d̃</i></span> = <span class="fr"><i>V<sub>o</sub></i><i>s·L</i></span></span></div><div class="fxc"><small>Gain at 4 kHz</small><span class="eq">K<sub>p</sub> = <span class="fr"><i>ω<sub>c</sub>·L</i><i>V<sub>o</sub></i></span> = 0.0239</span></div><div class="fxc"><small>Zero at f<sub>c</sub>/10</small><span class="eq">K<sub>i</sub> = K<sub>p</sub>·2π·400 = 60</span></div><div class="fxc key"><small>Phase margin</small><span class="eq">PM ≈ 84° − 540°·<span class="fr"><i>f<sub>c</sub></i><i>f<sub>s</sub></i></span> = 51°</span></div></div></div>
+  <aside class="notes"><p>From L·di<sub>L</sub>/dt = |v<sub>in</sub>| − (1 − d)·v<sub>o</sub>: a small extra duty makes the current climb without end. The loop must stop it.</p><p><b>Phase budget at f<sub>c</sub>:</b> the integrator takes 90° and the PI 5.7°. Computing takes one period and the PWM half a period on average. This delay of 1.5 T<sub>s</sub> takes 33° at 4 kHz.</p><ul><li>Click 0: 4 kHz, margin 51°. The step has an overshoot of 20 %.</li><li>Click 1: 8 kHz leaves 18°. The current rings.</li><li>Click 2: 11 kHz: no margin left, the loop is unstable.</li><li>Click 3: 2 kHz: 68°, calm but slower.</li></ul><p>A common target is 45° to 60°. A higher f<sub>s</sub> makes the delay shorter and allows a faster loop.</p></aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2.5" data-title="Feed-forward">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>Feed-forward makes the duty, the PI only corrects it by ±0.006</h2></div></div>
+  <div class="body">
+    <div data-sim="pfff"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Known part</small><span class="eq">d<sub>FF</sub> = 1 − <span class="fr"><i>|v<sub>in</sub>|</i><i>v<sub>o</sub></i></span></span></div><div class="fxc"><small>What the PI still sees</small><span class="eq">L·<span class="fr"><i>di<sub>L</sub></i><i>dt</i></span> = v<sub>o</sub>·d<sub>PI</sub></span></div><div class="fxc key"><small>Needed from the PI</small><span class="eq">d<sub>PI</sub> = <span class="fr"><i>ω·L·Î</i><i>V<sub>o</sub></i></span> = <span class="fr"><i>2.4 V</i><i>400 V</i></span> = 0.006</span></div></div></div>
+  <aside class="notes"><p>The duty must sweep between 1 and 0.19 in each half cycle. A PI alone must find it from an error in the current.</p><ul><li>Click 0: PI only, 2 kHz. The current starts late, overshoots to 28 A and ends early. THD 34 %.</li><li>Click 1: PI only, 4 kHz: 9 %. More bandwidth helps, but the delay limits it.</li><li>Click 2: With feed-forward, 4 kHz: 0.7 %.</li></ul><p>Both voltages are measured already, so the feed-forward duty costs one division per period. Put into the inductor equation, it cancels |v<sub>in</sub>|.</p><p>The PI has two jobs left: the 2.4 V that turn the current along its sine, and the errors of sensors, losses and delay.</p></aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2" data-title="Sampling">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>Sample the current in the middle of the on-time</h2></div></div>
+  <div class="body">
+    <div data-sim="pfsam"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Middle of a straight ramp</small><span class="eq">i<sub>mid</sub> = <span class="fr"><i>i<sub>min</sub> + i<sub>max</sub></i><i>2</i></span> = ⟨i<sub>L</sub>⟩</span></div><div class="fxc key"><small>In DCM</small><span class="eq">⟨i<sub>L</sub>⟩ = i<sub>mid</sub>·<span class="fr"><i>t<sub>base</sub></i><i>T<sub>s</sub></i></span></span></div><div class="fxc"><small>Base of the triangle</small><span class="eq">t<sub>base</sub> = <span class="fr"><i>d·T<sub>s</sub></i><i>1 − |v<sub>in</sub>|/V<sub>o</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>The loop must control the average of i<sub>L</sub>, but i<sub>L</sub> has a ripple. One reading per period is enough if the instant is right.</p><ul><li>Click 0: The valley of the carrier is the middle of the on-time. The reading is the average, 12.48 A, and the switching edges are far away.</li><li>Click 1: At the switching edge the reading is 16 % too high, and noisy.</li><li>Click 2: Light load, 330 W. The current is zero for a part of the period (DCM). The middle of the ramp is half the peak, 27 % above the true average.</li></ul><p>The correction multiplies the reading by the share of the period in which current flows, 79 % here: 1.59 A·0.79 = 1.25 A. In CCM this share is 1, so the same code works in both modes.</p></aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="4" data-title="Voltage loop">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>A fast voltage loop distorts the current, a slow one lets v<sub>o</sub> sag</h2></div></div>
+  <div class="body">
+    <div data-sim="pfvl"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Plant</small><span class="eq"><span class="fr"><i>ṽ<sub>o</sub></i><i>p̃<sub>cmd</sub></i></span> = <span class="fr"><i>1</i><i>s·C·V<sub>o</sub></i></span></span></div><div class="fxc"><small>Wobble of the command</small><span class="eq">p<sub>cmd</sub> = P·(1 + k·sin 2ωt)</span></div><div class="fxc"><small>It gives</small><span class="eq">−<span class="fr"><i>k</i><i>2</i></span>·cos 3ωt</span></div><div class="fxc key"><small>Third harmonic, 50 Hz grid</small><span class="eq">THD<sub>3</sub> ≈ <span class="fr"><i>k</i><i>2</i></span> ≈ <span class="fr"><i>f<sub>c</sub></i><i>200 Hz</i></span></span></div></div></div>
+  <aside class="notes"><p>v<sub>o</sub> always has 100 Hz ripple. The PI cannot tell it from a real error and passes it on as power. A 100 Hz wobble times a 50 Hz sine gives a third harmonic.</p><ul><li>Click 0: 10 Hz. THD 4.7 %, v<sub>o</sub> falls to 373 V at the load step.</li><li>Click 1: 40 Hz. A stiff DC link, but 16 % THD. The command also hits its limit of 4.3 kW.</li><li>Click 2: 3 Hz. THD 1.4 %, but v<sub>o</sub> falls to 323 V, below the line peak. The boost stage loses control there.</li><li>Click 3: Back to 10 Hz, the compromise.</li></ul><p>C cancels in the rule: k = f<sub>c</sub>/(2f). A larger capacitor does not help if f<sub>c</sub> stays the same.</p><p><b>Ways out:</b> a 100 Hz notch filter, sampling v<sub>o</sub> at the zero crossing, load feed-forward.</p></aside>
+</section>
+
+<section class="slide p1" data-section="control" data-min="2" data-title="Line voltage">
+  <div class="sh"><div><div class="kicker"><b>Control</b></div><h2>Divide by V<sub>rms</sub>², or the loop gain changes 8.7 times</h2></div></div>
+  <div class="body">
+    <div data-sim="pfvrms"></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Reference</small><span class="eq">i<sub>ref</sub> = <span class="fr"><i>p<sub>cmd</sub></i><i>V<sub>rms</sub>²</i></span>·|v<sub>in</sub>|</span></div><div class="fxc key"><small>Without the division</small><span class="eq">(<span class="fr"><i>265</i><i>90</i></span>)² = 8.7</span></div><div class="fxc"><small>Mean square value</small><span class="eq">v<sub>in</sub>² = V<sub>rms</sub>²·(1 − cos 2ωt)</span></div><div class="fxc"><small>Ripple a gives</small><span class="eq">THD ≈ a/2</span></div></div></div>
+  <aside class="notes"><p>Without the division, G is constant and the power follows V<sub>rms</sub>². The voltage loop would need a different gain at each line voltage.</p><ul><li>Click 0: Tuned at 230 V: 1.65 kW.</li><li>Click 1: At 265 V the same controller output gives 2.19 kW.</li><li>Click 2: Divided by V<sub>rms</sub>² from a 20 Hz low-pass filter. The power is right, but 20 % of the 100 Hz ripple passes the filter. THD is 10 %.</li><li>Click 3: The mean over exactly one half cycle has no 100 Hz ripple. The current is a clean sine.</li></ul><p>A low-pass filter with a low corner reduces the ripple (5 Hz: 2.5 % THD), but reacts slowly when the line voltage changes. The half-cycle mean is ready after 10 ms.</p></aside>
+</section>
+
+<section class="slide p1" data-section="modes" data-min="2" data-title="Conduction modes">
+  <div class="sh"><div><div class="kicker"><b>Conduction modes</b></div><h2>Three conduction modes: small ripple, soft turn-on, or no current loop</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:12px">
+    <div data-sim="pfmode" data-config='{"h": 610}'></div>
+    <table class="tb cm">
+      <tr><th></th><th>CCM</th><th>CrCM</th><th>DCM</th></tr>
+      <tr><td><b>Turn-on of S</b></td><td>hard, needs a fast diode</td><td class="g">at zero current, ZVS or valley</td><td>at zero current</td></tr>
+      <tr><td><b>Current loop</b></td><td>needed</td><td>not needed, constant on-time</td><td>not needed, but distorted at fixed duty</td></tr>
+      <tr><td><b>Typical power</b></td><td>above 300 W</td><td>below 300 W</td><td>low</td></tr>
+    </table>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>CrCM, constant T<sub>on</sub></small><span class="eq">⟨i<sub>L</sub>⟩ = <span class="fr"><i>i<sub>pk</sub></i><i>2</i></span> = <span class="fr"><i>T<sub>on</sub></i><i>2L</i></span>·|v<sub>in</sub>|, &nbsp;R<sub>e</sub> = <span class="fr"><i>2L</i><i>T<sub>on</sub></i></span></span></div><div class="fxc"><small>CrCM frequency</small><span class="eq">f<sub>s</sub> = <span class="fr"><i>1</i><i>T<sub>on</sub></i></span>·(1 − <span class="fr"><i>|v<sub>in</sub>|</i><i>V<sub>o</sub></i></span>)</span></div></div></div>
+  <aside class="notes"><p>Same input, same 300 W, three inductors. CrCM (critical conduction mode) turns S on again when i<sub>L</sub> reaches zero.</p><ul><li>Click 0: CCM. Low peak, but 4.2 mH at this power.</li><li>Click 1: CrCM. 0.33 mH, twice the peak. Conduction loss is 4/3 of a smooth current, and f<sub>s</sub> moves from 50 to 267 kHz.</li><li>Click 2: DCM with fixed duty. The peak is 5.8 A. The average follows |v<sub>in</sub>|/(1 − |v<sub>in</sub>|/V<sub>o</sub>), which is not a sine: THD 33 %.</li></ul><p><b>ZVS:</b> after i<sub>L</sub> reaches zero, L rings with the switch capacitance. The switch voltage falls to 2|v<sub>in</sub>| − V<sub>o</sub>. Below V<sub>o</sub>/2 it reaches zero, above it S turns on in the valley.</p><p>At low power switching loss dominates: CrCM. At high power conduction loss dominates: CCM.</p></aside>
+</section>
+
+<section class="slide p1" data-section="modes" data-min="2" data-title="Light load">
+  <div class="sh"><div><div class="kicker"><b>Conduction modes</b></div><h2>At light load the CCM duty is too large: use the smaller formula</h2></div></div>
+  <div class="body">
+    <div data-sim="pfdcm"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>CCM</small><span class="eq">d<sub>CCM</sub> = 1 − <span class="fr"><i>|v<sub>in</sub>|</i><i>V<sub>o</sub></i></span></span></div><div class="fxc"><small>DCM</small><span class="eq">d<sub>DCM</sub> = √[<span class="fr"><i>2L</i><i>R<sub>e</sub>T<sub>s</sub></i></span>·(1 − <span class="fr"><i>|v<sub>in</sub>|</i><i>V<sub>o</sub></i></span>)]</span></div><div class="fxc key"><small>Always right</small><span class="eq">d = min(d<sub>CCM</sub>, d<sub>DCM</sub>)</span></div><div class="fxc"><small>CCM at every instant</small><span class="eq">P &gt; <span class="fr"><i>V<sub>rms</sub>²</i><i>2·L·f<sub>s</sub></i></span> = 1071 W</span></div></div></div>
+  <aside class="notes"><p>In CCM the duty sets the <b>change</b> of i<sub>L</sub>. In DCM i<sub>L</sub> starts from zero in each period, and the duty sets the <b>amount</b>.</p><ul><li>Click 0: 330 W with the CCM formula, d = 0.50 at 200 V. The stage draws 2.02 A in place of 1.25 A, 62 % too much.</li><li>Click 1: The DCM formula gives d = 0.39. The error is gone.</li><li>Click 2: 800 W. Both modes occur in every half cycle. DCM starts at the zero crossing.</li><li>Click 3: 1100 W. CCM at every instant.</li></ul><p>The DCM formula comes from the area of the triangle, i<sub>pk</sub>·t<sub>base</sub>/2. It contains R<sub>e</sub>, the load. At the border both formulas give the same duty, so the change is without a jump. The controller does not have to detect the mode.</p></aside>
+</section>
+
+<section class="slide p1" data-section="totem" data-min="3" data-title="Totem-pole">
+  <div class="sh"><div><div class="kicker"><b>Totem-pole</b></div><h2>Totem-pole: the switches do the rectifying, the bridge is gone</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m": "totem", "schW": 760, "wh": 430}'></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc"><small>Duty of S1, v<sub>g</sub> &gt; 0</small><span class="eq">d<sub>1</sub> = <span class="fr"><i>v<sub>g</sub></i><i>V<sub>o</sub></i></span></span></div><div class="fxc"><small>Duty of S1, v<sub>g</sub> &lt; 0</small><span class="eq">d<sub>1</sub> = 1 + <span class="fr"><i>v<sub>g</sub></i><i>V<sub>o</sub></i></span></span></div><div class="fxc"><small>Slow leg, S3 or S4</small><span class="eq">one change per half cycle</span></div><div class="fxc key"><small>In the current path</small><span class="eq">2 switches, no diode</span></div></div></div>
+  <aside class="notes"><p>Drawn at +250 V and −250 V, 3.3 kW, as on the slide of the boost PFC.</p><p><b>Fast leg</b> (S1, S2) switches at 65 kHz and does the boost job. <b>Slow leg</b> (S3, S4) follows the polarity at 50 Hz.</p><p>Here i<sub>L</sub> is the grid current itself, so it changes its sign. In the negative half cycle S1 and S2 exchange their roles.</p><p><b>Zero crossing:</b> the duty of S1 jumps from 0 to 1 when v<sub>g</sub> changes sign. If the slow leg does not change at the same instant, a current spike follows. Real designs blank the gates for a short time and start the new switch softly.</p><p>A FET is a resistor, a diode has a fixed drop. More silicon area lowers only the loss of the FET.</p></aside>
+</section>
+
+<section class="slide p1" data-section="totem" data-min="2" data-title="Reverse recovery">
+  <div class="sh"><div><div class="kicker"><b>Totem-pole</b></div><h2>Reverse recovery is why this circuit had to wait for GaN and SiC</h2></div></div>
+  <div class="body" style="grid-template-rows: minmax(0, 1fr) auto; gap:16px">
+    <div data-sim="circfig" data-config='{"c": "leg", "figs": [{"state": "a", "cap": "<b>1. Before.</b> S2 is off. i<sub>L</sub> flows through the body diode of S1 and stores the charge Q<sub>rr</sub> in it."}, {"state": "b", "cap": "<b>2. S2 turns on.</b> Until Q<sub>rr</sub> is removed, the diode conducts <b>backwards</b> (blue). V<sub>o</sub> is shorted through S1 and S2.", "step": 1}, {"state": "c", "cap": "<b>3. After.</b> The diode blocks. S2 carries only i<sub>L</sub>. This repeats in every switching period.", "step": 2}]}'></div>
+    <div data-sim="pfqrr" data-config='{"h": 236, "steps": [{"f": 65, "q": 10}, {"f": 65, "q": 10}, {"f": 65, "q": 10}, {"f": 130, "q": 10}]}'></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>Loss of the switching leg</small><span class="eq">P<sub>rr</sub> ≈ Q<sub>rr</sub>·V<sub>o</sub>·f<sub>s</sub></span></div><div class="fxc"><small>Silicon, 10 µC at 65 kHz</small><span class="eq">10 µ·400·65k = 260 W</span></div><div class="fxc"><small>Share of 3.3 kW</small><span class="eq">8 %</span></div></div></div>
+  <aside class="notes"><p>Positive half cycle, CCM. Before S2 turns on there is a short dead time, and the body diode of S1 carries i<sub>L</sub>.</p><ul><li>Click 1: The blue current is added to i<sub>L</sub> in S2, while S2 still has a high voltage. This is the loss.</li><li>Click 2: When the charge is gone, the diode takes the full 400 V.</li><li>Click 3: At 130 kHz the loss doubles: 520 W with silicon, 5.2 W with SiC.</li></ul><p>The values of Q<sub>rr</sub> are representative values of the author. The estimate assumes that all the charge is drawn from V<sub>o</sub>. With silicon it is four times the loss of the whole bridge and boost stage.</p><p>GaN has no body diode. In the dead time it conducts backwards through its channel, with a higher drop.</p><p>The slow leg can be silicon. At 50 Hz it hardly switches.</p></aside>
+</section>
+
+<section class="slide p1" data-section="totem" data-min="2.5" data-title="Losses">
+  <div class="sh"><div><div class="kicker"><b>Totem-pole</b></div><h2>Half the heat: 64 W becomes 31 W</h2></div></div>
+  <div class="body">
+    <div data-sim="pfloss"></div>
+  </div>
+  <div class="fx"><div class="fxr t"><div class="fxc key"><small>Bridge, two diodes at 1 V</small><span class="eq">P = 2·V<sub>F</sub>·<span class="fr"><i>2</i><i>π</i></span>·Î = 25.8 W</span></div><div class="fxc"><small>Slow leg, 20 mΩ</small><span class="eq">P = R·I<sub>rms</sub>² = 4.1 W</span></div><div class="fxc"><small>Boost diode, 1.5 V</small><span class="eq">P = V<sub>F</sub>·<span class="fr"><i>P</i><i>V<sub>o</sub></i></span> = 12.4 W</span></div></div></div>
+  <aside class="notes"><p>The diode bridge is the largest single loss, 26 of 64 W. The totem-pole stage replaces it by 20 mΩ.</p><ul><li>Click 0: 3.3 kW, 65 kHz: 98.1 % against 99.1 %. One percent sounds small, but the heatsink sees half the heat.</li><li>Click 1: Silicon in the fast leg: 260 W of reverse recovery.</li><li>Click 2: 1 kW: 98.0 against 98.9 %. The diode losses fall with I, the FET losses with I².</li><li>Click 3: 130 kHz: switching losses double, and the inductance could be halved.</li></ul><p>Device values of the author: MOSFET 40 mΩ, switching time 40 ns, winding 50 mΩ, core 5 W. His 11.5 W for the fast leg are split here into 35 mΩ and 4.3 W of switching loss, an assumption. EMI filter, control and fan are not included.</p><p>For a complete 3 kW GaN design the author quotes a peak efficiency of 98.7 % from TI.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="3" data-title="Worked design">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Worked design: 3.3 kW from 230 V, step by step</h2></div></div>
+  <div class="body">
+    <div data-sim="pfdes" data-config='{"h": 890}'></div>
+  </div>
+  <aside class="notes"><p>m = √2·V<sub>rms</sub>/V<sub>o</sub> is the voltage ratio at the line peak. S and D conduct i<sub>L</sub> in turn.</p><ul><li>Click 0: The running example: 380 µH, 2.35 mF, 21.5 A peak.</li><li>Click 1: 130 kHz halves the inductor. The capacitor does not change: line frequency and hold-up time set its energy.</li><li>Click 2: Hold-up of 10 ms. Now the ripple decides, and three capacitors are enough.</li><li>Click 3: 300 W with the same rules asks for 4.2 mH. At this power CrCM with a smaller inductor is the better choice.</li></ul><p><b>Check next:</b> saturation of the inductor at the peak current, the RMS current rating of the capacitor, and a hold-up margin for tolerance (about 35 % more C).</p><p>Assumed: PF = 1, no loss. For a wide input range use the lowest line voltage for the currents.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="2" data-title="What to choose">
+  <div class="sh"><div><div class="kicker"><b>Design</b></div><h2>Power decides the mode, efficiency decides the topology</h2></div></div>
+  <div class="body" style="align-content:center; gap:30px">
+    <table class="tb">
+      <tr><th>Case</th><th>Choose</th><th>Why</th><th>Example parts</th></tr>
+      <tr><td><b>Below about 300 W</b></td><td>CrCM boost</td><td>small inductor, no reverse recovery, no current loop</td><td>ST L6562A</td></tr>
+      <tr><td><b>Same power, higher efficiency</b></td><td>CrCM totem-pole</td><td>no bridge, soft turn-on</td><td>onsemi NCP1680, up to 350 W</td></tr>
+      <tr><td><b>Several 100 W to kW</b></td><td>CCM boost with SiC diode</td><td>low peak current, fixed frequency, small EMI filter</td><td>average current control</td></tr>
+      <tr><td><b>kW, heat or size is critical</b></td><td>two interleaved CCM phases</td><td>ripple of the sum is smaller, at 2f<sub>s</sub></td><td>TI UCC28070A</td></tr>
+      <tr class="hl"><td><b>3 kW and more, best efficiency</b></td><td>CCM totem-pole, GaN or SiC</td><td>half the loss of bridge and boost</td><td>TI PMP23069 (3 kW), TIDA-010203 (4 kW)</td></tr>
+      <tr><td><b>Smallest volume</b></td><td>active power decoupling, CCM + TCM, multilevel</td><td>research topics: smaller C, ZVS, smaller L</td><td>TI PMP23537 (CCM + ZVS TCM)</td></tr>
+    </table>
+    <div class="callout" data-step="1"><b>Used in</b> server power supplies, telecom rectifiers, on-board EV chargers</div>
+  </div>
+  <aside class="notes"><p>The borders are rules of thumb. The part names and ratings are those given by the author.</p><p><b>TCM</b> (triangular current mode): i<sub>L</sub> goes slightly negative before turn-on, which gives ZVS at every line voltage.</p><p><b>Interleaving:</b> two phases shifted by half a period cancel the ripple fully at D = 0.5, the duty where the ripple of one phase is largest. The interleaving module gives the details.</p><p><b>Hold-up</b> limits all ideas for a smaller capacitor: 3.3 kW for 20 ms is 66 J, and this energy must be stored somewhere.</p><ul><li>Click 1: In these products the PFC stage is followed by an isolated DC–DC converter, for example an LLC. It sets the lowest allowed DC-link voltage.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-min="1" data-title="Takeaways">
+  <div class="sh"><div><h2>Four things to remember</h2></div></div>
+  <div class="body" style="align-content:center; gap:44px">
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Look like a resistor</h3><p>A plain rectifier has PF ≈ 0.5. A PFC stage draws i<sub>in</sub> = v<sub>in</sub>/R<sub>e</sub>.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>L from f<sub>s</sub>, C from time</h3><p>L = V<sub>o</sub>/(4·f<sub>s</sub>·ΔI). The capacitor follows from power and hold-up time, not from f<sub>s</sub>.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Fast inside, slow outside</h3><p>4 kHz for the current, 10 Hz for the voltage. THD<sub>3</sub> ≈ f<sub>c</sub>/200 Hz.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Remove the bridge</h3><p>A totem-pole stage halves the loss. In CCM its fast leg must be GaN or SiC.</p></div>
+    </div>
+    <div class="callout"><b>Limits of the models:</b> ideal switching, pure sine as line voltage (except line impedance for the plain rectifier), constant L, no EMI filter, representative device losses</div>
+  </div>
+  <aside class="notes"><p><b>Test yourself:</b> a 1 kW stage at 230 V and 400 V, 100 kHz, 20 % ripple. Î = 6.15 A, ΔI = 1.23 A, L = 400/(4·100k·1.23) = 813 µH.</p><p>For a hold-up of 20 ms down to 320 V: C = 2·1000·0.02/(400² − 320²) = 694 µF.</p><p>Two effects are missing in the models. The EMI filter capacitor draws a leading current, which lowers PF at light load. An inductor whose L falls with current has more ripple at the line peak.</p><p>A real line voltage is not a pure sine. Because the reference copies |v<sub>in</sub>|, the current copies its distortion too.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

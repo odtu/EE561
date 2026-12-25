@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI/EMC and MIL-STD-461 Tests — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="EMI/EMC and MIL-STD-461 Tests" data-author="Utku Tetikçe" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">EMI/EMC and MIL-STD-461 Tests</div>
+    <div class="sub">What the tests measure, and what a converter designer does about it</div>
+    <div class="src">Interactive version of the slides by Utku Tetikçe</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes"><p>Interactive version of the student-led module by Utku Tetikçe. The curves are computed in the browser. The limits are read from the figures of the standard on the original slides.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack small">
+      <h3>The standard</h3>
+      <ul>
+        <li>MIL-STD-461, <i>Requirements for the Control of Electromagnetic Interference Characteristics of Subsystems and Equipment</i>. One figure page of the source slides carries the header <b>MIL-STD-461H</b></li>
+        <li>Used here: Tables IV and V, Figures 3, 6 and 7, and the limit and setup figures of CE101, CS101, RE101, RE102 and RS101</li>
+      </ul>
+      <h3>Words</h3>
+      <ul>
+        <li><b>EUT</b>: equipment under test. <b>LISN</b>: line impedance stabilization network</li>
+        <li><b>CM, DM</b>: common mode, differential mode</li>
+        <li><b>dBµA</b>: 20 log(I / 1 µA). 60 dBµA = 1 mA, 120 dBµA = 1 A</li>
+      </ul>
+    </div>
+    <div class="stack small">
+      <h3>Read</h3>
+      <ul>
+        <li>H. W. Ott, <i>Electromagnetic Compatibility Engineering</i>, Wiley, 2009: cables, grounding, shielding</li>
+        <li>C. R. Paul, <i>Introduction to Electromagnetic Compatibility</i>, Wiley: trapezoid spectrum, radiation from wires and loops</li>
+        <li>R. W. Erickson and D. Maksimović, <i>Fundamentals of Power Electronics</i>: the chapter on input filter design</li>
+        <li>R. D. Middlebrook, <i>Input Filter Considerations in Design and Application of Switching Regulators</i>, IEEE IAS Annual Meeting, 1976</li>
+      </ul>
+      <h3>One converter for all slides</h3>
+      <ul>
+        <li>Buck, 28 V to 12 V, 10 A, 120 W, f<sub>s</sub> = 100 kHz, D = 0.43, edges 20 ns, C<sub>in</sub> = 10 µF, stray capacitance to the chassis C<sub>p</sub> = 100 pF</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>The author's slides show pages of the standard. This version adds the reasons: where the noise comes from, and how each precaution works.</p><p><b>Limit values.</b> Corner values printed in the figures are used as printed. The others are read from the grid, with an error of about ±1 dB and ±5 % in frequency.</p><p>All dB levels here are RMS values. For a real test always use the limits of the revision in your contract.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-title="Map of the tests">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Nineteen tests in four families: which path, which direction</h2></div></div>
+  <div class="body">
+    <div data-sim="emmap" data-config='{}'></div>
+  </div>
+  <aside class="notes"><p>The first letter gives the path: <b>C</b> on the cables, <b>R</b> through the air. The second gives the direction: <b>E</b>, the equipment disturbs others; <b>S</b>, others disturb it.</p><p>The platform decides which tests apply (Table V).</p><ul><li>Click 0: Surface ships. CE101 and RE101 are applicable, because ships and submarines carry sensitive low-frequency receivers.</li><li>Click 1: Air Force aircraft. CE101, RE101 and RS101 only if the contract asks.</li><li>Click 2: Army ground equipment. RS101 is limited to vehicles that sweep or detect mines.</li><li>Click 3: The six tests of this lecture.</li></ul><p>CE102, CS101, CS114, CS116, RE102 and RS103 are A on every platform.</p><p>The source slide writes “CS101–109”. The numbers have gaps: only 101, 103, 104, 105 and 109 exist, so CS has ten tests.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-title="Why a converter is noisy">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>A square edge is broadband: the edge time sets the high end</h2></div></div>
+  <div class="body">
+    <div data-sim="emtrap" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Harmonic n, peak</small><span class="eq">V<sub>n</sub> = 2VD·|sinc(πnD)|·|sinc(πn t<sub>r</sub>f<sub>s</sub>)|</span></div><div class="fxc" style="flex:1 1 auto"><small>Pulse width corner</small><span class="eq">f<sub>1</sub> = <span class="fr"><i>f<sub>s</sub></i><i>πD</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Edge corner</small><span class="eq">f<sub>2</sub> = <span class="fr"><i>1</i><i>πt<sub>r</sub></i></span> = 15.9 MHz</span></div><div class="fxc" style="flex:1 1 auto"><small>Above f<sub>2</sub></small><span class="eq">V(f) = <span class="fr"><i>2V f<sub>s</sub></i><i>π²f² t<sub>r</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>Every hard-switched node makes a trapezoidal voltage. Its harmonics lie under an envelope with two corners.</p><p><b>f<sub>1</sub></b> depends on the pulse width: 74 kHz here. <b>f<sub>2</sub></b> depends only on the edge time.</p><ul><li>Click 0: 100 kHz, edges of 20 ns. f<sub>2</sub> = 15.9 MHz. The fundamental is 142 dBµV, or 12.3 V RMS.</li><li>Click 1: Edges of 100 ns. f<sub>2</sub> moves to 3.2 MHz, and the level at 30 MHz falls from 87 to 73 dBµV. The low harmonics do not change.</li><li>Click 2: 300 kHz with fast edges. At a fixed high frequency the level rises by 20 log 3 = 9.5 dB.</li></ul><p>Slower edges cost switching loss. Soft switching slows the edge without this loss.</p><p>Equal rise and fall times, no ringing. Ringing adds a peak at its own frequency.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-title="Common mode and differential mode">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>Two noise currents: one between the leads, one through the chassis</h2></div></div>
+  <div class="body">
+    <div data-sim="empath" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Differential mode</small><span class="eq">v<sub>DM</sub> = <span class="fr"><i>v<sub>a</sub> − v<sub>b</sub></i><i>2</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Common mode</small><span class="eq">v<sub>CM</sub> = <span class="fr"><i>v<sub>a</sub> + v<sub>b</sub></i><i>2</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>CM current of an edge</small><span class="eq">i = C<sub>p</sub>·<span class="fr"><i>dv<sub>sw</sub></i><i>dt</i></span> = 140 mA</span></div><div class="fxc" style="flex:1 1 auto"><small>Ripple of C<sub>in</sub></small><span class="eq">ΔV = <span class="fr"><i>I<sub>o</sub>D(1 − D)</i><i>f<sub>s</sub>C<sub>in</sub></i></span> = 2.4 V</span></div></div></div>
+  <aside class="notes"><p>v<sub>a</sub> and v<sub>b</sub> are the voltages of the two power leads against the chassis. The 50 Ω resistors are the LISNs of the test. S1 is on in the drawing.</p><ul><li>Click 0: <b>Differential mode.</b> The ripple current leaves on one lead and returns on the other. v<sub>a</sub> and v<sub>b</sub> are opposite. C<sub>in</sub> carries almost all of it, and its ripple of 2.4 V appears across the two leads.</li><li>Click 1: <b>Common mode.</b> Each edge of v<sub>sw</sub> drives C<sub>p</sub>·dv/dt = 100 pF·28 V/20 ns = 140 mA into the chassis. It returns through both leads in the same direction. v<sub>a</sub> and v<sub>b</sub> are equal, up to 3.5 V.</li><li>Click 2: A real test shows the sum. Half the difference and half the sum separate the modes again.</li></ul><p>DM sees the LISNs in series, 100 Ω. CM sees them in parallel, 25 Ω.</p></aside>
+</section>
+
+<section class="slide p1" data-section="conducted" data-title="LISN">
+  <div class="sh"><div><div class="kicker"><b>Conducted emission</b></div><h2>The LISN fixes the impedance, so every laboratory measures the same</h2></div></div>
+  <div class="body">
+    <div data-sim="emlisn" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Impedance seen by the EUT</small><span class="eq">Z = (jωL + 5 Ω + <span class="fr"><i>1</i><i>jω·8 µF</i></span>) || (<span class="fr"><i>1</i><i>jω·0.25 µF</i></span> + 47.6 Ω)</span></div><div class="fxc" style="flex:1 1 auto"><small>High frequency</small><span class="eq">Z → 1 kΩ || 50 Ω = 47.6 Ω</span></div><div class="fxc" style="flex:1 1 auto"><small>Port reading at 10 kHz</small><span class="eq">60 %, −4.5 dB</span></div></div></div>
+  <aside class="notes"><p>A test must give the same result in every laboratory. The LISN gives the EUT a known source impedance. One LISN sits in each power lead.</p><ul><li>Click 0: At low frequency 50 µH is almost a short circuit. The power passes to the EUT.</li><li>Click 1: At 500 kHz the inductor is 157 Ω. Noise of the EUT goes through 0.25 µF into the 50 Ω receiver, where it is measured. The EUT sees 45 Ω.</li><li>Click 2: Noise from the power source is stopped by 50 µH and flows through 8 µF and 5 Ω to the chassis.</li></ul><p>The curve is computed from the circuit with the source side open. It agrees with the figure of the standard within 6 %; the tolerance is ±20 %. At 10 kHz it gives 5.0 Ω.</p><p><b>CE102</b> uses this port: it limits the RF voltage on the power leads. The source shows no CE102 limit curve, so none is drawn in this deck.</p></aside>
+</section>
+
+<section class="slide p1" data-section="conducted" data-title="CE101 setup">
+  <div class="sh"><div><div class="kicker"><b>Conducted emission</b></div><h2>CE101: a current probe on each power lead, 30 Hz to 20 kHz</h2></div></div>
+  <div class="body" style="grid-template-rows: minmax(0,1fr) auto; gap:18px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"ce101m","state":"m","cap":"<b>Measurement.</b> Orange: noise current of the EUT. Blue: probe signal."},{"c":"ce101c","state":"c","cap":"<b>System check.</b> A known current through R replaces the EUT.","step":1}]}'></div>
+    <div class="strip n4"><div class="callout"><b>80 to 90 cm</b><br>height of the table</div><div class="callout"><b>2 m</b><br>length of the power leads</div><div class="callout"><b>10 cm</b><br>from the leads to the front edge</div><div class="callout"><b>2 cm</b><br>between the cables</div></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Measured quantity</small><span class="eq">lead current, dBµA</span></div><div class="fxc" style="flex:1 1 auto"><small>Frequency range</small><span class="eq">30 Hz to 20 kHz</span></div><div class="fxc" style="flex:1 1 auto"><small>Applies to</small><span class="eq">leads on the platform power bus</span></div><div class="fxc" style="flex:1 1 auto"><small>Check of the chain</small><span class="eq">I = <span class="fr"><i>V<sub>R</sub></i><i>R</i></span> = probe reading</span></div></div></div>
+  <aside class="notes"><p>CE101 measures the <b>current</b> in each power lead, returns included, from 30 Hz to 20 kHz.</p><ul><li>Click 0: The current probe sits 5 cm from the LISN. The signal ports of the LISNs are closed with 50 Ω. A receiver reads the probe.</li><li>Click 1: Before the test the whole chain is checked. A generator drives a known current through R. The oscilloscope reads the voltage on R, the receiver reads the probe, and both must agree.</li></ul><p><b>Bench.</b> The lengths under the figures come from Figure 3 of the standard, for a bench with a non-conductive table. The ground plane under the LISNs is bonded to the wall of the shielded room.</p><p>The lengths are part of the result: the inductance of the leads and their capacitance to the plane change the noise.</p></aside>
+</section>
+
+<section class="slide p1" data-section="conducted" data-title="CE101 on a DC bus">
+  <div class="sh"><div><div class="kicker"><b>Conducted emission</b></div><h2>DC bus: the load current may pulse by only 2 %</h2></div></div>
+  <div class="body">
+    <div data-sim="emce1" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Relaxation above 3 A</small><span class="eq">20 log <span class="fr"><i>I</i><i>3 A</i></span>, at most 35 dB</span></div><div class="fxc" style="flex:1 1 auto"><small>Harmonic n of the pulse, RMS, n odd</small><span class="eq">I<sub>n</sub> = <span class="fr"><i>4</i><i>πn√2</i></span>·m·I</span></div><div class="fxc" style="flex:1 1 auto"><small>Limit as a share of the current</small><span class="eq">1.9 % up to 2.6 kHz</span></div><div class="fxc" style="flex:1 1 auto"><small>Slope above 2.6 kHz</small><span class="eq">−33 dB/decade</span></div></div></div>
+  <aside class="notes"><p>Limit for DC loads on ships and submarines: 95 dBµA = 56 mA up to 2.6 kHz, then down to 66 dBµA = 2 mA at 20 kHz.</p><p>The 100 kHz ripple lies outside this range and belongs to CE102. CE101 catches slow changes: a pulsed load, a motor, a loop that hunts.</p><ul><li>Click 0: 120 W with ±20 % at 1 kHz. The current of 4.3 A relaxes the limit by 3.1 dB, but the level is 19.7 dB too high.</li><li>Click 1: An input filter with a corner at 200 Hz passes with 8 dB. It needs large L and C.</li><li>Click 2: Without filter, only ±2 % is allowed.</li></ul><p>Above 3 A the limit is a fixed share of the current: 56 mA / 3 A = 1.9 %, up to 35 dB of relaxation.</p><p>Square load pulses, duty 50 %; filter of second order with damping 0.7.</p></aside>
+</section>
+
+<section class="slide p1" data-section="conducted" data-title="CE101 on a 60 Hz bus">
+  <div class="sh"><div><div class="kicker"><b>Conducted emission</b></div><h2>60 Hz bus: a plain rectifier fails, the limit is 3.2 %</h2></div></div>
+  <div class="body">
+    <div data-sim="emce2" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Ideal rectifier, p pulses</small><span class="eq">I<sub>n</sub> = <span class="fr"><i>I<sub>1</sub></i><i>n</i></span>, &nbsp;n = kp ± 1</span></div><div class="fxc" style="flex:1 1 auto"><small>Relaxation above 1 A</small><span class="eq">20 log(I<sub>1</sub> / 1 A)</span></div><div class="fxc key" style="flex:1 1 auto"><small>Limit from 1 kVA, 120 Hz to 1.92 kHz</small><span class="eq"><span class="fr"><i>31.6 mA</i><i>1 A</i></span> = 3.2 % of I<sub>1</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>5th harmonic</small><span class="eq">20 log <span class="fr"><i>20</i><i>3.16</i></span> = 16 dB too high</span></div></div></div>
+  <aside class="notes"><p>Limit for 60 Hz loads. Point d–b: 90 dBµA for 1 kVA and more. Point a–b–c: a sloping line for smaller loads. Both are relaxed by the fundamental current.</p><ul><li>Click 0: A 6-pulse rectifier of 10 A. Its 5th harmonic is 20 % of the fundamental. The limit is 3.2 %, so it fails by 16 dB.</li><li>Click 1: 12 pulses remove the 5th and 7th. The 11th still fails by 9 dB.</li><li>Click 2: Below 1 kVA the line follows 1/n: 1 A at 60 Hz and −20 dB per decade. A 1-phase rectifier with flat DC current lies exactly on it, with no margin.</li></ul><p>A capacitor-input rectifier has higher harmonics than 1/n and fails. This is why such loads need a PFC stage.</p><p>Ideal rectifiers without commutation. Read from Figure CE101-2: 120, 90, 90, 70 dBµA at 60 Hz, 120 Hz, 1.92 kHz, 20 kHz.</p></aside>
+</section>
+
+<section class="slide p1" data-section="filter" data-title="CM and DM filter">
+  <div class="sh"><div><div class="kicker"><b>Filter</b></div><h2>X parts act between the leads, Y parts act to the chassis</h2></div></div>
+  <div class="body" style="grid-template-rows: auto auto; align-content:center; gap:26px">
+    <div data-sim="circ" data-config='{"c":"emifil","state":"dm","steps":{"0":"dm","1":"cm"}}' style="height:500px"></div>
+    <table class="tb sm">
+      <tr><th></th><th>C1, C6 (X)</th><th>L2, L3</th><th>L1, L4 (CM choke)</th><th>C2 to C5 (Y)</th></tr>
+      <tr><td><b>Against DM</b></td><td class="g">shunt between the leads</td><td class="g">series, both add</td><td>only the leakage inductance</td><td>small: two in series</td></tr>
+      <tr><td><b>Against CM</b></td><td>no effect</td><td>two in parallel, L/2</td><td class="g">full inductance</td><td class="g">shunt to the chassis</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>The filter of the source slide, redrawn. The converter is placed on the right; the source does not say which side is the line.</p><ul><li>Click 0: <b>DM.</b> C6 takes the ripple current next to the converter (orange). The rest must pass the inductors, and C1 takes it (green).</li><li>Click 1: <b>CM.</b> Both leads carry current in the same direction. C4 and C5 lead it to the chassis, back to C<sub>p</sub> (blue). L4 stops the rest, C2 and C3 take it (green).</li></ul><p><b>R1</b> discharges the X capacitors after switch-off. <b>R2</b> damps the resonance.</p><p><b>Correction.</b> The source marks all inductors as “series impedance for CM + DM”. In an ideal CM choke the fluxes of the DM current cancel, so L1 and L4 act on DM only with their leakage. For this reason L2 and L3 are needed.</p></aside>
+</section>
+
+<section class="slide p1" data-section="filter" data-title="Filter attenuation">
+  <div class="sh"><div><div class="kicker"><b>Filter</b></div><h2>Attenuation needs a corner far below f<sub>s</sub>, damping and short leads</h2></div></div>
+  <div class="body">
+    <div data-sim="emfil" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>DM corner, C = C<sub>in</sub> in series with C<sub>X</sub></small><span class="eq">f<sub>DM</sub> = <span class="fr"><i>1</i><i>2π√(L C)</i></span> = 25 kHz</span></div><div class="fxc key" style="flex:1 1 auto"><small>CM corner</small><span class="eq">f<sub>CM</sub> = <span class="fr"><i>1</i><i>2π√(L<sub>CM</sub>·2C<sub>Y</sub>)</i></span> = 36 kHz</span></div><div class="fxc" style="flex:1 1 auto"><small>Above the corner</small><span class="eq">−40 dB/decade and more</span></div><div class="fxc" style="flex:1 1 auto"><small>Self resonance of 2.2 µF, 10 nH</small><span class="eq">1.1 MHz</span></div></div></div>
+  <aside class="notes"><p>The voltage at the LISN with the filter, divided by the voltage without it. Computed with the LISN impedance and C<sub>in</sub> = 10 µF.</p><ul><li>Click 0: Ideal parts, 22 µH and 2.2 µF for DM, 1 mH and 10 nF for CM. Below the corner nothing is gained, and at the resonance the filter makes the noise <b>larger</b>.</li><li>Click 1: R2 = 10 Ω across half of the inductance removes most of the DM peak. The price is a little attenuation above it.</li><li>Click 2: Real parts. The capacitors have 10 nH in series, the inductors 20 pF in parallel. Above some MHz the curves no longer fall.</li></ul><p>A capacitor with 10 nH of leads is an inductor above its own resonance: 1.1 MHz for 2.2 µF. Short connections matter more than larger values.</p><p>Corner of the CM part: 36 kHz with both Y capacitors in parallel.</p></aside>
+</section>
+
+<section class="slide p1" data-section="filter" data-title="Freewheeling diode">
+  <div class="sh"><div><div class="kicker"><b>Precautions at the source</b></div><h2>A freewheeling diode keeps the switch at 28.7 V instead of kilovolts</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"frw","schW":620,"wh":520}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>With the diode</small><span class="eq">v<sub>S</sub> = V + V<sub>D</sub> = 28.7 V</span></div><div class="fxc" style="flex:1 1 auto"><small>Without it, energy goes into C<sub>s</sub></small><span class="eq">v<sub>pk</sub> ≈ I√<span class="fr"><i>L</i><i>C<sub>s</sub></i></span> = 6.2 kV</span></div><div class="fxc" style="flex:1 1 auto"><small>Time constant</small><span class="eq">τ = <span class="fr"><i>L</i><i>R</i></span> = 0.71 ms</span></div></div></div>
+  <aside class="notes"><p>A relay, contactor or solenoid on the same supply. When the switch opens, the current of the coil must keep flowing.</p><p><b>With the diode</b> the current circulates in L, R and D. The switch voltage steps to V + V<sub>D</sub> and stays there.</p><p><b>Without it</b> (grey, dashed) the only path is the stray capacitance C<sub>s</sub>. The energy ½LI² = 19 mJ would charge 1 nF to 6 kV. In practice the switch breaks down or arcs before that. This is a strong broadband disturbance.</p><p>The price is time: the current needs 2.6 ms to fall to zero. A Zener diode in series makes it faster, at a higher voltage.</p><p>Values: 28 V, L = 10 mH, R = 14 Ω. In a converter the second switch or the diode has the same task.</p></aside>
+</section>
+
+<section class="slide p1" data-section="cs101" data-title="CS101 test">
+  <div class="sh"><div><div class="kicker"><b>Conducted susceptibility</b></div><h2>CS101 adds up to 6.3 V RMS to the supply of the converter</h2></div></div>
+  <div class="body">
+    <div data-sim="emcs" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Above 28 V, up to 5 kHz</small><span class="eq">136 dBµV = 6.3 V RMS</span></div><div class="fxc key" style="flex:1 1 auto"><small>28 V or below, up to 5 kHz</small><span class="eq">126 dBµV = 2.0 V RMS</span></div><div class="fxc" style="flex:1 1 auto"><small>At 150 kHz</small><span class="eq">106.5 and 96.5 dBµV</span></div><div class="fxc" style="flex:1 1 auto"><small>Calibration</small><span class="eq"><span class="fr"><i>(6.31 V)²</i><i>0.5 Ω</i></span> = 80 W</span></div></div></div>
+  <aside class="notes"><p>Now the direction changes: the converter must keep working while the bus is disturbed, from 30 Hz to 150 kHz.</p><ul><li>Click 0: Power flows from the bus through the secondary winding of the coupling transformer to the EUT.</li><li>Click 1: The amplifier adds a sine voltage in series with the lead. The 10 µF capacitor closes the loop, so the voltage appears at the EUT and not at the LISN. Above 28 V: 136 dBµV = 6.3 V RMS, or 17.8 V peak to peak.</li><li>Click 2: For 28 V or below: 126 dBµV = 2.0 V RMS.</li><li>Click 3: At 150 kHz only 67 mV are left.</li></ul><p><b>Power limit.</b> The second limit is 80 W in 0.5 Ω up to 5 kHz and 0.09 W at 150 kHz. It is the same line as the upper curve: 6.31² / 0.5 = 80 W. The generator is set with a 0.5 Ω resistor first. An EUT with a low input impedance then sees less voltage.</p><p>Returns are not tested. AC equipment is tested from the second harmonic.</p></aside>
+</section>
+
+<section class="slide p1" data-section="cs101" data-title="Audio susceptibility">
+  <div class="sh"><div><div class="kicker"><b>Conducted susceptibility</b></div><h2>The voltage loop, not the filter, rejects the audio range</h2></div></div>
+  <div class="body">
+    <div data-sim="emaud" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Open loop</small><span class="eq">G<sub>vg</sub> = <span class="fr"><i>D(1 + s r<sub>C</sub>C)</i><i>1 + s(L/R + r<sub>C</sub>C) + s²LC</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Closed loop</small><span class="eq"><span class="fr"><i>v<sub>o</sub></i><i>v<sub>in</sub></i></span> = <span class="fr"><i>G<sub>vg</sub>(s)</i><i>1 + T(s)</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Target, 1 % of 12 V</small><span class="eq">120 mV peak to peak</span></div><div class="fxc" style="flex:1 1 auto"><small>LC resonance</small><span class="eq">2.3 kHz</span></div></div></div>
+  <aside class="notes"><p>How much of the 2 V RMS on the 28 V bus reaches the 12 V output? The transfer function from input to output is called audio susceptibility.</p><ul><li>Click 0: Open loop, 1 kHz. The duty is fixed, so the output follows the input: 3.0 V peak to peak. At the LC resonance of 2.3 kHz it is 8.8 V.</li><li>Click 1: The voltage loop, 10 kHz crossover, divides this by 1 + T. At 1 kHz 207 mV remain.</li><li>Click 2: The worst case is 310 mV near 3.5 kHz, where the loop gain is already small.</li><li>Click 3: 20 kHz crossover: 124 mV, still slightly above the target.</li></ul><p>A feedforward of the input voltage removes most of the rest, because the duty then follows the input at once. Peak current control does this in part.</p><p>Averaged model of the buck: 22 µH, 220 µF, 5 mΩ, 1.2 Ω. It is not valid close to f<sub>s</sub>/2 = 50 kHz.</p></aside>
+</section>
+
+<section class="slide p1" data-section="cs101" data-title="Negative input resistance">
+  <div class="sh"><div><div class="kicker"><b>Conducted susceptibility</b></div><h2>An undamped input filter can make the converter oscillate</h2></div></div>
+  <div class="body">
+    <div data-sim="emneg" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Constant power, small signal</small><span class="eq">r<sub>in</sub> = <span class="fr"><i>dv</i><i>di</i></span> = −<span class="fr"><i>V²</i><i>P</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Peak without damping</small><span class="eq">Z<sub>pk</sub> ≈ <span class="fr"><i>L<sub>f</sub></i><i>C<sub>in</sub>·r</i></span> = 110 Ω</span></div><div class="fxc" style="flex:1 1 auto"><small>Peak with C<sub>d</sub> = nC<sub>in</sub></small><span class="eq">Z<sub>pk</sub> = √<span class="fr"><i>L<sub>f</sub></i><i>C<sub>in</sub></i></span>·<span class="fr"><i>√[2(2 + n)]</i><i>n</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Condition</small><span class="eq">Z<sub>pk</sub> ≪ |r<sub>in</sub>|</span></div></div></div>
+  <aside class="notes"><p>A regulated converter takes constant power. If the bus voltage falls, its input current rises. For small changes this is a negative resistance, here −784/120 = −6.5 Ω.</p><ul><li>Click 0: The undamped filter has a peak of 110 Ω, far above 6.5 Ω. The negative resistance cancels its losses, and a small bus step starts a large oscillation.</li><li>Click 1: At 5 W the resistance is −157 Ω, above the peak. The oscillation dies out, but slowly.</li><li>Click 2: R<sub>d</sub> = 0.9 Ω in series with 4·C<sub>in</sub> lowers the peak to 1.2 Ω. The step settles at once.</li></ul><p><b>Rule</b> (Middlebrook): keep Z<sub>out</sub> of the filter well below V²/P at all frequencies. A filter that passes CE102 can fail here, and CS101 excites exactly this resonance.</p><p>Worst-case model: constant power at all frequencies. A real converter behaves so only below its loop crossover. Below 16 V the duty is at its limit and the model becomes a resistor, which limits the swing.</p></aside>
+</section>
+
+<section class="slide p1" data-section="cables" data-title="Twisted pair">
+  <div class="sh"><div><div class="kicker"><b>Cables</b></div><h2>A twisted pair cancels the field: −50 dB with 50 twists per metre</h2></div></div>
+  <div class="body">
+    <div data-sim="emtwist" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Induced voltage, RMS</small><span class="eq">V = 2πf·B·A</span></div><div class="fxc" style="flex:1 1 auto"><small>Straight pair</small><span class="eq">A = s·ℓ = 5 mm·1 m = 50 cm²</span></div><div class="fxc key" style="flex:1 1 auto"><small>Twisted, n per metre, worst case</small><span class="eq">A = <span class="fr"><i>s</i><i>2πn</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Fifty twists</small><span class="eq">A = 0.16 cm²</span></div></div></div>
+  <aside class="notes"><p>A signal pair is a loop. A changing field induces a voltage in proportion to its area. The field here is the RS101 limit at the chosen frequency.</p><ul><li>Click 0: Two straight wires, 1 m long and 5 mm apart: 50 cm². At 100 kHz in the Navy field of 0.32 µT they pick up 1 mV.</li><li>Click 1: Ten twists per metre. Each half twist turns the loop over, so neighbouring areas cancel. Only the last incomplete part remains: 0.8 cm², or −36 dB.</li><li>Click 2: Fifty twists per metre: −50 dB.</li></ul><p>Twisting works both ways: a twisted power pair also radiates less.</p><p>A shield around the pair stops the electric field. At low frequency it does little against a magnetic field, so the twist is needed.</p><p>Assumption: uniform field. Near a small source the field differs from twist to twist and the cancellation is worse.</p></aside>
+</section>
+
+<section class="slide p1" data-section="cables" data-title="Shield termination">
+  <div class="sh"><div><div class="kicker"><b>Cables</b></div><h2>Clamp the shield all around: 50 mm of pigtail is 3 Ω at 10 MHz</h2></div></div>
+  <div class="body">
+    <div data-sim="empig" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Inductance of a wire, length ℓ, radius r</small><span class="eq">L = <span class="fr"><i>µ<sub>0</sub>ℓ</i><i>2π</i></span>[ln <span class="fr"><i>2ℓ</i><i>r</i></span> − 0.75]</span></div><div class="fxc" style="flex:1 1 auto"><small>50 mm</small><span class="eq">45 nH</span></div><div class="fxc" style="flex:1 1 auto"><small>Impedance at 10 MHz</small><span class="eq">2πf·L = 2.9 Ω</span></div><div class="fxc" style="flex:1 1 auto"><small>Voltage</small><span class="eq">V = I<sub>sh</sub>·Z</span></div></div></div>
+  <aside class="notes"><p>The author shows a connector whose cable screen is clamped all around: a 360° termination. The usual shortcut is a “pigtail”, where the screen is twisted into one wire.</p><ul><li>Click 0: 50 mm of pigtail is 45 nH, or 2.9 Ω at 10 MHz. A shield current of 10 mA makes 29 mV between shield and chassis. The clamp makes 25 µV.</li><li>Click 1: 10 mm is better, but still 100 times worse than the clamp.</li><li>Click 2: At 100 kHz the pigtail is only 29 mΩ. It is a high-frequency problem.</li></ul><p>This voltage drives the shield as an antenna and couples into the inner wires.</p><p><b>MIL-type connectors</b> have a metal backshell for the clamp and a conductive finish. Paint or an insulating finish under the connector cancels the effect.</p><p>Pigtail: round wire of 1 mm. The 2.5 mΩ of the clamp is an assumed contact resistance.</p></aside>
+</section>
+
+<section class="slide p1" data-section="magnetic" data-title="RE101: loop field">
+  <div class="sh"><div><div class="kicker"><b>Magnetic fields</b></div><h2>RE101: the field of a loop falls with its area and with 1/z³</h2></div></div>
+  <div class="body">
+    <div data-sim="emloop" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Field on the axis</small><span class="eq">B = <span class="fr"><i>µ<sub>0</sub>I a²</i><i>2(a² + z²)<sup>3/2</sup></i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Far from the loop, z ≫ a</small><span class="eq">B ≈ <span class="fr"><i>µ<sub>0</sub>·I·A</i><i>2πz³</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Limits at 100 kHz</small><span class="eq">Army 110, Navy 76 dBpT</span></div><div class="fxc" style="flex:1 1 auto"><small>Unit</small><span class="eq">100 dBpT = 0.1 µT</span></div></div></div>
+  <aside class="notes"><p>RE101 looks for magnetic fields from 30 Hz to 100 kHz. A pick-up loop is moved over the EUT and its cables, 7 cm from the surface.</p><p>The source in a converter is the loop of switch, diode and C<sub>in</sub>, or the leakage field of a magnetic part. The fundamental of the 10 A switch current is 4.4 A RMS at 100 kHz.</p><ul><li>Click 0: Radius 10 mm. At 7 cm the field is 780 nT, or 118 dBpT. This is 8 dB above the Army limit and 42 dB above the Navy limit.</li><li>Click 1: Radius 4 mm. The field falls with the area: −16 dB. The Army limit is met.</li><li>Click 2: The same loop 5 cm deeper in the box: another −14 dB, because the field falls with 1/z³.</li></ul><p>For the Navy limit of 6.3 nT the area and distance are not enough. A shield or a lower current is needed.</p><p>Field lines are computed for one circular loop in free space, without the EUT wall. Limits read from Figures RE101-1 and RE101-2.</p></aside>
+</section>
+
+<section class="slide p1" data-section="magnetic" data-title="RS101: induced voltage">
+  <div class="sh"><div><div class="kicker"><b>Magnetic fields</b></div><h2>RS101: 10 cm² of loop area picks up about 0.4 mV</h2></div></div>
+  <div class="body">
+    <div data-sim="emrs" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Induced voltage, RMS</small><span class="eq">V = 2πf·B·A</span></div><div class="fxc" style="flex:1 1 auto"><small>Army, 60 Hz</small><span class="eq">1 mT, 0.38 mV in 10 cm²</span></div><div class="fxc" style="flex:1 1 auto"><small>Army, 100 kHz</small><span class="eq">0.63 µT, 0.40 mV in 10 cm²</span></div><div class="fxc" style="flex:1 1 auto"><small>Navy, 400 Hz</small><span class="eq">100 µT, 0.25 mV in 10 cm²</span></div></div></div>
+  <aside class="notes"><p>RS101 reverses RE101. A radiating loop, 5 cm from the EUT, produces the field of the limit. The EUT must work without error.</p><p>Each loop in the EUT is now a receiver.</p><ul><li>Click 0: Army limit, 10 cm². The field falls with 1/f, and the induced voltage rises with f. The result is flat: about 0.38 mV at every frequency above 60 Hz.</li><li>Click 1: Navy limit, 400 Hz. The worst point: 0.25 mV. Above 2 kHz it is 10 to 200 µV.</li><li>Click 2: 1 cm² instead of 10: ten times less.</li></ul><p>The size of the error depends on the signal. A 1 mΩ current shunt gives 1 mV per ampere, so 0.38 mV reads as 0.38 A.</p><p><b>So:</b> route sense lines as a tight pair, use a differential amplifier at the shunt, and keep the power loop away from it.</p><p>Uniform field over the loop, normal to it. Limits read from Figures RS101-1 and RS101-2.</p></aside>
+</section>
+
+<section class="slide p1" data-section="electric" data-title="RE102: antennas and cables">
+  <div class="sh"><div><div class="kicker"><b>Electric field</b></div><h2>RE102: one microampere of common-mode current is enough to fail</h2></div></div>
+  <div class="body">
+    <div data-sim="emre" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Short cable, length ℓ, distance r</small><span class="eq">E = <span class="fr"><i>µ<sub>0</sub> f·ℓ·I<sub>CM</sub></i><i>2r</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Resonant cable</small><span class="eq">E = <span class="fr"><i>60 Ω·I<sub>CM</sub></i><i>r</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Allowed at 100 MHz, above deck</small><span class="eq"><span class="fr"><i>63 µV/m·1 m</i><i>60 Ω</i></span> = 1.05 µA</span></div><div class="fxc" style="flex:1 1 auto"><small>CM current</small><span class="eq">I<sub>CM</sub> = 2πf·C<sub>p</sub>·V(f)</span></div></div></div>
+  <aside class="notes"><p>RE102 measures the electric field from 10 kHz to 18 GHz. The antenna stands 1 m from the test setup, 120 cm above the floor.</p><p>No single antenna covers this range. The source shows three. The bands drawn here are the usual ones and are not on the source slides.</p><ul><li>Click 0: The cable is the antenna. 126 µA of common-mode current at 100 MHz meet an allowed value of about 1 µA. The worst point fails by 45 dB.</li><li>Click 1: Edges of 100 ns bring 14 dB.</li><li>Click 2: A CM filter and a cable shield with 52 dB together pass above deck.</li><li>Click 3: Below deck the limit is 20 dB higher, and 32 dB are enough.</li></ul><p>An estimate for the order of magnitude: all of the C<sub>p</sub> current flows into a 2 m cable in free space, with the envelope of the spectrum. Up to 48 MHz the cable is short; above, it is taken as a half-wave dipole. The ground plane is ignored.</p><p>Limits read from Figures RE102-1 and RE102-2.</p></aside>
+</section>
+
+<section class="slide p1" data-section="electric" data-title="Two-layer shielding">
+  <div class="sh"><div><div class="kicker"><b>Shielding</b></div><h2>Aluminium stops 100 kHz, slow fields need steel</h2></div></div>
+  <div class="body">
+    <div data-sim="emsh" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Skin depth</small><span class="eq">δ = <span class="fr"><i>1</i><i>√(πfµσ)</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Absorption in the wall</small><span class="eq">A = 8.7 dB·<span class="fr"><i>t</i><i>δ</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Aluminium, 100 kHz</small><span class="eq">0.27 mm: &nbsp;A = 32 dB for 1 mm</span></div><div class="fxc" style="flex:1 1 auto"><small>Slot of length ℓ</small><span class="eq">S ≈ 20 log <span class="fr"><i>λ</i><i>2ℓ</i></span></span></div></div></div>
+  <aside class="notes"><p>The author recommends <b>two-layer shielding</b>. A metal wall works through eddy currents. It works well when it is thicker than the skin depth.</p><ul><li>Click 0: 1 mm of aluminium at 100 kHz: skin depth 0.27 mm, 75 dB.</li><li>Click 1: The same metal in two layers of 0.5 mm with a gap: 98 dB. The field is reflected at each layer.</li><li>Click 2: At 60 Hz the skin depth is 11 mm. Aluminium gives only 2 dB.</li><li>Click 3: Aluminium and steel: 13 dB. Steel guides the slow field around the inside, aluminium handles the fast one.</li></ul><p><b>A real box is worse.</b> Above about 60 dB the holes and seams decide. A slot leaks fully when its length reaches half a wavelength: 15 cm at 1 GHz. Many screws or a gasket cut one long slot into short ones.</p><p>Endless flat wall, source loop at 10 cm, transmission-line model. Steel with constant µ<sub>r</sub>; a strong field saturates it and lowers the result.</p></aside>
+</section>
+
+<section class="slide p1" data-section="electric" data-title="Chassis currents">
+  <div class="sh"><div><div class="kicker"><b>Grounding</b></div><h2>Keep the chassis current out of the signal loop</h2></div></div>
+  <div class="body" style="grid-template-rows: minmax(0,1fr) auto; gap:18px">
+    <div data-sim="circfig" data-config='{"figs":[{"c":"chA","state":"s","cap":"<b>Both ends on the chassis.</b> Orange: part of the noise current flows in the signal return."},{"c":"chB","state":"s","cap":"<b>One end isolated.</b> The noise current stays in the chassis.","step":1}]}'></div>
+    <div class="strip n2"><div class="callout"><b>Break the coupling:</b> isolated or differential receiver, transformer, optocoupler, digital isolator</div><div class="callout"><b>Ground the chassis:</b> short, wide straps on bare metal, several of them around a panel</div></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Error voltage</small><span class="eq">V<sub>err</sub> = I<sub>g</sub>·Z<sub>g</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>Bond, wire 100 × 1 mm</small><span class="eq">105 nH, 6.6 Ω at 10 MHz</span></div><div class="fxc" style="flex:1 1 auto"><small>Bond, strap 100 × 20 mm</small><span class="eq">56 nH, 3.5 Ω</span></div><div class="fxc key" style="flex:1 1 auto"><small>Bond, strap 30 × 20 mm</small><span class="eq">10 nH, 0.64 Ω</span></div></div></div>
+  <aside class="notes"><p>The last two points of the author: break the coupling of chassis currents, and ground the chassis properly.</p><p>I<sub>n</sub> is noise current that some other equipment, or our own C<sub>p</sub>, drives through the chassis.</p><ul><li>Click 0: Both ends of the signal are connected to the chassis. Part of I<sub>n</sub> flows in the signal return, and its voltage I·Z adds to the signal.</li><li>Click 1: The receiver is isolated from the chassis. The loop is open, and I<sub>n</sub> stays in the chassis.</li></ul><p>A CM choke on the cable opens the loop only at high frequency. At very high frequency the stray capacitance of the isolation closes it again.</p><p><b>Bonding.</b> A strap of 100 × 20 mm has 56 nH, a wire of the same length 105 nH, and a strap of 30 mm only 10 nH. Length matters most.</p><p>The safety earth must stay connected in all cases.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-title="Pre-compliance example">
+  <div class="sh"><div><div class="kicker"><b>Worked example</b></div><h2>Worked example: the DM filter alone leaves the common mode</h2></div></div>
+  <div class="body">
+    <div data-sim="emex" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Needed attenuation</small><span class="eq">A = level − target + 6 dB = 47 dB</span></div><div class="fxc" style="flex:1 1 auto"><small>DM without filter</small><span class="eq">V = <span class="fr"><i>I<sub>1</sub></i><i>2·2πf<sub>s</sub>C<sub>in</sub></i></span> = 0.35 V</span></div><div class="fxc" style="flex:1 1 auto"><small>CM without filter</small><span class="eq">V = 2πf<sub>s</sub>C<sub>p</sub>·V<sub>1</sub>·13 Ω = 10 mV</span></div><div class="fxc" style="flex:1 1 auto"><small>DM filter, above its corner</small><span class="eq">A ≈ (2πf)²L·C<sub>X</sub></span></div></div></div>
+  <aside class="notes"><p>The 120 W buck behind the two LISNs. The bars are its harmonics up to 10 MHz.</p><p><b>The target of 70 dBµV is an assumption</b> for this exercise. Take the real line from the CE102 figure of your revision.</p><ul><li>Click 0: No filter. At 100 kHz 111 dBµV, 41 dB too high. DM dominates.</li><li>Click 1: Only a DM filter. DM needs 41 + 6 = 47 dB at 100 kHz; 100 µH and 10 µF give 49 dB. Now CM is the problem: 83 dBµV at 1 MHz, untouched by the DM filter.</li><li>Click 2: A CM choke of 2 mH and 2 × 22 nF. The worst point is again 100 kHz, with a margin of 6.6 dB.</li></ul><p><b>Order of work:</b> measure DM and CM separately, choose each corner frequency, add damping, then check Z<sub>out</sub> against V²/P and the leakage current of the Y capacitors.</p><p>DM and CM are added in the worst phase. R<sub>2</sub> = 22 Ω, parasitics as before.</p></aside>
+</section>
+
+<section class="slide p1" data-section="design" data-title="From test to precaution">
+  <div class="sh"><div><div class="kicker"><b>Summary</b></div><h2>Go back from the failed test to its cause, then to the precaution</h2></div></div>
+  <div class="body" style="align-content:center; gap:26px">
+    <table class="tb md">
+      <tr><th>Test</th><th>What it checks</th><th>Usual cause in a converter</th><th>Precaution</th><th>Number to remember</th></tr>
+      <tr><td><b>CE101</b></td><td>lead current, 30 Hz to 20 kHz</td><td>rectifier harmonics, pulsed load</td><td>PFC, energy storage, LC filter</td><td>1.9 % of I on DC, 3.2 % at 60 Hz</td></tr>
+      <tr><td><b>CE102</b></td><td>RF voltage at the LISN</td><td>input ripple (DM), C<sub>p</sub>·dv/dt (CM)</td><td>X and Y capacitors, L, CM choke, damping</td><td>needed = level − target + 6 dB</td></tr>
+      <tr><td><b>CS101</b></td><td>sine on the input, 30 Hz to 150 kHz</td><td>slow voltage loop, undamped filter</td><td>higher crossover, feedforward, R<sub>d</sub>–C<sub>d</sub></td><td>2.0 or 6.3 V RMS; Z<sub>out</sub> ≪ V²/P</td></tr>
+      <tr><td><b>RE101</b></td><td>magnetic field at 7 cm, up to 100 kHz</td><td>large power loops, stray field of magnetics</td><td>smaller loops, distance, steel</td><td>B ∝ I·A/z³</td></tr>
+      <tr><td><b>RS101</b></td><td>applied magnetic field, up to 100 kHz</td><td>sense wires with loop area</td><td>twisted pairs, differential sensing</td><td>0.4 mV for 10 cm²</td></tr>
+      <tr><td><b>RE102</b></td><td>electric field at 1 m, 10 kHz to 18 GHz</td><td>CM current on cables, slots</td><td>slower edges, CM choke, 360° shield bond</td><td>1 µA at 100 MHz above deck</td></tr>
+    </table>
+    <div class="strip" style="margin-top:6px"><div class="callout"><b>First the source:</b> small loops, small C<sub>p</sub>, edges no faster than needed</div><div class="callout"><b>Then the path:</b> filter at the connector, shield clamped all around</div><div class="callout"><b>Then the receiver:</b> loop bandwidth, damping, differential sensing</div></div>
+  </div>
+  <aside class="notes"><p><b>Read the table from the failed test.</b> The third column says where to look, the fourth what to change. The source is always the cheapest place.</p><p><b>Limits of the models in this deck</b></p><ul><li>Trapezoid without ringing, ideal switches, fixed C<sub>p</sub>.</li><li>Filter parts with constant values. Real cores lose permeability with frequency and with DC current.</li><li>RE102 is an estimate for one cable in free space. Expect errors of 10 dB and more.</li><li>Shield model without holes. Loops in uniform fields.</li><li>Limits are read from the figures on the slides. No CE102 curve was available.</li></ul><p>A calculation of this kind finds the wrong order of magnitude early. It does not replace a measurement with a LISN and a current probe before the official test.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

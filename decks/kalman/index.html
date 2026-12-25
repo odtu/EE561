@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalman Filtering — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+</head>
+<body data-topic="Kalman Filtering" data-author="Polat Öztürk" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Kalman Filtering: from an RL Circuit to Drives and Converters</div>
+    <div class="sub">An imperfect model and an imperfect sensor, each weighted by its certainty</div>
+    <div class="src">Interactive version of the slides by Polat Öztürk</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes">
+    <p><b>30 s.</b> Interactive version of the lecture by Polat Öztürk. All curves are computed in the browser with a fixed random seed, so the numbers in the text and in the figures agree.</p>
+    <p>After this module you should be able to: write the five equations of the filter, choose Q and R, check the choice with the innovation, estimate a quantity that nobody measures, say where such an estimate fails, and compare the filter with an observer and a low-pass filter.</p>
+  </aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="0.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body cols-2" style="align-content:start; gap:44px">
+    <div class="stack small">
+      <h3>Start here</h3>
+      <ul>
+        <li>Video: MathWorks Tech Talks, <a href="https://www.youtube.com/playlist?list=PLn8PRpmsu08pzi6EMiYnR-076Mh-q3tWr">Understanding Kalman Filters</a></li>
+        <li>T. Babb, <a href="https://www.bzarg.com/p/how-a-kalman-filter-works-in-pictures/">How a Kalman filter works, in pictures</a></li>
+        <li>R. Faragher, <i>Understanding the basis of the Kalman filter via a simple and intuitive derivation</i>, IEEE Signal Process. Mag., 2012, <a href="https://doi.org/10.1109/MSP.2012.2203621">10.1109/MSP.2012.2203621</a></li>
+        <li>G. Welch, G. Bishop, <a href="https://www.cs.unc.edu/~welch/kalman/kalmanIntro.html">An introduction to the Kalman filter</a>, UNC TR 95-041</li>
+        <li>Video: S. Brunton, <a href="https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m">Control Bootcamp</a>, the parts on the Kalman filter</li>
+        <li>S. Särkkä, L. Svensson, <i>Bayesian Filtering and Smoothing</i>, 2nd ed., Cambridge University Press, 2023</li>
+        <li>R. Labbe, <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python">Kalman and Bayesian filters in Python</a></li>
+      </ul>
+      <h3>The original</h3>
+      <ul><li>R. E. Kalman, <i>A new approach to linear filtering and prediction problems</i>, J. Basic Eng., 1960, <a href="https://doi.org/10.1115/1.3662552">10.1115/1.3662552</a></li></ul>
+    </div>
+    <div class="stack small">
+      <h3>Drives and converters</h3>
+      <ul>
+        <li>F. Auger et al., <i>Industrial applications of the Kalman filter: a review</i>, IEEE TIE, 2013, <a href="https://doi.org/10.1109/TIE.2012.2236994">10.1109/TIE.2012.2236994</a></li>
+        <li>S. Bolognani, R. Oboe, M. Zigliotto, <i>Sensorless full-digital PMSM drive with EKF estimation of speed and rotor position</i>, IEEE TIE, 1999, <a href="https://doi.org/10.1109/41.744410">10.1109/41.744410</a></li>
+        <li>S. Bolognani, L. Tubiana, M. Zigliotto, <i>Extended Kalman filter tuning in sensorless PMSM drives</i>, IEEE TIA 39(6), 2003</li>
+        <li>J. Holtz, <i>Sensorless control of induction machines: with or without signal injection?</i>, IEEE TIE, 2006, <a href="https://doi.org/10.1109/TIE.2005.862324">10.1109/TIE.2005.862324</a></li>
+        <li>M. Barut, S. Bogosyan, M. Gökaşan, <i>Speed-sensorless estimation for induction motors using extended Kalman filters</i>, IEEE TIE 54(1), 2007</li>
+        <li>C. Canudas de Wit et al., <i>Observability conditions of induction motors at low frequencies</i>, IEEE CDC, 2000</li>
+        <li>S. Dutta, S. Hazra, S. Bhattacharya, <i>A digital predictive current-mode controller for a single-phase high-frequency transformer-isolated dual-active bridge dc-to-dc converter</i>, IEEE TIE, 2016, <a href="https://doi.org/10.1109/TIE.2016.2551201">10.1109/TIE.2016.2551201</a></li>
+        <li>H. Wu et al., <i>Enhanced model predictive controller utilizing Kalman filter for dual active bridge converter</i>, ICEMS 2024, <a href="https://doi.org/10.23919/ICEMS60997.2024.10921078">10.23919/ICEMS60997.2024.10921078</a></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>The list is a selection from the reading list of Polat Öztürk. His slides are online: <a href="https://polatztrk.github.io/kalman-lecture">polatztrk.github.io/kalman-lecture</a>.</p><p><b>Notation.</b> x is the state, x̂ its estimate, y the measurement. The sign <sup>−</sup> means “predicted, before the sample is used”. P is the variance of the error of x̂.</p><p>Q is the variance that the model adds in each sample, R the variance of the sensor noise. A resistance is written with a small r. σ is a standard deviation, so ±2σ contains 95 % of a Gaussian.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="2" data-title="The plant">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>One pole: the next current follows from the last one</h2></div></div>
+  <div class="body" style="grid-template-columns: 474px 1fr; gap:34px"><div data-sim="circ" data-config='{"c":"kfadc","state":"on"}' style="min-height:0"></div><div data-sim="kfplant" data-config='{"h":810,"w":630,"side":300}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Circuit</small><span class="eq">L<span class="fr"><i>di</i><i>dt</i></span> = u − r i</span></div><div class="fxc key"><small>Exact, u held constant</small><span class="eq">i<sub>k+1</sub> = a i<sub>k</sub> + b u<sub>k</sub></span></div><div class="fxc"><small>Coefficients</small><span class="eq">a = e<sup>−rT<sub>s</sub>/L</sup>, &nbsp;b = <span class="fr"><i>1 − a</i><i>r</i></span></span></div><div class="fxc"><small>Forward Euler</small><span class="eq">a ≈ 1 − <span class="fr"><i>rT<sub>s</sub></i><i>L</i></span>, &nbsp;b ≈ <span class="fr"><i>T<sub>s</sub></i><i>L</i></span></span></div></div></div>
+  <aside class="notes"><p>The controller works with samples, so the model must be discrete too. The PWM holds the average voltage constant during a period. The first form is then exact at the samples.</p><ul><li>T<sub>s</sub> = 1 ms = τ/10: a = 0.905. Euler gives 0.900, an error of 0.1 A</li><li>Click 1: T<sub>s</sub> = τ/2. Euler is wrong by 0.6 A</li><li>Click 2: T<sub>s</sub> above 2τ. Euler has |a| &gt; 1 and is <b>unstable</b>, although the circuit is stable</li></ul><p>Euler needs no exponential, so it is common in motor drives. Use it only when T<sub>s</sub> is much shorter than every time constant.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="3" data-title="Two imperfect sources">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>The sensor is right on average, the model is smooth. Both are wrong</h2></div></div>
+  <div class="body"><div data-sim="kfsrc" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Sensor</small><span class="eq">y<sub>k</sub> = i<sub>k</sub> + v<sub>k</sub>, &nbsp;var(v) = R</span></div><div class="fxc" style="flex-grow:1.4"><small>Model</small><span class="eq">i<sub>k+1</sub> = a i<sub>k</sub> + b u<sub>k</sub> + w<sub>k</sub>, &nbsp;var(w) = Q</span></div><div class="fxc key"><small>Variance of the model alone</small><span class="eq">P<sub>k+1</sub> = a² P<sub>k</sub> + Q</span></div><div class="fxc" style="flex-grow:0.8"><small>It settles at</small><span class="eq">P<sub>∞</sub> = <span class="fr"><i>Q</i><i>1 − a²</i></span></span></div></div></div>
+  <aside class="notes"><ul><li>The controller only sees the dots. What is the current now?</li><li>Click 1: The dashed line is the truth. The errors are centred on zero with σ = √R = 0.25 A</li><li>Click 2: A worse sensor. R belongs to the sensor, not to the circuit</li><li>Click 3: 70 models. The parameters vary with σ = 7 % in r (copper temperature), 10 % in L (saturation) and 0.3 V in u (dead time)</li></ul><p>All model errors go into one random term w. This is a simplification: a wrong r gives a constant error, not a white one, so the two spread curves differ in shape.</p><p>The source says that the uncertainty of the model only grows. For this stable circuit it <b>stops</b> at 0.43 A. It grows without limit only when a = 1.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="2" data-title="Two opinions">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>Two opinions about one number: weight each by its certainty</h2></div></div>
+  <div class="body"><div data-sim="kfgauss" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Estimate</small><span class="eq">x̂ = x̂<sup>−</sup> + K (y − x̂<sup>−</sup>)</span></div><div class="fxc"><small>Gain</small><span class="eq">K = <span class="fr"><i>P<sup>−</sup></i><i>P<sup>−</sup> + R</i></span></span></div><div class="fxc"><small>Certainties add</small><span class="eq"><span class="fr"><i>1</i><i>P</i></span> = <span class="fr"><i>1</i><i>P<sup>−</sup></i></span> + <span class="fr"><i>1</i><i>R</i></span></span></div><div class="fxc" style="flex-grow:1.2"><small>0.5 A and 0.5 A</small><span class="eq">K = <span class="fr"><i>0.25</i><i>0.50</i></span>, &nbsp;√P = 0.35 A</span></div></div></div>
+  <aside class="notes"><p>The model says 4.0 A, the sensor reads 5.2 A. Each opinion is a Gaussian. Their product is again a Gaussian, and it is narrower than both.</p><ul><li>Equal trust: K = 0.5, the estimate is in the middle at 4.6 A</li><li>Click 1: A bad sensor moves K towards 0</li><li>Click 2: A bad model moves K towards 1</li></ul><p>K is a dial between 0 (only the model) and 1 (only the sensor). It does not depend on the reading, only on the two variances.</p><p>If P<sup>−</sup> or R is wrong, the weight is wrong too. That is why tuning matters.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="3" data-title="Predict and correct">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>Five lines: predict widens the belief, the sample narrows it</h2></div></div>
+  <div class="body" style="grid-template-columns: 640px 1fr; gap:40px; align-items:start">
+    <div class="stack" style="gap:24px">
+      <div class="tcard" data-kf="0" style="border-top:4px solid var(--s4)"><h3>Predict: model and Q</h3>
+        <span class="eq sm">x̂<sup>−</sup> = F x̂ + G u</span><span class="eq sm">P<sup>−</sup> = F P F<sup>T</sup> + Q</span></div>
+      <div class="tcard" data-kf="1" style="border-top:4px solid var(--s1)"><h3>Correct: sensor and R</h3>
+        <span class="eq sm">K = P<sup>−</sup>H<sup>T</sup> (H P<sup>−</sup>H<sup>T</sup> + R)<sup>−1</sup></span><span class="eq sm">x̂ = x̂<sup>−</sup> + K (y − H x̂<sup>−</sup>)</span><span class="eq sm">P = (I − K H) P<sup>−</sup></span></div>
+      <div data-kfbtn></div>
+    </div>
+    <div data-sim="kfloop" data-config='{"w":790,"h":810}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Innovation</small><span class="eq">ν = y − Hx̂<sup>−</sup></span></div><div class="fxc"><small>Its variance</small><span class="eq">S = HP<sup>−</sup>H<sup>T</sup> + R</span></div><div class="fxc"><small>First sample</small><span class="eq">K = <span class="fr"><i>1.2</i><i>1.2 + 0.35</i></span> = 0.77</span></div><div class="fxc key"><small>After it</small><span class="eq">√P: 1.10 → 0.52</span></div></div></div>
+  <aside class="notes"><p>F and G are the discrete model. H says which part of the state the sensor sees. For the RL circuit F = a, G = b, H = 1.</p><ul><li>Predict: move the estimate with the model, then add Q</li><li>Click 1: The sample pulls the estimate and narrows the band</li><li>Click 2: √P settles to a fixed zig-zag: prediction adds as much as the sample removes</li></ul><p>The first guess is far off, but its band is wide. So the first gains are large and the start error disappears in a few samples.</p><p>This example uses a = 0.9, Q = 0.12, R = 0.35.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="3" data-title="Filter on the RL circuit">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>Q/R decides: follow the model or the sensor</h2></div></div>
+  <div class="body"><div data-sim="kfscalar" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Real circuit</small><span class="eq">r = 2.0 Ω, &nbsp;L = 20 mH</span></div><div class="fxc"><small>Model in the filter</small><span class="eq">r = 2.2 Ω, &nbsp;L = 19 mH</span></div><div class="fxc key" style="flex-grow:1.5"><small>RMS error at Q = 10<sup>−2</sup> A²</small><span class="eq">sensor 433, model 330, <b>Kalman 174 mA</b></span></div><div class="fxc" style="flex-grow:0.7"><small>Settled gain</small><span class="eq">K = 0.16</span></div></div></div>
+  <aside class="notes"><p>The filter gets a wrong model on purpose. The model alone settles at 10 V/2.2 Ω = 4.55 A instead of 5 A.</p><ul><li>Q = 10<sup>−2</sup> A²: half the error of the model, 40 % of that of the sensor</li><li>Click 1: Q too small. The filter trusts a <b>wrong model</b>, and the band misses the truth</li><li>Click 2: Q too large. The filter follows the <b>noise</b> of the sensor</li></ul><p>Some offset remains in every case. A constant model error is not white noise, and a random Q cannot remove it. The cure is an extra state, shown later.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="2" data-title="P and K settle">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>P and K settle in a few samples, before any data is seen</h2></div></div>
+  <div class="body"><div data-sim="kfcov" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Recursion</small><span class="eq">P<sup>−</sup> = a²(1 − K)P<sup>−</sup> + Q</span></div><div class="fxc key" style="flex-grow:1.2"><small>Error of the filter</small><span class="eq">e<sub>k+1</sub> = a(1 − K) e<sub>k</sub> + noise</span></div><div class="fxc"><small>Here</small><span class="eq">0.891 · (1 − 0.158) = 0.75</span></div><div class="fxc"><small>Time constant</small><span class="eq"><span class="fr"><i>−T<sub>s</sub></i><i>ln 0.75</i></span> = 3.5 ms</span></div></div></div>
+  <aside class="notes"><p>The equations of P and K contain F, H, Q and R, but no sample. The whole sequence is known in advance.</p><ul><li>Start uncertain: the first K is 0.96, then it falls to 0.16 in 7 samples</li><li>Click 1: Start certain, P<sub>0</sub> = 0. K rises to the <b>same value</b>. A wrong start value then stays longer</li><li>Click 2: Ten times Q: K = 0.51. The filter forgets errors in 1.2 ms, but passes more noise</li></ul><p>If the plant and T<sub>s</sub> do not change, compute K once, offline. The filter is then as cheap as a fixed observer.</p><p>The circuit alone needs L/r = 8.6 ms (in the model) to forget an error. The feedback through K makes it faster.</p></aside>
+</section>
+
+<section class="slide p1" data-section="The idea" data-min="3" data-title="Tuning">
+  <div class="sh"><div><div class="kicker"><b>The idea</b></div><h2>Measure R, tune Q until the innovation is white</h2></div></div>
+  <div class="body"><div data-sim="kftune" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Variance</small><span class="eq">E[ν²] = HP<sup>−</sup>H<sup>T</sup> + R</span></div><div class="fxc key"><small>White</small><span class="eq">E[ν<sub>k</sub>ν<sub>k−1</sub>] = 0</span></div><div class="fxc"><small>Quantisation part of R</small><span class="eq"><span class="fr"><i>LSB²</i><i>12</i></span></span></div><div class="fxc" style="flex-grow:1.1"><small>Right Q here</small><span class="eq">K = 0.37, &nbsp;σ<sub>ν</sub> = 0.25</span></div></div></div>
+  <aside class="notes"><p><b>R:</b> hold one operating point, log the ADC, take the variance. <b>Q:</b> expected model error per sample, squared: parameter tolerance times sensitivity.</p><p>The innovation ν is the part of the sample that the model did not expect. If the filter is honest, it is white, with the predicted variance.</p><ul><li>Right Q: 95 % inside ±2σ, no correlation</li><li>Click 1: Q too small. Points outside, positive correlation: the filter is late</li><li>Click 2: Q too large. All inside, negative correlation: the filter chases noise</li></ul><p>On hardware only the upper plot exists. The lower curve needs the true state. It is flat near the minimum, so a factor of 3 in Q costs little.</p></aside>
+</section>
+
+<section class="slide p1" data-section="An unmeasured voltage" data-min="3" data-title="Possible worlds">
+  <div class="sh"><div><div class="kicker"><b>An unmeasured voltage</b></div><h2>A current sample rules out the wrong voltages</h2></div></div>
+  <div class="body"><div data-sim="kfcloud" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Circuit</small><span class="eq">L<span class="fr"><i>di</i><i>dt</i></span> = u − r i − e</span></div><div class="fxc key" style="flex-grow:1.9"><small>State with the unknown e</small><span class="eq">x = [i, e]<sup>T</sup>, &nbsp;F = [a, −b; 0, 1], &nbsp;H = [1, 0]</span></div><div class="fxc"><small>Random walk</small><span class="eq">e<sub>k+1</sub> = e<sub>k</sub> + w<sub>e</sub></span></div><div class="fxc"><small>Observable</small><span class="eq">det [H; HF] = −b ≠ 0</span></div></div></div>
+  <aside class="notes"><p>Now a part e of the voltage is unknown: a back-EMF, a dead-time error or a sagging supply. Only i is measured. Each dot is one possible pair (i, e).</p><ul><li>The current was just measured, so the cloud is narrow in i. The voltage is a guess: σ = 3 V</li><li>Click 1: One period passes. Where e is larger, less current flows. <b>The cloud tilts</b></li><li>Click 2: The sensor reads 3.0 A. Dots far from it become unlikely</li><li>Click 3: Keep the dots that agree. σ of e falls from 3.0 V to 1.4 V, although nobody measured e</li><li>Click 4: After 8 samples: 0.4 V</li></ul><p>The filter never handles dots. For a linear model with Gaussian noise the mean and the ellipse say everything.</p><p><b>Source.</b> The original gives about 0.5 V; the recursion with these values gives 0.40 V.</p></aside>
+</section>
+
+<section class="slide p1" data-section="An unmeasured voltage" data-min="2.5" data-title="Slope times surprise">
+  <div class="sh"><div><div class="kicker"><b>An unmeasured voltage</b></div><h2>New guess = old guess + slope × surprise</h2></div></div>
+  <div class="body" style="grid-template-columns: 874px 1fr; gap:30px"><div data-sim="kfjoint" data-config='{"h":810,"w":540}'></div><table class="tb sm" style="align-self:center; white-space:nowrap">
+      <tr><th>Meaning</th><th>Gaussian</th><th>Kalman filter</th></tr>
+      <tr><td><b>Old guess</b></td><td>μ<sub>x</sub>, Σ<sub>xx</sub></td><td>x̂<sup>−</sup>, P<sup>−</sup></td></tr>
+      <tr><td><b>Expected reading</b></td><td>μ<sub>y</sub></td><td>H x̂<sup>−</sup></td></tr>
+      <tr><td><b>Surprise</b></td><td>y − μ<sub>y</sub></td><td>ν = y − H x̂<sup>−</sup></td></tr>
+      <tr><td><b>Vary together</b></td><td>Σ<sub>xy</sub></td><td>P<sup>−</sup>H<sup>T</sup></td></tr>
+      <tr><td><b>Spread of the reading</b></td><td>Σ<sub>yy</sub></td><td>S = H P<sup>−</sup>H<sup>T</sup> + R</td></tr>
+      <tr class="hl"><td><b>Slope</b></td><td>Σ<sub>xy</sub> / Σ<sub>yy</sub></td><td>K = P<sup>−</sup>H<sup>T</sup> S<sup>−1</sup></td></tr>
+      <tr><td><b>Variance left</b></td><td>Σ<sub>xx</sub> − Σ<sub>xy</sub>² / Σ<sub>yy</sub></td><td>P = (I − K H) P<sup>−</sup></td></tr>
+    </table></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex-grow:1.5"><small>Example</small><span class="eq">1.0 V + (−7.8 V/A) · (−0.3 A) = 3.3 V</span></div><div class="fxc" style="flex-grow:1.2"><small>Slope</small><span class="eq">ρ <span class="fr"><i>σ<sub>e</sub></i><i>σ<sub>y</sub></i></span> = −0.88 · <span class="fr"><i>3.01 V</i><i>0.341 A</i></span></span></div><div class="fxc" style="flex-grow:1.1"><small>Uncertainty left</small><span class="eq">σ<sub>e</sub> √(1 − ρ²) = 1.4 V</span></div></div></div>
+  <aside class="notes"><p>The same cloud after one prediction, now with the reading on the horizontal axis. The gain K is not a new idea. It is the slope of this cloud.</p><ul><li>We expect 3.3 A. A reading of 3.3 A is no surprise, so the guess stays at 1 V</li><li>Click 1: The reading is 3.0 A. Follow the black line: the guess jumps to 3.3 V</li><li>Click 2: The reading is 3.7 A: less voltage than expected</li><li>Click 3: Without correlation the reading says <b>nothing</b> about e</li></ul><p>The width of the blue curve is the same for every reading. How much we learn is known before the reading arrives.</p></aside>
+</section>
+
+<section class="slide p1" data-section="An unmeasured voltage" data-min="3" data-title="Unmeasured voltage">
+  <div class="sh"><div><div class="kicker"><b>An unmeasured voltage</b></div><h2>Put the unknown in the state: e from the current alone</h2></div></div>
+  <div class="body" style="grid-template-columns: 364px 1fr; gap:34px"><div data-sim="circ" data-config='{"c":"kfrl","state":"on"}' style="min-height:0"></div><div data-sim="kftwo" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex-grow:1.2"><small>Gain, two numbers</small><span class="eq">K = [K<sub>1</sub>, K<sub>2</sub>]<sup>T</sup>, &nbsp;K<sub>2</sub> &lt; 0</span></div><div class="fxc key" style="flex-grow:1.2"><small>Correction of e</small><span class="eq">ê = ê<sup>−</sup> + K<sub>2</sub> (y − î<sup>−</sup>)</span></div><div class="fxc"><small>1 V of e</small><span class="eq">moves i by b = 48 mA</span></div><div class="fxc" style="flex-grow:0.8"><small>Sensor noise</small><span class="eq">√R = 0.2 A</span></div></div></div>
+  <aside class="notes"><p>The true e jumps and drifts. The filter only sees the grey current samples.</p><ul><li>√Q<sub>e</sub> = 0.25 V per sample: follows a jump in about 10 ms</li><li>Click 1: Too small: smooth but late</li><li>Click 2: Too large: fast but noisy</li></ul><p>One volt changes the next current by only 48 mA, and the noise is 200 mA. So the filter needs several samples to see a change.</p><p>This is a <b>disturbance observer</b>. K<sub>2</sub> works like the integral part of a controller. It removes the constant error that a wrong r causes, because ê takes up that error too.</p></aside>
+</section>
+
+<section class="slide p1" data-section="An unmeasured voltage" data-min="2" data-title="Four plants, one filter">
+  <div class="sh"><div><div class="kicker"><b>An unmeasured voltage</b></div><h2>Four plants, one filter: only F, G and H change</h2></div></div>
+  <div class="body" style="grid-template-rows: 1fr auto; gap:18px"><div data-sim="circfig" data-config='{"figs":[{"c":"kfany","state":"on","cap":"<b>RL circuit</b>"},{"c":"kfpm","state":"on","step":1,"cap":"<b>PMSM</b>, one axis"},{"c":"kfim","state":"on","step":2,"cap":"<b>Induction machine</b>, one axis"},{"c":"kfout","state":"on","step":3,"cap":"<b>DAB output side</b>, averaged"}]}'></div>
+    <table class="tb sm">
+      <tr><th></th><th>RL circuit</th><th>PMSM</th><th>Induction machine</th><th>DAB output side</th></tr>
+      <tr><td><b>Measured</b></td><td>i</td><td>i<sub>α</sub>, i<sub>β</sub></td><td>i<sub>α</sub>, i<sub>β</sub></td><td>v<sub>2</sub></td></tr>
+      <tr><td><b>Set by us</b></td><td>u</td><td>u<sub>α</sub>, u<sub>β</sub></td><td>u<sub>α</sub>, u<sub>β</sub></td><td>i<sub>b</sub>, through φ</td></tr>
+      <tr><td><b>Unknown input</b></td><td>e</td><td>e = ωψ<sub>m</sub> [−sin θ, cos θ]<sup>T</sup></td><td>e = (L<sub>m</sub>/L<sub>r</sub>) dψ<sub>r</sub>/dt</td><td>i<sub>o</sub></td></tr>
+      <tr><td><b>What we want</b></td><td>e</td><td>angle θ, speed ω</td><td>flux ψ<sub>r</sub>, speed ω</td><td>i<sub>o</sub></td></tr>
+      <tr><td><b>Filter</b></td><td>linear, 2 states</td><td>extended, 4 states</td><td>extended, 5 states</td><td>linear, 2 states</td></tr>
+    </table></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex-grow:1.3"><small>RL circuit and machines</small><span class="eq">L<sub>eff</sub><span class="fr"><i>di</i><i>dt</i></span> = u − r i − e</span></div><div class="fxc" style="flex-grow:1.3"><small>PMSM / induction machine</small><span class="eq">L<sub>eff</sub> = L<sub>s</sub> &nbsp;/&nbsp; σL<sub>s</sub> = 6.0 mH</span></div><div class="fxc key" style="flex-grow:1.1"><small>DAB output side</small><span class="eq">C<span class="fr"><i>dv<sub>2</sub></i><i>dt</i></span> = i<sub>b</sub>(φ) − i<sub>o</sub></span></div></div></div>
+  <aside class="notes"><p>Every circuit has one stored quantity that we measure, one input that we set, and one input that nobody measures.</p><ul><li>Click 1: In a permanent-magnet machine e is the back-EMF of the magnet. Its direction gives the rotor angle, its length the speed</li><li>Click 2: In an induction machine e comes from the rotor flux, which is a hidden state itself. σ = 1 − L<sub>m</sub>²/(L<sub>s</sub>L<sub>r</sub>) is the leakage factor</li><li>Click 3: At the output of a dual active bridge the roles of voltage and current are exchanged. We set the average bridge current i<sub>b</sub> with the phase shift φ</li></ul><p>In the drives the estimate <b>replaces a sensor</b>. In the converter it tells the controller about the load <b>before the voltage has moved</b>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="Electrical drives" data-min="2.5" data-title="A random walk lags">
+  <div class="sh"><div><div class="kicker"><b>Electrical drives</b></div><h2>PMSM: a random walk lags behind a rotating back-EMF</h2></div></div>
+  <div class="body"><div data-sim="kflag" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex-grow:1.2"><small>Back-EMF</small><span class="eq">e = ωψ<sub>m</sub>[−sin θ, cos θ]<sup>T</sup></span></div><div class="fxc key" style="flex-grow:1.2"><small>Angle from the estimate</small><span class="eq">θ̂ = atan2(−ê<sub>α</sub>, ê<sub>β</sub>)</span></div><div class="fxc"><small>At 45 Hz, 22.6 V</small><span class="eq">0.64 V per sample</span></div><div class="fxc"><small>Model of the filter</small><span class="eq">√Q<sub>e</sub> = 0.02 V per sample</span></div></div></div>
+  <aside class="notes"><p>The filter of the RL circuit is used twice, for the α and for the β axis. The angle follows from the two estimates.</p><ul><li>10 Hz: the estimate is 10° late</li><li>Click 1: 45 Hz: 38° late. The lag grows by almost 1° per Hz</li><li>Click 2: Ten times √Q<sub>e</sub>: the lag falls to 6°, but the noise of the angle grows. At low speed it becomes unusable: move the speed slider down</li></ul><p>The cause is the model. A random walk expects e to stand still, but e rotates. A large Q hides this error, it does not repair it.</p><p><b>Better:</b> tell the filter that e turns with the speed ω. This needs θ and ω in the state.</p><p>Surface magnets, L<sub>d</sub> = L<sub>q</sub>.</p></aside>
+</section>
+
+<section class="slide p1" data-section="Electrical drives" data-min="3" data-title="Extended Kalman filter">
+  <div class="sh"><div><div class="kicker"><b>Electrical drives</b></div><h2>EKF: use the tangent, so keep the error small</h2></div></div>
+  <div class="body"><div data-sim="kfekf" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>State</small><span class="eq">x = [i<sub>α</sub>, i<sub>β</sub>, ω, θ]<sup>T</sup></span></div><div class="fxc key" style="flex-grow:1.2"><small>Predict</small><span class="eq">x̂<sup>−</sup> = f(x̂, u), &nbsp;F = <span class="fr"><i>∂f</i><i>∂x</i></span> at x̂</span></div><div class="fxc"><small>Angle seen in the current</small><span class="eq"><span class="fr"><i>∂i</i><i>∂θ</i></span> ∝ <span class="fr"><i>T<sub>s</sub></i><i>L<sub>s</sub></i></span> ωψ<sub>m</sub></span></div><div class="fxc" style="flex-grow:1.2"><small>1° at 60 Hz</small><span class="eq">0.04 · 30.2 V · <span class="fr"><i>π</i><i>180</i></span> = 21 mA</span></div></div></div>
+  <aside class="notes"><p>With θ in the state, the model contains ω sin θ and ω cos θ. It is no longer linear. The estimate is moved with the full model f. The covariance is moved with its tangent F, computed again in every step.</p><ul><li>σ<sub>θ</sub> = 12°: the dots lie on a short arc and the ellipse covers them</li><li>Click 1: σ<sub>θ</sub> = 90°: the arc closes. The true mean (red) moves inside the circle, the mean of the EKF does not. Start-up therefore needs a rough rotor position</li><li>Click 2: At 3 Hz the circle is small, and 1° is hidden in the noise</li></ul><p>The unscented filter sends a few chosen points through f instead of the tangent.</p></aside>
+</section>
+
+<section class="slide p1" data-section="Electrical drives" data-min="3" data-title="Sensorless PMSM">
+  <div class="sh"><div><div class="kicker"><b>Electrical drives</b></div><h2>Sensorless PMSM: angle and speed from two currents</h2></div></div>
+  <div class="body"><div data-sim="kfpmsm" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex-grow:1.5"><small>Speed and angle</small><span class="eq">ω<sub>k+1</sub> = ω<sub>k</sub>, &nbsp;θ<sub>k+1</sub> = θ<sub>k</sub> + T<sub>s</sub>ω<sub>k</sub></span></div><div class="fxc"><small>Measured</small><span class="eq">y = [i<sub>α</sub>, i<sub>β</sub>]<sup>T</sup></span></div><div class="fxc"><small>Euler lag at 50 Hz</small><span class="eq">ωT<sub>s</sub>/2 = 0.9°</span></div><div class="fxc key" style="flex-grow:1.2"><small>30 % of r<sub>s</sub> at 5 A</small><span class="eq">0.9 V, but e = 1.5 V at 3 Hz</span></div></div></div>
+  <aside class="notes"><p>The machine is driven by ideal current control. The filter runs beside it and gets the applied voltage and the noisy currents. The speed dips for a short time to test the tracking.</p><ul><li>50 Hz, start 60° off with unknown speed: locked, 1° of error</li><li>Click 1: 3 Hz with r<sub>s</sub> 30 % too high. The error of the resistive drop looks like back-EMF</li><li>Click 2: Standstill: no information on θ</li><li>Click 3: A start error of 90° can lock on a wrong angle</li></ul><p>In our tests with this tuning a start error of 60° always locked, from 3 to 100 Hz.</p><p>1 kW class machine: 0.6 Ω, 2.5 mH, 0.08 Wb, T<sub>s</sub> = 100 µs, 50 mA noise.</p></aside>
+</section>
+
+<section class="slide p1" data-section="Electrical drives" data-min="3" data-title="Sensorless induction machine">
+  <div class="sh"><div><div class="kicker"><b>Electrical drives</b></div><h2>Induction machine: rotor speed = field speed − slip</h2></div></div>
+  <div class="body"><div data-sim="kfim" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>State</small><span class="eq">x = [i<sub>α</sub>, i<sub>β</sub>, ψ<sub>rα</sub>, ψ<sub>rβ</sub>, ω]<sup>T</sup></span></div><div class="fxc" style="flex-grow:1.3"><small>Slip</small><span class="eq">ω<sub>sl</sub> = <span class="fr"><i>r<sub>r</sub>L<sub>m</sub>i<sub>q</sub></i><i>L<sub>r</sub>ψ<sub>r</sub></i></span> = 40.5 rad/s at 4 A</span></div><div class="fxc key" style="flex-grow:1.6"><small>Wrong r<sub>r</sub></small><span class="eq">ω̂ − ω = −<span class="fr"><i>Δr<sub>r</sub></i><i>r<sub>r</sub></i></span> ω<sub>sl</sub> = −0.3 · 40.5 = −12 rad/s</span></div></div></div>
+  <aside class="notes"><p>There is no magnet. The currents turn with the field, so the filter <b>sees the field speed</b>. The slip comes from the model, and the model needs the rotor resistance r<sub>r</sub>.</p><ul><li>Correct r<sub>r</sub>: the estimate follows speed reversals and load steps</li><li>Click 1: r<sub>r</sub> 30 % too high: −3 rad/s at 1 A and −12 rad/s at 4 A. The field speed is still right</li><li>Click 2: Standstill without load: every current is DC. The filter starts at 40 rad/s and drifts to more than 200 rad/s with a weak flux. The true speed is far outside its ±2σ band</li></ul><p>The author also ran this EKF on hardware, with speed steps up to 1.5 pu. The difference to the encoder in steady state was about 0.01 pu rms.</p></aside>
+</section>
+
+<section class="slide p1" data-section="Electrical drives" data-min="3" data-title="Blind spots">
+  <div class="sh"><div><div class="kicker"><b>Electrical drives</b></div><h2>No back-EMF, no information: where the filter is blind</h2></div></div>
+  <div class="body"><div data-sim="kfblind" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex-grow:1.2"><small>PMSM</small><span class="eq">|e| = ωψ<sub>m</sub>: zero when the <b>rotor</b> stops</span></div><div class="fxc" style="flex-grow:1.35"><small>Induction machine</small><span class="eq">|e| = <span class="fr"><i>L<sub>m</sub></i><i>L<sub>r</sub></i></span> ω<sub>e</sub>ψ<sub>r</sub>: zero when the <b>field</b> stops</span></div><div class="fxc key" style="flex-grow:1.1"><small>DC currents</small><span class="eq">ψ<sub>r</sub>(ω) = <span class="fr"><i>L<sub>m</sub>I</i><i>1 − jωτ<sub>r</sub></i></span>, &nbsp;τ<sub>r</sub> = <span class="fr"><i>L<sub>r</sub></i><i>r<sub>r</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>The right plot follows the covariance P along the true motion, 1 s after the start.</p><ul><li>PMSM at 10 Hz: σ<sub>θ</sub> = 0.6°. The angle reaches the current through e only</li><li>Click 1: At standstill e = 0. The column of F that belongs to θ has only zeros in the current rows. P grows without limit</li><li>Click 2: Induction machine: e comes from the turning flux, so its frequency is that of the <b>field</b></li><li>Click 3: Field at 0 Hz. Every speed has a flux that gives the same DC currents: 100 rad/s with 0.09 Wb looks like 0 rad/s with 0.30 Wb</li></ul><p>With load, a zero field frequency happens at a rotor speed that is not zero. Remedies: signal injection, known start position, or do not stay there.</p></aside>
+</section>
+
+<section class="slide p1" data-section="Power converters" data-min="3" data-title="Dual active bridge">
+  <div class="sh"><div><div class="kicker"><b>Power converters</b></div><h2>DAB: the phase shift φ sets the average output current</h2></div></div>
+  <div class="body"><div data-sim="modes" data-config='{"m":"kfdabm","schW":840,"wh":420}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex-grow:1.5"><small>Average bridge current</small><span class="eq">i<sub>b</sub> = <span class="fr"><i>nV<sub>1</sub>φ(π − φ)</i><i>2π²f<sub>s</sub>L</i></span> = 12 A at φ = 25.1°</span></div><div class="fxc"><small>Peak of i<sub>L</sub></small><span class="eq"><span class="fr"><i>V<sub>1</sub>φ</i><i>2πf<sub>s</sub>L</i></span> = 7.0 A</span></div><div class="fxc" style="flex-grow:1.1"><small>Check</small><span class="eq">n · 7.0 A · (1 − <span class="fr"><i>φ</i><i>π</i></span>) = 12 A</span></div></div></div>
+  <aside class="notes"><p>400 V to 200 V, n = 2, 100 kHz, L = 40 µH, C = 200 µF, load 12 A. Ideal switches, no dead time. Here nv<sub>2</sub> = V<sub>1</sub>.</p><p>Both bridges make square waves. Bridge 2 follows after the phase shift φ, here 0.7 µs.</p><ul><li>First half of the shift: i<sub>L</sub> rises from −7 A to 0. Click for the next interval</li><li>Click 1: i<sub>L</sub> is positive, but bridge 2 still has the old sign. It takes charge out of C</li><li>Click 2: Both bridges agree. Power flows with a constant current</li></ul><p>In interval I the output current is as much positive as negative, so its average is zero.</p><p><b>For the filter</b> we forget the switching. Over one period the converter is a current i<sub>b</sub>(φ) that we set, a capacitor, and a load current that nobody measures (green line).</p></aside>
+</section>
+
+<section class="slide p1" data-section="Power converters" data-min="3" data-title="DAB load current">
+  <div class="sh"><div><div class="kicker"><b>Power converters</b></div><h2>Estimate the load, feed it forward: the dip falls from 19 V to 4 V</h2></div></div>
+  <div class="body"><div data-sim="kfdab" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>State and measurement</small><span class="eq">x = [v<sub>2</sub>, i<sub>o</sub>]<sup>T</sup>, &nbsp;y = v<sub>2</sub></span></div><div class="fxc" style="flex-grow:1.1"><small>Settled gain</small><span class="eq">K<sub>1</sub> = 0.22, &nbsp;K<sub>2</sub> = −0.52 A/V</span></div><div class="fxc key" style="flex-grow:1.1"><small>Current request</small><span class="eq">i<sub>b</sub>* = PI(v<sub>2</sub> error) + î<sub>o</sub></span></div><div class="fxc"><small>V<sub>1</sub> = 360 V</small><span class="eq">î<sub>o</sub> = 12 · <span class="fr"><i>400</i><i>360</i></span> = 13.3 A</span></div></div></div>
+  <aside class="notes"><p>φ is known, so i<sub>b</sub>(φ) is a known input. The filter stays <b>linear</b>. The PI alone reacts only after v<sub>2</sub> has moved.</p><ul><li>The load jumps from 4 A to 12 A. The estimate finds it in about 0.15 ms, from the voltage alone</li><li>Click 1: V<sub>1</sub> falls to 360 V and nobody tells the controller. The estimate reads 10 % high, because it also takes up this model error. That is what the feed-forward needs, but do not use it as a load meter</li><li>Click 2: A small Q: slow estimate, 9 V dip</li></ul><p>Wu et al. (2024) use the same idea with a predictive controller. One “lumped disturbance” covers load steps and ±25 % errors of L and C.</p><p>PI: 0.3 A/V, 150 A/(V·s). Noise 0.3 V.</p></aside>
+</section>
+
+<section class="slide p1" data-section="In practice" data-min="2.5" data-title="Low-pass, observer, Kalman">
+  <div class="sh"><div><div class="kicker"><b>In practice</b></div><h2>A low-pass must choose between lag and noise. An observer need not</h2></div></div>
+  <div class="body"><div data-sim="kfcomp" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Low-pass</small><span class="eq">x̂ ← x̂ + K (y − x̂)</span></div><div class="fxc key" style="flex-grow:1.7"><small>Luenberger observer</small><span class="eq">x̂ ← x̂<sup>−</sup> + K (y − x̂<sup>−</sup>), &nbsp;x̂<sup>−</sup> = a x̂ + b u</span></div><div class="fxc"><small>Kalman filter</small><span class="eq">the same, K from Q and R</span></div></div></div>
+  <aside class="notes"><p>All three use the same line. The difference is what they expect.</p><ul><li>Gain 0.063: the low-pass smooths well but needs 15 ms to follow a step. The observer knows u and moves at once: 0.10 A of error</li><li>Click 1: Gain 0.4, about the best for the low-pass: 0.23 A. This is still twice the error of the observer at its best gain</li></ul><p><b>Luenberger observer:</b> you choose K by pole placement. <b>Kalman filter:</b> K follows from Q and R, and lies at the minimum of the blue curve. With a fixed plant the settled filter <i>is</i> a Luenberger observer.</p><p>The Kalman filter adds a large gain at the start, a band ±2σ, and one method for many states and sensors. If Q and R are only guesses, its gain is a guess too.</p><p>This slide is added to the source.</p></aside>
+</section>
+
+<section class="slide p1" data-section="In practice" data-min="2" data-title="Cost">
+  <div class="sh"><div><div class="kicker"><b>In practice</b></div><h2>A fixed K is almost free. An EKF pays 2n³ for its covariance</h2></div></div>
+  <div class="body"><div data-sim="kfcost" data-config='{"h":810}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Covariance, n states</small><span class="eq">F P F<sup>T</sup>: 2n³ multiply-adds</span></div><div class="fxc" style="flex-grow:1.1"><small>PMSM and induction machine</small><span class="eq">2 · 4³ = 128, &nbsp;2 · 5³ = 250</span></div><div class="fxc" style="flex-grow:1.6"><small>Keeps P positive (Joseph)</small><span class="eq">P = (I − KH)P<sup>−</sup>(I − KH)<sup>T</sup> + KRK<sup>T</sup></span></div></div></div>
+  <aside class="notes"><p>Multiply-adds per sample with dense matrices, turned into time.</p><ul><li>100 MHz, 4 cycles each: the EKFs run at 10 kHz and need 8 % and 15 % of the period. A 2-state filter with online P at 100 kHz needs 13 %</li><li>Click 1: Twice the clock, half the load</li></ul><p><b>To save time:</b></p><ul><li>Fixed plant: settled K, computed offline</li><li>Skip the zeros and ones of F. The DAB filter then needs four multiply-adds</li><li>P is symmetric: compute one half</li><li>Update with one sensor after the other: no matrix inversion</li></ul><p><b>Numbers:</b> rounding can make P asymmetric or negative, above all in fixed point. Then use the Joseph form. Scale the states to per unit.</p><p>Sample v<sub>2</sub> and i at the same point of each PWM period, so that the ripple stays out.</p><p>This slide is added to the source.</p></aside>
+</section>
+
+<section class="slide p1" data-section="In practice" data-min="3" data-title="Worked design">
+  <div class="sh"><div><div class="kicker"><b>In practice</b></div><h2>Worked design: the DAB load estimator in eight steps</h2></div></div>
+  <div class="body" style="grid-template-columns: 1fr 894px; gap:34px"><ol style="gap:18px; align-self:start; padding-top:10px">
+      <li><b>Goal.</b> 4 A → 12 A: dip below 5 V, noise of î<sub>o</sub> below 0.5 A</li>
+      <li><b>Model.</b> T<sub>s</sub> = 10 µs, T<sub>s</sub>/C = 0.05 V/A<br>F = [1, −0.05; 0, 1], H = [1, 0]</li>
+      <li><b>Observable?</b> HF = [1, −0.05]: yes</li>
+      <li><b>R.</b> ADC noise 0.3 V: R = 0.09 V²</li>
+      <li><b>Q of v<sub>2</sub>.</b> 10 mV per sample: 10<sup>−4</sup> V²</li>
+      <li><b>Q of i<sub>o</sub>.</b> Sweep it: 0.18 A per sample meets both limits</li>
+      <li><b>Gain.</b> Settled K = [0.22, −0.52 A/V]</li>
+      <li><b>Test.</b> C ±25 %: dip 3.6 V to 3.8 V</li>
+    </ol><div data-sim="kfdesign" data-config='{"h":810,"w":560}'></div></div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex-grow:1.2"><small>Predict</small><span class="eq">v̂<sup>−</sup> = v̂ + 0.05 (i<sub>b</sub> − î<sub>o</sub>)</span></div><div class="fxc key" style="flex-grow:1.5"><small>Correct</small><span class="eq">v̂ = v̂<sup>−</sup> + 0.22 ν, &nbsp;î<sub>o</sub> = î<sub>o</sub><sup>−</sup> − 0.52 ν</span></div><div class="fxc" style="flex-grow:1.2"><small>Speed</small><span class="eq">90 % of a load step in 16 samples</span></div></div></div>
+  <aside class="notes"><p>The only free number is the Q of the load current. A load step is not a random walk, so Q is a compromise between speed and noise.</p><ul><li>√Q = 0.02 A: quiet, but the dip is 9 V</li><li>Click 1: √Q = 1.8 A: the dip is 1.5 V, but the estimate carries 1.5 A of noise into the current request</li><li>Click 2: √Q = 0.18 A: 3.7 V and 0.25 A</li></ul><p>The noise limit matters because î<sub>o</sub> goes directly into φ. Every ampere of noise is a real ampere in the transformer.</p><p>The window that meets both limits reaches from about 0.1 A to 0.4 A. This is typical: Q must have the right order of magnitude, not the exact value.</p><p>Closed loop with the PI of the slide “DAB load current”.</p><p>This slide is added to the source.</p></aside>
+</section>
+
+<section class="slide p1" data-section="In practice" data-min="2" data-title="Summary">
+  <div class="sh"><div><h2>Which estimator for which job</h2></div></div>
+  <div class="body" style="align-content:space-evenly; gap:30px"><table class="tb">
+      <tr><th>Situation</th><th>Use</th><th>Watch</th></tr>
+      <tr><td><b>No model, slow signal</b></td><td>low-pass filter</td><td>lag inside a control loop</td></tr>
+      <tr><td><b>Good model, fixed plant</b></td><td>observer or Kalman filter with fixed K</td><td>offset from wrong parameters</td></tr>
+      <tr><td><b>Unknown load or voltage</b></td><td>add it to the state as a random walk</td><td>it also takes up model errors</td></tr>
+      <tr><td><b>PMSM without encoder</b></td><td>EKF, 4 states</td><td>ω ≈ 0, r<sub>s</sub> at low speed, start angle</td></tr>
+      <tr><td><b>Induction machine without encoder</b></td><td>EKF, 5 states</td><td>field at 0 Hz, r<sub>r</sub> through the slip</td></tr>
+      <tr><td><b>Converter load feed-forward</b></td><td>Kalman filter, 2 states, fixed K</td><td>error in V<sub>1</sub></td></tr>
+    </table>
+    <div class="cards">
+      <div class="tcard"><span class="n">1</span><h3>Weigh</h3><p>K compares the variance of the model with that of the sensor.</p></div>
+      <div class="tcard"><span class="n">2</span><h3>Correlate</h3><p>The model links the hidden state to the measured one. No link, no estimate.</p></div>
+      <div class="tcard"><span class="n">3</span><h3>Tune</h3><p>Measure R. Change Q until the innovation is white.</p></div>
+      <div class="tcard"><span class="n">4</span><h3>Doubt</h3><p>Find the blind spot. The band ±2σ is only as honest as the model.</p></div>
+    </div></div>
+  <aside class="notes"><p><b>One algorithm, two uses:</b> replace a sensor in a drive, or tell a converter about its load before the voltage moves.</p><p><b>Limits of the models here</b></p><ul><li>Noise is white and Gaussian. Real sensors also have offset, gain error and PWM pick-up</li><li>The drives are tests of the estimator only. The true machine has ideal current control. In a real sensorless drive the estimate closes the loop, and errors feed back</li><li>Magnets on the surface, no saturation, applied voltage known exactly, no dead time</li><li>The DAB is averaged over one period, with a bridge lag of 20 µs</li></ul><p><b>Before you trust a filter:</b> try wrong parameters, a wrong start and the blind spot, first in simulation, then against a real sensor.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

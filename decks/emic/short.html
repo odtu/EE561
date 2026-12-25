@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI/EMC and MIL-STD-461 Tests, short version — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="EMI/EMC and MIL-STD-461 Tests" data-author="after Utku Tetikçe" data-kind="short" data-alt="index.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide p1" data-section="short" data-title="Map of the tests">
+  <div class="sh"><div><div class="kicker"><b>EMI/EMC in ten slides</b></div><h2>Conducted or radiated, emission or susceptibility</h2></div></div>
+  <div class="body">
+    <div data-sim="emmap" data-config='{}'></div>
+  </div>
+  <aside class="notes"><p><b>C</b> on cables, <b>R</b> through the air. <b>E</b> the equipment disturbs, <b>S</b> it is disturbed.</p><ul><li>Click 0 to 2: The platform decides which tests apply.</li><li>Click 3: The six tests that matter most for a power converter in this lecture.</li></ul></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Noise source">
+  <div class="sh"><div><h2>The edge time sets the high-frequency noise</h2></div></div>
+  <div class="body">
+    <div data-sim="emtrap" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Harmonic n, peak</small><span class="eq">V<sub>n</sub> = 2VD·|sinc(πnD)|·|sinc(πn t<sub>r</sub>f<sub>s</sub>)|</span></div><div class="fxc" style="flex:1 1 auto"><small>Pulse width corner</small><span class="eq">f<sub>1</sub> = <span class="fr"><i>f<sub>s</sub></i><i>πD</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Edge corner</small><span class="eq">f<sub>2</sub> = <span class="fr"><i>1</i><i>πt<sub>r</sub></i></span> = 15.9 MHz</span></div><div class="fxc" style="flex:1 1 auto"><small>Above f<sub>2</sub></small><span class="eq">V(f) = <span class="fr"><i>2V f<sub>s</sub></i><i>π²f² t<sub>r</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>The spectrum of a switch node has two corners.</p><ul><li>Click 1: Edges five times slower: 14 dB less at 30 MHz.</li><li>Click 2: Three times the switching frequency: 9.5 dB more at high frequency.</li></ul><p>Equal edges, no ringing.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="CM and DM">
+  <div class="sh"><div><h2>Separate the two modes first</h2></div></div>
+  <div class="body">
+    <div data-sim="empath" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Differential mode</small><span class="eq">v<sub>DM</sub> = <span class="fr"><i>v<sub>a</sub> − v<sub>b</sub></i><i>2</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Common mode</small><span class="eq">v<sub>CM</sub> = <span class="fr"><i>v<sub>a</sub> + v<sub>b</sub></i><i>2</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>CM current of an edge</small><span class="eq">i = C<sub>p</sub>·<span class="fr"><i>dv<sub>sw</sub></i><i>dt</i></span> = 140 mA</span></div><div class="fxc" style="flex:1 1 auto"><small>Ripple of C<sub>in</sub></small><span class="eq">ΔV = <span class="fr"><i>I<sub>o</sub>D(1 − D)</i><i>f<sub>s</sub>C<sub>in</sub></i></span> = 2.4 V</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: DM flows between the leads. The capacitor C<sub>in</sub> and its ripple decide.</li><li>Click 1: CM flows through C<sub>p</sub> into the chassis at every edge.</li><li>Click 2: The test sees both.</li></ul><p>Each mode needs its own filter parts.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="LISN">
+  <div class="sh"><div><h2>The LISN: a known impedance and a measuring port</h2></div></div>
+  <div class="body">
+    <div data-sim="emlisn" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Impedance seen by the EUT</small><span class="eq">Z = (jωL + 5 Ω + <span class="fr"><i>1</i><i>jω·8 µF</i></span>) || (<span class="fr"><i>1</i><i>jω·0.25 µF</i></span> + 47.6 Ω)</span></div><div class="fxc" style="flex:1 1 auto"><small>High frequency</small><span class="eq">Z → 1 kΩ || 50 Ω = 47.6 Ω</span></div><div class="fxc" style="flex:1 1 auto"><small>Port reading at 10 kHz</small><span class="eq">60 %, −4.5 dB</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: Power passes 50 µH.</li><li>Click 1: Noise of the EUT goes to the 50 Ω receiver.</li><li>Click 2: Noise of the source is kept away.</li></ul><p>Computed curve within 6 % of the figure in the standard.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="CE101">
+  <div class="sh"><div><h2>CE101 allows 3.2 % harmonics at 60 Hz</h2></div></div>
+  <div class="body">
+    <div data-sim="emce2" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Ideal rectifier, p pulses</small><span class="eq">I<sub>n</sub> = <span class="fr"><i>I<sub>1</sub></i><i>n</i></span>, &nbsp;n = kp ± 1</span></div><div class="fxc" style="flex:1 1 auto"><small>Relaxation above 1 A</small><span class="eq">20 log(I<sub>1</sub> / 1 A)</span></div><div class="fxc key" style="flex:1 1 auto"><small>Limit from 1 kVA, 120 Hz to 1.92 kHz</small><span class="eq"><span class="fr"><i>31.6 mA</i><i>1 A</i></span> = 3.2 % of I<sub>1</sub></span></div><div class="fxc" style="flex:1 1 auto"><small>5th harmonic</small><span class="eq">20 log <span class="fr"><i>20</i><i>3.16</i></span> = 16 dB too high</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: 6-pulse rectifier: 16 dB too high.</li><li>Click 1: 12 pulses: 9 dB too high.</li><li>Click 2: Below 1 kVA the limit follows 1/n.</li></ul><p>A PFC stage is the usual answer. On a DC bus the load current may pulse by about 2 %.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Filter design">
+  <div class="sh"><div><h2>Size DM and CM separately, with 6 dB of margin</h2></div></div>
+  <div class="body">
+    <div data-sim="emex" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Needed attenuation</small><span class="eq">A = level − target + 6 dB = 47 dB</span></div><div class="fxc" style="flex:1 1 auto"><small>DM without filter</small><span class="eq">V = <span class="fr"><i>I<sub>1</sub></i><i>2·2πf<sub>s</sub>C<sub>in</sub></i></span> = 0.35 V</span></div><div class="fxc" style="flex:1 1 auto"><small>CM without filter</small><span class="eq">V = 2πf<sub>s</sub>C<sub>p</sub>·V<sub>1</sub>·13 Ω = 10 mV</span></div><div class="fxc" style="flex:1 1 auto"><small>DM filter, above its corner</small><span class="eq">A ≈ (2πf)²L·C<sub>X</sub></span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: DM is 41 dB above the assumed target of 70 dBµV.</li><li>Click 1: With a DM filter the CM part remains.</li><li>Click 2: Choke and Y capacitors remove it.</li></ul><p>Take the real target from the CE102 figure of your revision.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Filter damping">
+  <div class="sh"><div><h2>Damp the filter: constant power is a negative resistance</h2></div></div>
+  <div class="body">
+    <div data-sim="emneg" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Constant power, small signal</small><span class="eq">r<sub>in</sub> = <span class="fr"><i>dv</i><i>di</i></span> = −<span class="fr"><i>V²</i><i>P</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Peak without damping</small><span class="eq">Z<sub>pk</sub> ≈ <span class="fr"><i>L<sub>f</sub></i><i>C<sub>in</sub>·r</i></span> = 110 Ω</span></div><div class="fxc" style="flex:1 1 auto"><small>Peak with C<sub>d</sub> = nC<sub>in</sub></small><span class="eq">Z<sub>pk</sub> = √<span class="fr"><i>L<sub>f</sub></i><i>C<sub>in</sub></i></span>·<span class="fr"><i>√[2(2 + n)]</i><i>n</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Condition</small><span class="eq">Z<sub>pk</sub> ≪ |r<sub>in</sub>|</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: Peak of 110 Ω against 6.5 Ω: it oscillates.</li><li>Click 1: At 5 W it is stable.</li><li>Click 2: R<sub>d</sub> and C<sub>d</sub> lower the peak to 1.2 Ω.</li></ul><p>CS101 excites this resonance with 2 V RMS on a 28 V bus.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Magnetic field">
+  <div class="sh"><div><h2>RE101 and RS101: make every loop small</h2></div></div>
+  <div class="body">
+    <div data-sim="emloop" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key" style="flex:1 1 auto"><small>Field on the axis</small><span class="eq">B = <span class="fr"><i>µ<sub>0</sub>I a²</i><i>2(a² + z²)<sup>3/2</sup></i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Far from the loop, z ≫ a</small><span class="eq">B ≈ <span class="fr"><i>µ<sub>0</sub>·I·A</i><i>2πz³</i></span></span></div><div class="fxc" style="flex:1 1 auto"><small>Limits at 100 kHz</small><span class="eq">Army 110, Navy 76 dBpT</span></div><div class="fxc" style="flex:1 1 auto"><small>Unit</small><span class="eq">100 dBpT = 0.1 µT</span></div></div></div>
+  <aside class="notes"><ul><li>Click 1: Radius 4 mm instead of 10 mm: −16 dB.</li><li>Click 2: 5 cm more distance: −14 dB.</li></ul><p>In RS101 the same loops receive: V = 2πf·B·A, about 0.4 mV in 10 cm². Twisted pairs cancel it.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="RE102">
+  <div class="sh"><div><h2>RE102: the cables are the antennas</h2></div></div>
+  <div class="body">
+    <div data-sim="emre" data-config='{}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc" style="flex:1 1 auto"><small>Short cable, length ℓ, distance r</small><span class="eq">E = <span class="fr"><i>µ<sub>0</sub> f·ℓ·I<sub>CM</sub></i><i>2r</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Resonant cable</small><span class="eq">E = <span class="fr"><i>60 Ω·I<sub>CM</sub></i><i>r</i></span></span></div><div class="fxc key" style="flex:1 1 auto"><small>Allowed at 100 MHz, above deck</small><span class="eq"><span class="fr"><i>63 µV/m·1 m</i><i>60 Ω</i></span> = 1.05 µA</span></div><div class="fxc" style="flex:1 1 auto"><small>CM current</small><span class="eq">I<sub>CM</sub> = 2πf·C<sub>p</sub>·V(f)</span></div></div></div>
+  <aside class="notes"><ul><li>Click 0: 126 µA at 100 MHz, about 1 µA allowed.</li><li>Click 1: Slower edges: 14 dB.</li><li>Click 2: CM filter and shield, 52 dB.</li><li>Click 3: Below deck 32 dB are enough.</li></ul><p>Clamp the shield all around. A pigtail of 50 mm is 3 Ω at 10 MHz. Estimate only.</p></aside>
+</section>
+
+<section class="slide p1" data-section="short" data-title="Test to precaution">
+  <div class="sh"><div><h2>From the failed test to the precaution</h2></div></div>
+  <div class="body" style="align-content:center; gap:26px">
+    <table class="tb md">
+      <tr><th>Test</th><th>What it checks</th><th>Usual cause in a converter</th><th>Precaution</th><th>Number to remember</th></tr>
+      <tr><td><b>CE101</b></td><td>lead current, 30 Hz to 20 kHz</td><td>rectifier harmonics, pulsed load</td><td>PFC, energy storage, LC filter</td><td>1.9 % of I on DC, 3.2 % at 60 Hz</td></tr>
+      <tr><td><b>CE102</b></td><td>RF voltage at the LISN</td><td>input ripple (DM), C<sub>p</sub>·dv/dt (CM)</td><td>X and Y capacitors, L, CM choke, damping</td><td>needed = level − target + 6 dB</td></tr>
+      <tr><td><b>CS101</b></td><td>sine on the input, 30 Hz to 150 kHz</td><td>slow voltage loop, undamped filter</td><td>higher crossover, feedforward, R<sub>d</sub>–C<sub>d</sub></td><td>2.0 or 6.3 V RMS; Z<sub>out</sub> ≪ V²/P</td></tr>
+      <tr><td><b>RE101</b></td><td>magnetic field at 7 cm, up to 100 kHz</td><td>large power loops, stray field of magnetics</td><td>smaller loops, distance, steel</td><td>B ∝ I·A/z³</td></tr>
+      <tr><td><b>RS101</b></td><td>applied magnetic field, up to 100 kHz</td><td>sense wires with loop area</td><td>twisted pairs, differential sensing</td><td>0.4 mV for 10 cm²</td></tr>
+      <tr><td><b>RE102</b></td><td>electric field at 1 m, 10 kHz to 18 GHz</td><td>CM current on cables, slots</td><td>slower edges, CM choke, 360° shield bond</td><td>1 µA at 100 MHz above deck</td></tr>
+    </table>
+    <div class="strip" style="margin-top:6px"><div class="callout"><b>First the source:</b> small loops, small C<sub>p</sub>, edges no faster than needed</div><div class="callout"><b>Then the path:</b> filter at the connector, shield clamped all around</div><div class="callout"><b>Then the receiver:</b> loop bandwidth, damping, differential sensing</div></div>
+  </div>
+  <aside class="notes"><p>Start at the source, then the path, then the receiver.</p><p>The numbers come from the models of the full version. Limits are read from the figures on the source slides.</p><p>No CE102 curve was available in the source.</p></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>

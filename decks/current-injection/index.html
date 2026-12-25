@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current Injection Based Power Converters — EE561</title>
+<link rel="stylesheet" href="../../shared/deck.css">
+<style>.m { padding-right: .07em; }</style>
+</head>
+<body data-topic="Current Injection Based Power Converters" data-author="Eyyup Demirkutlu" data-kind="full" data-alt="short.html">
+<div id="deck">
+<div id="progress"></div>
+
+<section class="slide title-slide no-chrome" data-min="0.5" data-title="Title">
+  <div class="tlogos"><img class="odtu" src="../../shared/img/odtu_logo.svg" alt="ODTÜ — Middle East Technical University"><img class="pl" src="../../shared/img/powerlab_logo.png" alt="METU PowerLab"></div>
+  <div class="tcenter">
+    <div class="course">EE561</div>
+    <div class="cname">Advanced Static Power Conversion</div>
+    <div class="topic">Current Injection Based Power Converters</div>
+    <div class="sub">Give the idle phase its current back</div>
+    <div class="src">Interactive version of the slides by Eyyup Demirkutlu</div>
+  </div>
+  <div class="tfoot"><span>Department of Electrical and Electronics Engineering · METU PowerLab</span><span>Fall 2026</span></div>
+  <aside class="notes"><p><b>30 s.</b> Interactive version of the guest lecture by Eyyup Demirkutlu. All waveforms are computed in the browser from the circuit equations.</p></aside>
+</section>
+
+<section class="slide p1" data-section="basics" data-min="2.5" data-title="Resources">
+  <div class="sh"><div><h2>Resources</h2></div></div>
+  <div class="body" style="grid-template-columns:1fr 1fr;align-content:start;gap:44px">
+    <div class="stack">
+      <h3>Rectifiers</h3>
+      <ul>
+        <li>J. W. Kolar, T. Friedli, <i>The Essence of Three-Phase PFC Rectifier Systems, Part I</i>, IEEE Trans. Power Electronics, vol. 28, no. 1, 2013: the best overview of this lecture</li>
+        <li>R. Naik, M. Rastogi, N. Mohan, <i>Third-harmonic modulated power electronics interface with three-phase utility…</i>, IEEE Trans. Industry Applications, vol. 31, no. 3, 1995: Minnesota rectifier</li>
+        <li>J. W. Kolar, F. C. Zach, <i>A novel three-phase utility interface minimizing line current harmonics of high-power telecommunications rectifier modules</i>, INTELEC 1994: Vienna rectifier</li>
+        <li>T. B. Soeiro, T. Friedli, J. W. Kolar, <i>Swiss rectifier: a novel three-phase buck-type PFC topology for electric vehicle battery charging</i>, APEC 2012</li>
+        <li>H. Akagi, <i>Active Harmonic Filters</i>, Proc. IEEE, vol. 93, no. 12, 2005</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3>Inverters</h3>
+      <ul>
+        <li>E. Demirkutlu, İ. İskender, <i>A Novel Transformerless Single-Phase Three-Level Buck-Boost Inverter</i>, APEC 2023: Ankara inverter</li>
+        <li>E. Demirkutlu, İ. İskender, <i>Transformerless Single-Phase Buck–Boost Inverter Decoupled From the Midpoint of the Input DC Capacitors</i>, IEEE Trans. Industrial Electronics, vol. 71, no. 10, 2024</li>
+        <li>W. Wu, J. Ji, F. Blaabjerg, <i>Aalborg Inverter: A New Type of “Buck in Buck, Boost in Boost” Grid-Tied Inverter</i>, IEEE Trans. Power Electronics, vol. 30, no. 9, 2015</li>
+      </ul>
+      <h3>In this course</h3>
+      <ul><li><a href="../vienna/index.html">Vienna rectifier</a>: control and modulation in detail</li></ul>
+    </div>
+  </div>
+  <aside class="notes"><p><b>Notation.</b> v<sub>a</sub>, v<sub>b</sub>, v<sub>c</sub> are the phase voltages with the amplitude V̂. The examples use V̂ = 311 V (220 V rms, 380 V line to line), 50 Hz and 10 kW. The phase current is then 21.4 A peak.</p><p>T, M and B (top, middle, bottom) are the phases with the highest, middle and lowest voltage at the instant.</p><p>G = P/(1.5·V̂²) is the conductance that the converter should show to the grid: i = G·v in each phase.</p><p>Switches are ideal unless a slide says otherwise.</p></aside>
+</section>
+<section class="slide p1" data-section="basics" data-min="2.5" data-title="Diode rectifier">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>A diode bridge draws pulses: 95 % THD with a small inductor, 31 % with a large one</h2></div></div>
+  <div class="body">
+    <div data-sim="cirect" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Total harmonic distortion</small><span class="eq">THD = <span class="fr"><i>√(I<sub>5</sub>² + I<sub>7</sub>² + …)</i><i>I<sub>1</sub></i></span></span></div><div class="fxc"><small>Power factor</small><span class="eq">PF = <span class="fr"><i>P</i><i>3·V<sub>rms</sub>·I<sub>rms</sub></i></span></span></div><div class="fxc"><small>Harmonics of a balanced bridge</small><span class="eq">h = 6k ± 1</span></div></div></div>
+  <aside class="notes"><p>A phase conducts only while the line-to-line voltage is above the capacitor voltage. The current then flows in two short pulses per half wave.</p><ul><li>Click 0: 0.32 mH, 45 A peak for 10 kW, where a sine needs 21 A.</li><li>Click 1: 0.1 mH is worse: 129 %.</li><li>Click 2: 3.2 mH per phase gives about 30 %, the value on the source slide. The inductor is now heavy, and the output voltage has dropped.</li></ul><p><b>Consequences</b> named by the author: low power factor, more loss, high peak current, large passive parts, an unregulated output, and harmonics above the limits of the standards.</p></aside>
+</section>
+<section class="slide p1" data-section="basics" data-min="2.5" data-title="The idle phase">
+  <div class="sh"><div><div class="kicker"><b>Basics</b></div><h2>At every instant one phase is idle: the middle one</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"idle","schW":690,"wh":470}'></div>
+  </div>
+  <aside class="notes"><p>A bridge with a large dc inductor, so the load current I<sub>o</sub> is constant. T, M and B are the phases with the highest, middle and lowest voltage.</p><p>The upper diode of T and the lower diode of B conduct (Pa: upper diode of phase a, Nc: lower diode of phase c). Phase M has no path: its upper diode sees v<sub>M</sub> &lt; v<sub>T</sub>, its lower diode sees v<sub>M</sub> &gt; v<sub>B</sub>.</p><p>The roles change every 60°. Each phase is idle for two intervals of 60°, one third of the time. The result is a block of 120° with a THD of 31.1 %.</p><p><b>The idea of this lecture:</b> connect a small current source to the phase that the bridge leaves idle.</p></aside>
+</section>
+<section class="slide p1" data-section="injection" data-min="2.5" data-title="Middle-phase injection">
+  <div class="sh"><div><div class="kicker"><b>Current injection</b></div><h2>Fill the gap: THD falls from 32 % to zero at constant power</h2></div></div>
+  <div class="body">
+    <div data-sim="ciinj" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Target, G = 2P/(3V̂²)</small><span class="eq">i<sub>x</sub> = G·v<sub>x</sub></span></div><div class="fxc key"><small>Injected into the middle phase</small><span class="eq">i<sub>inj</sub> = −G·v<sub>M</sub></span></div><div class="fxc"><small>Share taken from rail T</small><span class="eq">d = <span class="fr"><i>v<sub>M</sub> − v<sub>B</sub></i><i>v<sub>T</sub> − v<sub>B</sub></i></span></span></div><div class="fxc key"><small>Current of the highest phase</small><span class="eq">i<sub>T</sub> = <span class="fr"><i>P</i><i>v<sub>T</sub> − v<sub>B</sub></i></span> + d·i<sub>inj</sub> = G·v<sub>T</sub></span></div></div></div>
+  <aside class="notes"><p>A half bridge between T and B with one inductor makes i<sub>inj</sub> and sends it into phase M. It takes the share d from T and the rest from B, so it needs no energy storage.</p><p><b>Proof.</b> For sine currents P = G(v<sub>T</sub>² + v<sub>M</sub>² + v<sub>B</sub>²) = 1.5·G·V̂², which is constant. Use v<sub>M</sub> = −(v<sub>T</sub> + v<sub>B</sub>). Then P + (v<sub>M</sub> − v<sub>B</sub>)(−G·v<sub>M</sub>) = G·v<sub>T</sub>(v<sub>T</sub> − v<sub>B</sub>), and the last formula follows.</p><ul><li>Click 0: No injection, 32.0 %.</li><li>Click 1: Full injection. The THD of the computed current is 0.0 %. The injected RMS is only 6.3 A, 42 % of the phase current.</li><li>Click 2: Constant load current: 4.5 % remains.</li><li>Click 3: Resistor on the bridge: 8.9 %. Its power follows the ripple of v<sub>TB</sub>, so sine currents are impossible.</li></ul></aside>
+</section>
+<section class="slide p1" data-section="injection" data-min="2.5" data-title="Parallel active filter">
+  <div class="sh"><div><div class="kicker"><b>Current injection</b></div><h2>The parallel filter works for any load, but its rating grows with the distortion</h2></div></div>
+  <div class="body">
+    <div data-sim="ciapf" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Node equation</small><span class="eq">i<sub>S</sub> = i<sub>L</sub> − i<sub>C</sub></span></div><div class="fxc key"><small>Filter reference</small><span class="eq">i<sub>C</sub> = i<sub>L</sub> − G·v</span></div><div class="fxc"><small>120° blocks</small><span class="eq"><span class="fr"><i>I<sub>C,rms</sub></i><i>I<sub>L,rms</sub></i></span> = 0.30</span></div><div class="fxc"><small>300 Hz part of the power</small><span class="eq">buffered in C<sub>dc</sub></span></div></div></div>
+  <aside class="notes"><p>A six-switch PWM converter works beside the load as a controlled current source. It makes the difference between the load current and a sine. </p><ul><li>Click 1: For 120° blocks the filter current is 30 % of the load current, but it has steep steps. All six switches must be fast.</li><li>Click 2: For capacitor pulses the filter is almost as large as the load.</li></ul><p><b>Compared with injection:</b> the filter does not need constant load power, because its capacitor buffers the 300 Hz part. Injection into the middle phase needs two fast switches instead of six.</p><p>Both leave the dc voltage of the bridge unregulated.</p></aside>
+</section>
+<section class="slide p1" data-section="rectifiers" data-min="2.5" data-title="Third-harmonic injection">
+  <div class="sh"><div><div class="kicker"><b>Rectifiers with injection</b></div><h2>One third harmonic, shared equally: 5.1 % THD at best</h2></div></div>
+  <div class="body">
+    <div data-sim="cih3" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Rail currents</small><span class="eq">i<sub>P</sub> = I<sub>o</sub> + i<sub>h</sub>, &nbsp;i<sub>N</sub> = I<sub>o</sub> − i<sub>h</sub></span></div><div class="fxc key"><small>Every phase receives</small><span class="eq">i<sub>y</sub> = ⅔·i<sub>h</sub></span></div><div class="fxc"><small>Phase T</small><span class="eq">i = I<sub>o</sub> + ⅓·i<sub>h</sub></span></div><div class="fxc"><small>Phase M</small><span class="eq">i = −⅔·i<sub>h</sub></span></div><div class="fxc key"><small>Best amplitude</small><span class="eq">Î<sub>h</sub> = 0.75·I<sub>o</sub></span></div></div></div>
+  <aside class="notes"><p>An older way needs no selector switches. Two current sources add i<sub>h</sub> to the rails at three times the line frequency. The sum 2i<sub>h</sub> returns to the grid, one third in each phase.</p><p>The middle phase then carries −⅔i<sub>h</sub>. The other two receive the same part, although they do not need it.</p><ul><li>Click 1: i<sub>h</sub> = 0.75·I<sub>o</sub>·cos 3θ gives 5.1 %, the minimum of the curve.</li><li>Click 2: Twice as much is worse: 26 %.</li><li>Click 3: A phase error of 60° costs more than half of the gain.</li></ul><p>A sine at 150 Hz cannot follow the straight-line shape that a full correction needs. This leaves the last 5 %.</p></aside>
+</section>
+<section class="slide p1" data-section="rectifiers" data-min="2.5" data-title="Minnesota rectifier">
+  <div class="sh"><div><div class="kicker"><b>Rectifiers with injection</b></div><h2>Minnesota rectifier: two boost switches and a zig-zag transformer</h2></div></div>
+  <div class="body" style="grid-template-columns:900px 1fr;gap:30px">
+    <div data-sim="circ" data-config='{"c":"mn","steps":{"0":"on","1":"off","2":"up"},"legend":true}'></div>
+    <div class="stack"><div style="height:540px" data-sim="circ" data-config='{"c":"zig","state":"x"}'></div><p class="small">Each leg carries i<sub>y</sub> once forward and once backward. The ampere-turns cancel, so the common current passes freely.</p></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Midpoint current</small><span class="eq">3·i<sub>y</sub> = 2·i<sub>h</sub></span></div><div class="fxc"><small>Boost stage</small><span class="eq">V<sub>o</sub> &gt; √3·V̂ = 539 V</span></div><div class="fxc"><small>Leg 1</small><span class="eq">N·i<sub>y</sub> − N·i<sub>y</sub> = 0</span></div><div class="fxc"><small>Best THD, ideal case</small><span class="eq">5.1 %</span></div></div></div>
+  <aside class="notes"><p>Two boost converters shape the rail currents to I<sub>o</sub> ± i<sub>h</sub> and regulate the output. The difference 2i<sub>h</sub> leaves at O. The zig-zag transformer divides it into three equal currents.</p><ul><li>Click 0: Q1 and Q2 on. Both inductors charge.</li><li>Click 1: Both off. The energy goes to C1 and C2.</li><li>Click 2: Only Q1 on. The current charges C2 alone. The mix of these states also balances the two capacitors.</li></ul><p><b>Balanced phase voltages</b> still see the full magnetising inductance, so the transformer takes little current from the grid.</p><p><b>Limits:</b> the transformer works at 50 and 150 Hz, so it is large and heavy. The capacitor voltages need a balancing control. The author dates it to 1995.</p></aside>
+</section>
+<section class="slide p1" data-section="rectifiers" data-min="2.5" data-title="Korea rectifier">
+  <div class="sh"><div><div class="kicker"><b>Rectifiers with injection</b></div><h2>Korea rectifier: slow selectors, one fast half bridge, no regulation</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"kor","schW":850,"wh":490}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Duty of Q1</small><span class="eq">d = <span class="fr"><i>v<sub>M</sub> − v<sub>B</sub></i><i>v<sub>T</sub> − v<sub>B</sub></i></span> = 0.268</span></div><div class="fxc key"><small>Injected current</small><span class="eq">−G·v<sub>b</sub> = 5.5 A</span></div><div class="fxc"><small>Output voltage</small><span class="eq">v<sub>T</sub> − v<sub>B</sub>: 467 V to 539 V</span></div><div class="fxc"><small>Rating of the half bridge</small><span class="eq">Î/2 = 10.7 A peak</span></div></div></div>
+  <aside class="notes"><p>Drawn at θ = 15° for 10 kW: a = T, b = M, c = B. S<sub>a</sub>, S<sub>b</sub>, S<sub>c</sub> are bidirectional switches. They connect Y to the phase in the middle and move at line frequency.</p><p>Q1 and Q2 switch fast, but they carry only the injected current.</p><p><b>Strong points:</b> sine currents, no electrolytic capacitor, one small inductor. It is smaller and cheaper than the Minnesota rectifier.</p><p><b>Limits:</b> the output is the unregulated six-pulse voltage, and the load must take constant power. A regulated converter behind the bridge is such a load. The author dates the topology to 2009.</p></aside>
+</section>
+<section class="slide p1" data-section="rectifiers" data-min="2.5" data-title="Vienna rectifier">
+  <div class="sh"><div><div class="kicker"><b>Rectifiers with injection</b></div><h2>Vienna rectifier: the selectors themselves switch fast and regulate</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"vie","schW":800,"wh":470}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Voltage of a leg</small><span class="eq">u<sub>xM</sub> = 0 or ±<span class="fr"><i>V<sub>dc</sub></i><i>2</i></span></span></div><div class="fxc key"><small>On-time of S<sub>x</sub></small><span class="eq">δ<sub>x</sub> = 1 − <span class="fr"><i>|v<sub>x</sub>|</i><i>V<sub>dc</sub>/2</i></span></span></div><div class="fxc"><small>δ<sub>a</sub>, δ<sub>b</sub>, δ<sub>c</sub> here</small><span class="eq">0.14, &nbsp;0.77, &nbsp;0.37</span></div><div class="fxc"><small>Boost type</small><span class="eq">V<sub>dc</sub> &gt; √3·V̂</span></div></div></div>
+  <aside class="notes"><p>θ = 15°, V<sub>dc</sub> = 700 V, 10 kW. The second half of the period is the mirror image. The current ripple is neglected.</p><p>The switch of the middle phase is on longest. So this rectifier also gives the idle phase its current, but all three switches run at the switching frequency.</p><p>The average of i<sub>M</sub> is −7.0 A here. It changes its sign every 60°, and the capacitors must carry it. A common offset on the three duties can reduce it.</p><p><b>From the source:</b> 1994, regulated output, balancing control needed, works with unbalanced voltages. After the loss of a phase it can continue at reduced power.</p><p>The source also notes a low power density. This is not general: the three-level voltage allows small inductors.</p></aside>
+</section>
+<section class="slide p1" data-section="rectifiers" data-min="2.5" data-title="SWISS: switching states">
+  <div class="sh"><div><div class="kicker"><b>Rectifiers with injection</b></div><h2>SWISS rectifier: two buck switches do both jobs, regulate and inject</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"sws","schW":840,"wh":480}'></div>
+  </div>
+  <aside class="notes"><p>Behind the bridge are two buck converters in series. Their common point Y goes to the middle phase through slow selector switches. X is the left end of L<sub>1</sub>, Z the left end of L<sub>2</sub>.</p><p>Example: 10 kW, V<sub>o</sub> = 400 V, I = 25 A. The inductor ripple is not drawn.</p><p><b>At 15°</b> v<sub>b</sub> is negative. Q<sub>P</sub> stays on longer than Q<sub>N</sub>, and phase b receives current.</p><p><b>At 45°</b> v<sub>b</sub> is positive. Q<sub>N</sub> stays on longer, and phase b delivers current.</p><p>The source slide counts four fast semiconductors: these are the two switches Q<sub>P</sub>, Q<sub>N</sub> and the two diodes D<sub>P</sub>, D<sub>N</sub>.</p></aside>
+</section>
+<section class="slide p1" data-section="rectifiers" data-min="2.5" data-title="SWISS: line period">
+  <div class="sh"><div><div class="kicker"><b>Rectifiers with injection</b></div><h2>The two duties follow the grid, and the currents become sines</h2></div></div>
+  <div class="body">
+    <div data-sim="cisw" data-config='{"h":780}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Duties</small><span class="eq">d<sub>P</sub> = m·<span class="fr"><i>v<sub>T</sub></i><i>V̂</i></span>, &nbsp;d<sub>N</sub> = −m·<span class="fr"><i>v<sub>B</sub></i><i>V̂</i></span></span></div><div class="fxc key" style="flex-grow:1.5"><small>Output voltage</small><span class="eq">V<sub>o</sub> = d<sub>P</sub>(v<sub>T</sub> − v<sub>M</sub>) + d<sub>N</sub>(v<sub>M</sub> − v<sub>B</sub>) = 1.5·m·V̂</span></div><div class="fxc"><small>Middle phase</small><span class="eq">i<sub>M</sub> = (d<sub>N</sub> − d<sub>P</sub>)·I = m·I·<span class="fr"><i>v<sub>M</sub></i><i>V̂</i></span></span></div></div></div>
+  <aside class="notes"><p>Red pulses: current of phase a. Bold line: its average over a switching period.</p><ul><li>Click 0: Equal duties. The output is 400 V, but phase M gets nothing. The current has 32 % THD.</li><li>Click 1: Duties proportional to v<sub>T</sub> and v<sub>B</sub>. The same 400 V, and the average current is a sine, 0.0 %.</li><li>Click 2: At 466 V the duty reaches 1. This is the limit: V<sub>o</sub> ≤ 1.5·V̂ = 467 V.</li><li>Click 3: At 230 V the pulses are higher, since I = P/V<sub>o</sub>.</li></ul><p>V<sub>o</sub> does not depend on the angle: the squares of the three voltages add to 1.5·V̂². So no 300 Hz ripple appears at the output.</p></aside>
+</section>
+<section class="slide p1" data-section="inverters" data-min="2.5" data-title="H5 inverter">
+  <div class="sh"><div><div class="kicker"><b>Inverters</b></div><h2>H5: one extra switch keeps the common-mode voltage constant</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"h5","schW":700,"wh":470}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Common-mode voltage, from the negative terminal</small><span class="eq">v<sub>cm</sub> = ½(v<sub>A</sub> + v<sub>N</sub>)</span></div><div class="fxc key"><small>Leakage current</small><span class="eq">i = C<sub>p</sub>·<span class="fr"><i>dv<sub>cm</sub></i><i>dt</i></span></span></div><div class="fxc"><small>Duty</small><span class="eq">D = <span class="fr"><i>|v<sub>g</sub>|</i><i>V<sub>dc</sub></i></span></span></div></div></div>
+  <aside class="notes"><p>A photovoltaic panel has a capacitance C<sub>p</sub> to earth. Without a transformer, each step of v<sub>cm</sub> drives a leakage current through it.</p><p>H4 is the plain full bridge with three output levels. Its v<sub>cm</sub> jumps by ½V<sub>dc</sub> at every switching.</p><p>H5 opens Q5 while the current freewheels. The panel is then disconnected and v<sub>cm</sub> stays near ½V<sub>dc</sub>. In reality the capacitances of the open switches decide the exact value.</p><p><b>Correction:</b> the source slide speaks of parasitic <i>inductances</i> of the panel. The leakage current comes from the parasitic <i>capacitance</i>.</p><p><b>Link to this lecture:</b> Q5, Q3 and Q4 are the buck stage, Q1 and Q2 the unfolder. Published and patented in 2008.</p></aside>
+</section>
+<section class="slide p1" data-section="inverters" data-min="2.5" data-title="Aalborg inverter">
+  <div class="sh"><div><div class="kicker"><b>Inverters</b></div><h2>Aalborg inverter: buck at low grid voltage, boost near the peak</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"aal","schW":860,"wh":480}'></div>
+  </div>
+  <aside class="notes"><p>V<sub>dc</sub> = 500 V, so each capacitor holds E = 250 V. The grid peak is 311 V. Three instants of a 2 kW inverter are shown.</p><p>Below 250 V the upper cell bucks with T1. Above 250 V T1 stays on and T3 boosts. At most one switch works at high frequency.</p><p>The neutral is the capacitor midpoint, so the panel potential is fixed and the leakage current is small.</p><p><b>Price:</b> each half wave uses only half of the source, and the two capacitors must be balanced. The first version of 2013 used two sources; this one uses a single source.</p><p><b>Correction:</b> the source slide lists bidirectional dc-dc converters. With the diodes D<sub>1</sub> to D<sub>4</sub> the power can only flow to the grid.</p></aside>
+</section>
+<section class="slide p1" data-section="family" data-min="2.5" data-title="Two stages">
+  <div class="sh"><div><div class="kicker"><b>The converter family</b></div><h2>Split the job: one stage shapes and regulates, the other one only unfolds</h2></div></div>
+  <div class="body">
+    <div data-sim="cichain" data-config='{"h":370}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Upper converter</small><span class="eq">v<sub>TM</sub> = v<sub>T</sub> − v<sub>M</sub></span></div><div class="fxc"><small>Lower converter</small><span class="eq">v<sub>MB</sub> = v<sub>M</sub> − v<sub>B</sub></span></div><div class="fxc key"><small>Kirchhoff at M</small><span class="eq">i<sub>M</sub> = −(i<sub>T</sub> + i<sub>B</sub>) = G·v<sub>M</sub></span></div><div class="fxc"><small>Power through the two stages</small><span class="eq">P = 1.5·G·V̂² = const.</span></div></div></div>
+  <aside class="notes"><p>The author reads all these circuits as two blocks: <b>regulation and current injection</b>, then <b>unfolding</b>.</p><p>Two dc-dc converters share the point M. They switch fast and give T, M and B the shape of the highest, middle and lowest voltage.</p><p>The unfolder connects the rails to the right phases. The current of M is the injected current, and it follows from the other two without extra control.</p><ul><li>Click 0: Three-phase inverter.</li><li>Click 1: The same as a rectifier. The unfolder is now called a folder.</li><li>Click 2: Single phase. T works in one half wave, B in the other, M is the neutral.</li></ul><p>For three phases no bulk capacitor is needed, since the power is constant. In a single-phase inverter the power pulsates at 100 Hz and the dc side must buffer it.</p></aside>
+</section>
+<section class="slide p1" data-section="family" data-min="2.5" data-title="Single-phase unfolder">
+  <div class="sh"><div><div class="kicker"><b>The converter family</b></div><h2>Two switches unfold two half waves into one sine</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"unf1","schW":640,"wh":480}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Rail voltages</small><span class="eq">v<sub>TM</sub> = v<sub>MB</sub> = V̂·|sin θ|</span></div><div class="fxc"><small>Output</small><span class="eq">v<sub>g</sub> = +v<sub>TM</sub> or −v<sub>MB</sub></span></div><div class="fxc"><small>Transitions</small><span class="eq">1 on and 1 off per 20 ms</span></div></div></div>
+  <aside class="notes"><p>The neutral is wired to M. Only the phase wire moves between T and B.</p><p>Q1 and Q2 change at the zero crossing of the voltage. At unity power factor the current is zero too, so there is almost no switching loss.</p><p>With reactive power the current is not zero there. Then a converter with diodes in the rails cannot follow, and the regulation stage must be bidirectional.</p><p>In the drawing both rail voltages have the full shape all the time, as on the source slide. In practice the resting converter may be switched off.</p></aside>
+</section>
+<section class="slide p1" data-section="family" data-min="2.5" data-title="Three-phase unfolder">
+  <div class="sh"><div><div class="kicker"><b>The converter family</b></div><h2>Three shaped rails let the unfolder switch at line frequency</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"unf3","schW":800,"wh":480}'></div>
+  </div>
+  <aside class="notes"><p>The regulation stage makes T, M and B equal to the highest, middle and lowest phase voltage. The unfolder only decides which phase belongs to which rail.</p><p>S<sub>T</sub> and S<sub>B</sub> are single MOSFETs. S<sub>M</sub> needs two MOSFETs in series, because it must block both polarities.</p><p>Per line period S<sub>T</sub> and S<sub>B</sub> turn on once and S<sub>M</sub> twice. At a change the two phases have the same voltage, so the switching loss is nearly zero.</p><p>Green path: the injected current. It changes its sign in the middle of each interval, so it has no arrow.</p><p>The unfolder has 12 MOSFETs, but these can be chosen for low on-resistance only.</p></aside>
+</section>
+<section class="slide p1" data-section="family" data-min="2.5" data-title="Buck stage in four steps">
+  <div class="sh"><div><div class="kicker"><b>The converter family</b></div><h2>From two buck converters to a stage without capacitors</h2></div></div>
+  <div class="body">
+    <div data-sim="circfig" data-config='{"cols":2,"figs":[{"c":"stp1","state":"x","cap":"<b>Step 1.</b> Two buck cells on one source. The current of M has no way back: D2 blocks it."},{"c":"stp2","state":"x","step":1,"cap":"<b>Step 2.</b> Two capacitors make a midpoint. It works, but each cell gets only V<sub>dc</sub>/2."},{"c":"stp3","state":"x","step":2,"cap":"<b>Step 3.</b> Switches Q2 and Q3 replace the diodes. Q3 brings the current of M back."},{"c":"stp4","state":"x","step":3,"cap":"<b>Step 4.</b> Q4 can always stay on, so it becomes a wire. Three switches remain."}]}'></div>
+  </div>
+  <aside class="notes"><p>These are the author’s four steps. Each figure shows the state in which only the upper rail pair receives voltage. Orange: the current to T. Green: the current that returns through M.</p><p><b>Step 1</b> works only if Q1 and Q2 switch together. Then i<sub>M</sub> = 0, and there is no injection.</p><ul><li>Click 1: The midpoint gives a return path. Three phases then need V<sub>dc</sub>/2 ≥ 1.5·V̂, or 933 V. A 150 Hz current also flows through the midpoint.</li><li>Click 2: With Q3 the current returns to the negative terminal, and the upper cell uses the full V<sub>dc</sub>.</li><li>Click 3: In every state that uses the source, Q4 is on. While the current freewheels through Q2 and Q3, its position does not matter. So it can be removed.</li></ul></aside>
+</section>
+<section class="slide p1" data-section="family" data-min="2.5" data-title="Buck stage without capacitors">
+  <div class="sh"><div><div class="kicker"><b>The converter family</b></div><h2>Three switches and one source regulate two rail voltages</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"rb","schW":700,"wh":470}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc key"><small>Upper rail pair</small><span class="eq">d<sub>A</sub> = <span class="fr"><i>v<sub>T</sub> − v<sub>M</sub></i><i>V<sub>dc</sub></i></span> = 0.54</span></div><div class="fxc key"><small>Lower rail pair</small><span class="eq">d<sub>B</sub> = <span class="fr"><i>v<sub>M</sub> − v<sub>B</sub></i><i>V<sub>dc</sub></i></span> = 0.20</span></div><div class="fxc"><small>Limit: d<sub>A</sub> + d<sub>B</sub> ≤ 1</small><span class="eq">V<sub>dc</sub> ≥ √3·V̂ = 539 V</span></div><div class="fxc"><small>Source current, average</small><span class="eq"><span class="fr"><i>P</i><i>V<sub>dc</sub></i></span> = 14.3 A</span></div></div></div>
+  <aside class="notes"><p>θ = 15°, 10 kW, V<sub>dc</sub> = 700 V, with 0.7 mH and 50 kHz. X and Z are the switched points before the two inductors.</p><p><b>Why three states are enough:</b> state A gives voltage to the upper pair, state B to the lower pair, state F to none. The two times are free as long as their sum fits in the period.</p><p><b>Check of the power:</b> the source delivers i<sub>T</sub> = 20.7 A in state A and i<sub>B</sub> = 15.2 A in state B. The average is 0.544·20.7 + 0.199·15.2 = 14.3 A, and 14.3 A · 700 V = 10 kW.</p><p>All switches are MOSFETs, so the same circuit also works in reverse, as a rectifier.</p></aside>
+</section>
+<section class="slide p1" data-section="family" data-min="2.5" data-title="Ankara inverter">
+  <div class="sh"><div><div class="kicker"><b>The converter family</b></div><h2>Ankara inverter: the full source voltage for each half wave</h2></div></div>
+  <div class="body">
+    <div data-sim="modes" data-config='{"m":"ank","schW":860,"wh":400}'></div>
+  </div>
+  <div class="fx"><div class="fxr"><div class="fxc"><small>Buck</small><span class="eq">D = <span class="fr"><i>|v<sub>g</sub>|</i><i>V<sub>dc</sub></i></span> = 0.60</span></div><div class="fxc"><small>Boost</small><span class="eq">D = 1 − <span class="fr"><i>V<sub>dc</sub></i><i>|v<sub>g</sub>|</i></span> = 0.17</span></div><div class="fxc key"><small>Source needed for the same waveforms</small><span class="eq">250 V, Aalborg: 500 V</span></div></div></div>
+  <aside class="notes"><p>The buck-boost stage without capacitors plus the single-phase unfolder. The grid and the currents are the same as on the Aalborg slide, but the source has 250 V instead of 500 V.</p><p>T3 stays on in the positive half wave and ties the neutral to the negative terminal. T2 does the same with the positive terminal in the negative half wave.</p><p><b>Gain:</b> no split capacitors, no balancing, half the source voltage.</p><p><b>Price:</b> one more switch in the path, and the source potential moves by V<sub>dc</sub> against the neutral twice per line period. This is slow, so the leakage current stays small.</p><p>With three phases, the same stage and the three-phase unfolder give the last member of the family.</p></aside>
+</section>
+<section class="slide p1" data-section="design" data-min="2.5" data-title="Which stage for which voltage">
+  <div class="sh"><div><div class="kicker"><b>Choice and design</b></div><h2>The dc voltage range selects the regulation stage</h2></div></div>
+  <div class="body">
+    <div data-sim="cirange" data-config='{"h":880}'></div>
+  </div>
+  <aside class="notes"><p>The shaded angles are those where a duty leaves its range.</p><ul><li>Click 0: Buck at 700 V. The two duties never add to more than 1. The limit is √3·V̂ = 539 V.</li><li>Click 1: With split capacitors each cell sees only 350 V, but the rail pair needs up to 1.5·V̂ = 467 V. This stage needs 933 V.</li><li>Click 2: Boost, three phases, 400 V. The two cells are in series at the input. When one rail voltage is zero, the other is at its peak of 467 V and alone holds V<sub>dc</sub>. So this is the upper limit.</li><li>Click 3: Boost, single phase. Only one cell works in each half wave, and its output must fall below V<sub>dc</sub>. This is impossible at any voltage.</li><li>Click 4: Buck-boost at 250 V, single phase. It bucks at low grid voltage and boosts near the peak.</li></ul><p>Buck-boost without capacitors, three phases: one possible law is drawn. Both cells boost by the same ratio.</p></aside>
+</section>
+<section class="slide p1" data-section="design" data-min="2.5" data-title="Family map">
+  <div class="sh"><div><div class="kicker"><b>Choice and design</b></div><h2>Five regulation stages times two unfolders: known and new inverters on one map</h2></div></div>
+  <div class="body">
+    <div data-sim="cifam" data-config='{"fh":600}'></div>
+  </div>
+  <aside class="notes"><p>The map is the author’s. Every inverter is one regulation stage plus one unfolder, joined at T, M, B. Click a field to see its circuit.</p><p>The drawn paths show one state at the positive peak region: orange out, blue back, green the injected current.</p><ul><li>Click 0: H5. The source puts one inductor in the phase wire instead of two in the rails.</li><li>Click 1: The SWISS rectifier in reverse.</li><li>Click 2: The empty field, by the voltage argument of the last slide.</li><li>Click 3: Aalborg inverter.</li><li>Click 4: Ankara inverter.</li><li>Click 5: The author’s three-phase inverter without capacitors.</li></ul><p>The map also works backwards: replace each diode by a switch, and an inverter becomes a rectifier.</p></aside>
+</section>
+<section class="slide p1" data-section="design" data-min="2.5" data-title="Comparison">
+  <div class="sh"><div><div class="kicker"><b>Choice and design</b></div><h2>Few fast switches, many slow ones: that is the trade</h2></div></div>
+  <div class="body" style="align-content:center">
+    <table class="tb md">
+      <tr><th>Converter</th><th class="c">Fast switches</th><th class="c">50 Hz switches</th><th class="c">Diodes</th><th>dc voltage for V̂ = 311 V</th><th>Grid current</th><th class="c">Both directions</th></tr>
+      <tr><td><b>Diode bridge</b></td><td class="c">0</td><td class="c">0</td><td class="c">6</td><td>467 to 539 V, not regulated</td><td class="r">THD about 30 % or more</td><td class="c">no</td></tr>
+      <tr><td><b>Bridge + active filter</b></td><td class="c">6</td><td class="c">0</td><td class="c">6</td><td>467 to 539 V, not regulated</td><td class="g">sine</td><td class="c">no</td></tr>
+      <tr><td><b>Minnesota</b></td><td class="c">2</td><td class="c">0</td><td class="c">8</td><td>above 539 V</td><td>about 5 %</td><td class="c">no</td></tr>
+      <tr><td><b>Korea</b></td><td class="c">2</td><td class="c">6</td><td class="c">6</td><td>467 to 539 V, not regulated</td><td class="g">sine at constant power</td><td class="c">no</td></tr>
+      <tr><td><b>Vienna</b></td><td class="c">6</td><td class="c">0</td><td class="c">6</td><td>above 539 V</td><td class="g">sine</td><td class="c">no</td></tr>
+      <tr><td><b>SWISS</b></td><td class="c">2</td><td class="c">6</td><td class="c">8</td><td>below 467 V</td><td class="g">sine</td><td class="c">no</td></tr>
+      <tr class="hl"><td><b>Buck stage + 3-phase unfolder</b></td><td class="c">3</td><td class="c">12</td><td class="c">0</td><td>above 539 V</td><td class="g">sine</td><td class="c g">yes</td></tr>
+      <tr><td><b>Six-switch PWM bridge</b></td><td class="c">6</td><td class="c">0</td><td class="c">0</td><td>above 539 V</td><td class="g">sine</td><td class="c g">yes</td></tr>
+      <tr><td><b>H5</b>, 1 phase</td><td class="c">3</td><td class="c">2</td><td class="c">0</td><td>above 311 V</td><td class="g">sine</td><td class="c">see notes</td></tr>
+      <tr><td><b>Aalborg</b>, 1 phase</td><td class="c">4</td><td class="c">2</td><td class="c">4</td><td>any</td><td class="g">sine</td><td class="c">no</td></tr>
+      <tr><td><b>Ankara</b>, 1 phase</td><td class="c">3</td><td class="c">4</td><td class="c">2</td><td>any</td><td class="g">sine</td><td class="c">no</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>A bidirectional switch counts as two MOSFETs. Body diodes are not counted.</p><p>Switching loss belongs to the fast switches only. The 50 Hz switches add conduction loss, gate drivers and cost.</p><p><b>H5</b> is built from MOSFETs, but its freewheel path uses body diodes. Reactive power needs a changed modulation.</p><p><b>Choice for three phases:</b></p><ul><li>Output below 467 V, one direction: SWISS.</li><li>Output above 539 V, one direction: Vienna.</li><li>Both directions, dc side above 539 V: buck stage plus unfolder, or the PWM bridge.</li><li>Wide dc range across these limits: buck-boost stage.</li></ul><p>“Regulated” in the source means that the converter itself controls the dc voltage. The bridge, the filter and the Korea rectifier do not.</p></aside>
+</section>
+<section class="slide p1" data-section="design" data-min="2.5" data-title="Design example and limits">
+  <div class="sh"><div><div class="kicker"><b>Choice and design</b></div><h2>Example: 10 kW from a 650 to 800 V battery, and what the models leave out</h2></div></div>
+  <div class="body" style="grid-template-columns:900px 1fr;gap:36px;align-content:center">
+    <table class="tb md">
+      <tr><th>Quantity</th><th>Equation</th><th>Result</th></tr>
+      <tr><td><b>Stage</b></td><td>V<sub>dc,min</sub> = 650 V &gt; √3·V̂ = 539 V</td><td>buck, no capacitors</td></tr>
+      <tr><td><b>Phase current</b></td><td>Î = 2P/(3V̂)</td><td>21.4 A peak, 15.2 A rms</td></tr>
+      <tr><td><b>Injected current</b></td><td>peak Î/2, rms 0.416·I<sub>rms</sub></td><td>10.7 A peak, 6.3 A rms</td></tr>
+      <tr><td><b>Highest duty sum</b></td><td>√3·V̂/V<sub>dc,min</sub></td><td>0.83</td></tr>
+      <tr><td><b>L<sub>1</sub> = L<sub>2</sub></b></td><td>V<sub>dc</sub>/(4·f<sub>s</sub>·ΔI) at 800 V, 50 kHz, ΔI = 4.3 A</td><td>0.93 mH</td></tr>
+      <tr><td><b>Q1 to Q3 block</b></td><td>V<sub>dc</sub></td><td>800 V: 1200 V class</td></tr>
+      <tr><td><b>S<sub>T</sub>, S<sub>B</sub> block</b></td><td>√3·V̂</td><td>539 V</td></tr>
+      <tr><td><b>S<sub>M</sub> blocks</b></td><td>1.5·V̂, both polarities</td><td>467 V</td></tr>
+    </table>
+    <div class="ledger plain cost"><div class="lh">Limits of the models</div>
+      <div class="li"><span><b>Unity power factor.</b> Diodes in the rails exclude reactive power</span></div>
+      <div class="li"><span><b>Averages.</b> Ripple, dead time and filters are left out. They distort the current where two phases exchange roles</span></div>
+      <div class="li"><span><b>Balanced sine grid.</b> With unbalance the power pulsates at 100 Hz</span></div>
+      <div class="li"><span><b>No energy storage:</b> each load step reaches the grid at once</span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The example is ours; the grid is the one of the source slides.</p><p>The duty of 0.83 leaves a margin for a grid that is 10 % high: 0.91. The inductor ripple is largest when a rail pair needs half of V<sub>dc</sub>.</p><p><b>Four things to remember</b></p><ul><li>A bridge leaves the middle phase idle. Injecting −G·v<sub>M</sub> there makes all three currents sines, if the power is constant.</li><li>The injected current has only 42 % of the phase rms value, and one fast half bridge can make it.</li><li>If the regulation stage shapes T, M and B, the unfolder can switch at 50 Hz.</li><li>The dc voltage selects the stage: buck above √3·V̂, boost below 1.5·V̂, buck-boost across both.</li></ul></aside>
+</section>
+
+</div>
+<div id="notes"></div><div id="toc"></div><div id="black"></div><div id="navbtns"></div><div id="errors" hidden></div>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/circ.js"></script>
+<script src="sims.js"></script>
+<script src="../../shared/deck.js"></script>
+</body>
+</html>
