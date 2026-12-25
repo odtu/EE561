@@ -32,7 +32,7 @@
   $('nav').append(count, el('button', { onclick: prev, title: 'Back' }, '◀'), el('button', { onclick: index }, 'Index'), el('button', { onclick: next, title: 'Next' }, '▶'));
   slides.forEach((s, i) => list.append(el('li', {}, el('a', { href: '#' + (i + 1), onclick: (e) => { e.preventDefault(); toc.classList.remove('open'); go(i); } }, s.getAttribute('aria-label')))));
   toc.append(el('h1', {}, D.topic), el('p', {}, D.author + ' · original slides'),
-    el('div', { className: 'to' }, el('a', { href: '../../index.html' }, 'All decks'), el('a', { href: 'index.html' }, 'PowerLab version (animated)')), list,
+    el('div', { className: 'to' }, el('a', { href: '../../index.html' }, 'All decks'), D.powerlab === 'none' ? '' : el('a', { href: 'index.html' }, 'PowerLab version (animated)')), list,
     el('p', { style: 'margin-top:18px' }, 'Arrows, Space or a clicker: move · O: index · ' + (deck.querySelector('aside') ? 'N: speaker notes · ' : '') + 'F: full screen · number + Enter: jump'));
 
   document.addEventListener('keydown', (e) => {
