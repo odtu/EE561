@@ -13,7 +13,7 @@ The landing page has two groups, the teacher's slides and the students' slides. 
 - `originals/teacher/`, `originals/students/`: the source PowerPoint, PDF, Word and HTML files, as submitted.
 - `shared/`: slide engine, styles, plotting (`kit.js`) and the circuit library (`circ.js`, documented in its header).
 
-Multilevel, gate drive, magnetics and Kalman are web decks by their authors: the landing page links to them online, and the PowerLab version here is the short one. The Vienna original was already HTML and is kept as it is. Single-phase PFC (a web deck by its author) and EMI/EMC have only the original slides so far.
+Multilevel, gate drive, magnetics and Kalman are web decks by their authors: the landing page links to them online, and the PowerLab version here is the short one. The Vienna original was already HTML and is kept as it is. Single-phase PFC (a web deck by its author), current injection and EMI/EMC have only the original slides so far.
 
 Keys: arrows or a clicker to move, `O` index (also links to the other version), `F` full screen, `D` dark or light, `P` and `R` for animations, a number and `Enter` to jump.
 

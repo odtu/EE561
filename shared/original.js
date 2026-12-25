@@ -13,9 +13,22 @@
   }
   const steps = (s) => s.querySelectorAll('img.step');
   const load = (s) => s && s.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+  // slide transitions of the PowerPoint file (data-tr), forward only; a morph is shown as a fade
+  const TR = {
+    wipe: [1000, { clipPath: ['inset(0 0 0 100%)', 'inset(0)'] }], split: [1500, { clipPath: ['inset(0 50%)', 'inset(0)'] }],
+    fade: [2000, { opacity: [0, 1] }], push: [1000, { transform: ['translateY(100%)', 'none'] }, { transform: ['none', 'translateY(-100%)'] }],
+  };
+  let endTr = null;
+  function enter(s, old) {
+    if (endTr) endTr();
+    const t = old && TR[s.dataset.tr]; if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const o = { duration: t[0], easing: 'ease-in-out' }, run = [s.animate(t[1], o)]; old.classList.add('under'); if (t[2]) run.push(old.animate(t[2], o));
+    endTr = () => { endTr = null; run.forEach((r) => { r.onfinish = null; r.cancel(); }); old.classList.remove('under'); };
+    run[0].onfinish = endTr;
+  }
   function go(i, k) {
     i = Math.max(0, Math.min(slides.length - 1, i)); const s = slides[i];
-    if (i !== cur) { if (cur >= 0) slides[cur].classList.remove('active'); s.classList.add('active'); cur = i; load(s); load(slides[i + 1]); }
+    if (i !== cur) { const old = slides[cur]; if (old) old.classList.remove('active'); s.classList.add('active'); enter(s, i === cur + 1 && old); cur = i; load(s); load(slides[i + 1]); }
     step = Math.max(0, Math.min(steps(s).length, k || 0));
     steps(s).forEach((e, j) => e.classList.toggle('shown', j < step));
     count.textContent = (i + 1) + ' / ' + slides.length;
